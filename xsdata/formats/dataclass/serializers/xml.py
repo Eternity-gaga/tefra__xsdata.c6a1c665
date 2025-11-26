@@ -407,9 +407,6 @@ class XmlSerializer(AbstractSerializer):
             else:
                 yield from getattr(obj, var.name, EMPTY_MAP).items()
 
-        if xsi_type:
-            yield QNames.XSI_TYPE, QName(xsi_type)
-
         if nillable:
             yield QNames.XSI_NIL, "true"
 
