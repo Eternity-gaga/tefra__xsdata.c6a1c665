@@ -115,10 +115,6 @@ class ElementNode(XmlNode):
             self.bind_wild_text(params, wild_var, text, tail)
             self.tail_processed = True
 
-        for key in params.keys():
-            if isinstance(params[key], PendingCollection):
-                params[key] = params[key].evaluate()
-
     def bind_attrs(self, params: Dict):
         """Parse the given element's attributes and any text content and return
         a dictionary of field names and values based on the given class
