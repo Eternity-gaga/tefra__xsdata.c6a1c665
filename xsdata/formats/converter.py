@@ -459,12 +459,7 @@ class EnumConverter(Converter):
 class DateTimeBase(Converter, metaclass=abc.ABCMeta):
     @classmethod
     def parse(cls, value: Any, **kwargs: Any) -> datetime:
-        try:
-            return datetime.strptime(value, kwargs["format"])
-        except KeyError:
-            raise ConverterError("Missing format keyword argument")
-        except Exception as e:
-            raise ConverterError(e)
+        pass
 
     def serialize(self, value: Union[date, time], **kwargs: Any) -> str:
         try:
