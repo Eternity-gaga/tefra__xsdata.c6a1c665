@@ -111,11 +111,6 @@ class Restrictions:
             "process_contents",
         )
 
-        for key in keys:
-            value = getattr(source, key)
-            if value is not None:
-                setattr(self, key, value)
-
     def asdict(self, types: Optional[List[Type]] = None) -> Dict:
         """
         Return the initialized only properties as a dictionary.
