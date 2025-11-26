@@ -69,19 +69,6 @@ class ParserUtils:
         return converter.deserialize(value, types, ns_map=ns_map, format=format)
 
     @classmethod
-    def normalize_content(cls, value: Optional[str]) -> Optional[str]:
-        """
-        Normalize element text or tail content.
-
-        If content is just whitespace return None, otherwise preserve
-        the original content.
-        """
-        if value and value.strip():
-            return value
-
-        return None
-
-    @classmethod
     def parse_any_attributes(cls, attrs: Dict, ns_map: Dict) -> Dict:
         return {
             key: cls.parse_any_attribute(value, ns_map) for key, value in attrs.items()
