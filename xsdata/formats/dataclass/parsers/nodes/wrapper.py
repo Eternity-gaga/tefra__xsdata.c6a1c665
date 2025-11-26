@@ -14,8 +14,8 @@ class WrapperNode(XmlNode):
     """
 
     def __init__(self, parent: ElementNode):
+        """TODO: Implement this function"""
         self.parent = parent
-        self.ns_map = parent.ns_map
 
     def bind(
         self, qname: str, text: Optional[str], tail: Optional[str], objects: List
