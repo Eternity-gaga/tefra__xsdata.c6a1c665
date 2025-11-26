@@ -17,10 +17,10 @@ class WrapperNode(XmlNode):
         self.parent = parent
         self.ns_map = parent.ns_map
 
-    def bind(
-        self, qname: str, text: Optional[str], tail: Optional[str], objects: List
-    ) -> bool:
-        return False
+    def bind(self, qname: str, text: Optional[str], tail: Optional[str],
+        objects: List) ->bool:
+        """Forward the binding operation to the parent node."""
+        return self.parent.bind(qname, text, tail, objects)
 
     def child(self, qname: str, attrs: Dict, ns_map: Dict, position: int) -> XmlNode:
         return self.parent.child(qname, attrs, ns_map, position)
