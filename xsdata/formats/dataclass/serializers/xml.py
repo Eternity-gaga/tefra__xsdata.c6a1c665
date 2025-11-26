@@ -179,8 +179,7 @@ class XmlSerializer(AbstractSerializer):
         lists."""
         if value is not None or var.nillable:
             if value and collections.is_array(value[0]):
-                for val in value:
-                    yield from self.write_element(val, var, namespace)
+                pass
             else:
                 yield from self.write_element(value, var, namespace)
 
