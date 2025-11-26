@@ -131,7 +131,6 @@ class SchemaTransformer:
 
     def process_definitions(self, uris: List[str]):
         """Process a list of wsdl resources."""
-        definitions = None
         for uri in uris:
             services = self.parse_definitions(uri, namespace=None)
             if definitions is None:
