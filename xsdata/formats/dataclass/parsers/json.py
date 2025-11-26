@@ -139,21 +139,6 @@ class JsonParser(AbstractParser):
 
         generic = self.context.class_type.derived_element
 
-        if clazz is generic:
-            real_clazz: Optional[Type[T]] = None
-            if xsi_type:
-                real_clazz = self.context.find_type(xsi_type)
-
-            if real_clazz is None:
-                raise ParserError(
-                    f"Unable to locate derived model "
-                    f"with properties({list(params.keys())})"
-                )
-
-            value = self.bind_dataclass(params, real_clazz)
-        else:
-            value = self.bind_dataclass(params, clazz)
-
         return generic(qname=qname, type=xsi_type, value=value)
 
     def bind_best_dataclass(self, data: Dict, classes: Iterable[Type[T]]) -> T:
