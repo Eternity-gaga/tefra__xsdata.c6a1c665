@@ -144,14 +144,14 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
             )
             attr_type.reference = id(source)
         elif source.is_element and source.abstract:
-            # Substitution groups with abstract elements are used like
-            # placeholders and shouldn't be added as standalone fields.
-            ClassUtils.remove_attribute(target, attr)
-        else:
             if source.nillable:
                 attr.restrictions.nillable = True
             self.set_circular_flag(source, target, attr_type)
             self.detect_lazy_namespace(source, target, attr)
+        else:
+            # Substitution groups with abstract elements are used like
+            # placeholders and shouldn't be added as standalone fields.
+            ClassUtils.remove_attribute(target, attr)
 
     @classmethod
     def copy_attribute_properties(
