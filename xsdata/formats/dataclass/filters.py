@@ -259,17 +259,17 @@ class Filters:
         name = self.safe_name(name, prefix, self.field_case, class_name=class_name)
         return self.apply_substitutions(name, ObjectType.FIELD)
 
-    def constant_name(self, name: str, class_name: str) -> str:
+    def constant_name(self, name: str, class_name: str) ->str:
         """
         Convert the given name to a constant name according to the selected
         conventions or use an existing alias.
 
         Provide the class name as context for the naming schemes.
         """
-        prefix = self.field_safe_prefix
-        name = self.apply_substitutions(name, ObjectType.FIELD)
+        prefix = self.constant_safe_prefix
+        name = self.apply_substitutions(name, ObjectType.CONSTANT)
         name = self.safe_name(name, prefix, self.constant_case, class_name=class_name)
-        return self.apply_substitutions(name, ObjectType.FIELD)
+        return self.apply_substitutions(name, ObjectType.CONSTANT)
 
     def module_name(self, name: str) -> str:
         """Convert the given string to a module name according to the selected
