@@ -51,8 +51,9 @@ class JsonSerializer(AbstractSerializer):
     dump_factory: Callable = field(default=json.dump)
     indent: Optional[int] = field(default=None)
 
-    def render(self, obj: object) -> str:
+    def render(self, obj: object) ->str:
         """Convert the given object tree to json string."""
+        """TODO: Implement this function"""
         output = StringIO()
         self.write(output, obj)
         return output.getvalue()
