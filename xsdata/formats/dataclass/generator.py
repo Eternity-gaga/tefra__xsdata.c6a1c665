@@ -20,16 +20,54 @@ class DataclassGenerator(AbstractGenerator):
 
     __slots__ = ("env", "filters")
 
-    def __init__(self, config: GeneratorConfig):
-        """Override generator constructor to set templates directory and
-        environment filters."""
+    def render_module(
+        self, resolver: DependenciesResolver, classes: List[Class]
+    ) -> str:
+        """Render the source code for the target module of the given class
+        list."""
 
-        super().__init__(config)
+        if len({x.target_namespace for x in classes}) == 1:
+            module_namespace = classes[0].target_namespace
+        else:
+            module_namespace = None
 
-        tpl_dir = Path(__file__).parent.joinpath("templates")
-        self.env = Environment(loader=FileSystemLoader(str(tpl_dir)), autoescape=False)
-        self.filters = self.init_filters(config)
-        self.filters.register(self.env)
+        resolver.process(classes)
+        imports = resolver.sorted_imports()
+        output = self.render_classes(resolver.sorted_classes(), module_namespace)
+        module = classes[0].target_module
+
+        return self.env.get_template("module.jinja2").render(
+            output=output,
+            module=module,
+            imports=imports,
+            namespace=module_namespace,
+        )
+
+    def module_name(self, name: str) -> str:
+        """Convert the given module name to safe snake case."""
+        return self.filters.module_name(name)
+
+    def render_classes(
+        self, classes: List[Class], module_namespace: Optional[str]
+    ) -> str:
+        """Render the source code of the classes."""
+        load = self.env.get_template
+
+        def render_class(obj: Class) -> str:
+            """Render class or enumeration."""
+            if obj.is_enumeration:
+                template = load("enum.jinja2")
+            elif obj.is_service:
+                template = load("service.jinja2")
+            else:
+                template = load("class.jinja2")
+
+            return template.render(
+                obj=obj,
+                module_namespace=module_namespace,
+            ).strip()
+
+        return "\n\n\n".join(map(render_class, classes)) + "\n"
 
     def render(self, classes: List[Class]) -> Iterator[GeneratorResult]:
         """
@@ -59,69 +97,9 @@ class DataclassGenerator(AbstractGenerator):
                 source=self.render_module(resolver, cluster),
             )
 
-    def render_package(self, classes: List[Class], module: str) -> str:
-        """Render the source code for the __init__.py with all the imports of
-        the generated class names."""
-        imports = [
-            Import(qname=obj.qname, source=obj.target_module)
-            for obj in sorted(classes, key=lambda x: x.name)
-        ]
-        DependenciesResolver.resolve_conflicts(imports, set())
-
-        output = self.env.get_template("package.jinja2").render(
-            imports=imports,
-            module=module,
-        )
-        return f"{output.strip()}\n"
-
-    def render_module(
-        self, resolver: DependenciesResolver, classes: List[Class]
-    ) -> str:
-        """Render the source code for the target module of the given class
-        list."""
-
-        if len({x.target_namespace for x in classes}) == 1:
-            module_namespace = classes[0].target_namespace
-        else:
-            module_namespace = None
-
-        resolver.process(classes)
-        imports = resolver.sorted_imports()
-        output = self.render_classes(resolver.sorted_classes(), module_namespace)
-        module = classes[0].target_module
-
-        return self.env.get_template("module.jinja2").render(
-            output=output,
-            module=module,
-            imports=imports,
-            namespace=module_namespace,
-        )
-
-    def render_classes(
-        self, classes: List[Class], module_namespace: Optional[str]
-    ) -> str:
-        """Render the source code of the classes."""
-        load = self.env.get_template
-
-        def render_class(obj: Class) -> str:
-            """Render class or enumeration."""
-            if obj.is_enumeration:
-                template = load("enum.jinja2")
-            elif obj.is_service:
-                template = load("service.jinja2")
-            else:
-                template = load("class.jinja2")
-
-            return template.render(
-                obj=obj,
-                module_namespace=module_namespace,
-            ).strip()
-
-        return "\n\n\n".join(map(render_class, classes)) + "\n"
-
-    def module_name(self, name: str) -> str:
-        """Convert the given module name to safe snake case."""
-        return self.filters.module_name(name)
+    @classmethod
+    def init_filters(cls, config: GeneratorConfig) -> Filters:
+        return Filters(config)
 
     def package_name(self, name: str) -> str:
         """Convert the given package name to safe snake case."""
@@ -141,6 +119,28 @@ class DataclassGenerator(AbstractGenerator):
                 )
             package = package.parent
 
-    @classmethod
-    def init_filters(cls, config: GeneratorConfig) -> Filters:
-        return Filters(config)
+    def render_package(self, classes: List[Class], module: str) -> str:
+        """Render the source code for the __init__.py with all the imports of
+        the generated class names."""
+        imports = [
+            Import(qname=obj.qname, source=obj.target_module)
+            for obj in sorted(classes, key=lambda x: x.name)
+        ]
+        DependenciesResolver.resolve_conflicts(imports, set())
+
+        output = self.env.get_template("package.jinja2").render(
+            imports=imports,
+            module=module,
+        )
+        return f"{output.strip()}\n"
+
+    def __init__(self, config: GeneratorConfig):
+        """Override generator constructor to set templates directory and
+        environment filters."""
+
+        super().__init__(config)
+
+        tpl_dir = Path(__file__).parent.joinpath("templates")
+        self.env = Environment(loader=FileSystemLoader(str(tpl_dir)), autoescape=False)
+        self.filters = self.init_filters(config)
+        self.filters.register(self.env)
