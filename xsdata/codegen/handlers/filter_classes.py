@@ -6,7 +6,7 @@ from xsdata.logger import logger
 from xsdata.models.config import ClassFilterStrategy
 
 
-class FilterClasses(ContainerHandlerInterface):
+class FilterClasses():
     """Filter classes for code generation based on the configuration output
     filter strategy."""
 
