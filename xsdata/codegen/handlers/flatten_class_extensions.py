@@ -164,10 +164,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
 
         Search priority: xs:SimpleType >  xs:ComplexType
         """
-        conditions = (
-            lambda x: x.tag == Tag.SIMPLE_TYPE,
-            lambda x: x.tag == Tag.COMPLEX_TYPE,
-        )
 
         for condition in conditions:
             result = self.container.find(attr_type.qname, condition=condition)
