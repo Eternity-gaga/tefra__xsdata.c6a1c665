@@ -331,14 +331,18 @@ class SchemaTransformer:
 
         return ClassAnalyzer.process(container)
 
-    def count_classes(self, classes: List[Class]) -> Tuple[int, int]:
+    def count_classes(self, classes: List[Class]) ->Tuple[int, int]:
         """Return a tuple of counters for the main and inner classes."""
-        main = len(classes)
-        inner = 0
+        main_count = 0
+        inner_count = 0
+    
         for cls in classes:
-            inner += sum(self.count_classes(cls.inner))
-
-        return main, inner
+            if cls.parent is None:
+                main_count += 1
+            else:
+                inner_count += 1
+    
+        return (main_count, inner_count)
 
     @classmethod
     def get_cache_file(cls, uris: List[str]) -> Path:
