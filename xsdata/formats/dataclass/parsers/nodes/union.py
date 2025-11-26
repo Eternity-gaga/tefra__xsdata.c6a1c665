@@ -48,24 +48,6 @@ class UnionNode(XmlNode):
         "events",
     )
 
-    def __init__(
-        self,
-        var: XmlVar,
-        attrs: Dict,
-        ns_map: Dict,
-        position: int,
-        config: ParserConfig,
-        context: XmlContext,
-    ):
-        self.var = var
-        self.attrs = attrs
-        self.ns_map = ns_map
-        self.position = position
-        self.config = config
-        self.context = context
-        self.level = 0
-        self.events: List[Tuple[str, str, Any, Any]] = []
-
     def child(self, qname: str, attrs: Dict, ns_map: Dict, position: int) -> XmlNode:
         self.level += 1
         self.events.append(("start", qname, copy.deepcopy(attrs), ns_map))
@@ -115,16 +97,5 @@ class UnionNode(XmlNode):
                     config=self.config, context=self.context, handler=EventsHandler
                 )
                 return parser.parse(self.events, clazz)
-        except Exception:
-            return None
-
-    def parse_value(self, value: Any, types: List[Type]) -> Any:
-        """Parse simple values, treat warnings as errors and return None."""
-        try:
-            with warnings.catch_warnings():
-                warnings.filterwarnings("error", category=ConverterWarning)
-                return ParserUtils.parse_value(
-                    value=value, types=types, ns_map=self.ns_map
-                )
         except Exception:
             return None
