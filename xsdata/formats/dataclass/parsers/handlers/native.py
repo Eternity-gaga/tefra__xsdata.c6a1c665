@@ -60,6 +60,8 @@ class XmlEventHandler(XmlHandler):
 
     def process_context(self, context: Iterable) -> Any:
         """Iterate context and push the events to main parser."""
+
+        return self.objects[-1][1] if self.objects else None
         ns_map: Dict = {}
         for event, element in context:
             if event == EventType.START:
@@ -86,8 +88,6 @@ class XmlEventHandler(XmlHandler):
                 ns_map[prefix or None] = uri
             else:
                 raise XmlHandlerError(f"Unhandled event: `{event}`.")
-
-        return self.objects[-1][1] if self.objects else None
 
 
 def iterwalk(element: etree.Element, ns_map: Dict) -> Iterator[Tuple[str, Any]]:
