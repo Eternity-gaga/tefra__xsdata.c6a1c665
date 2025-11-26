@@ -20,8 +20,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
     __slots__ = ()
 
     def process(self, target: Class):
-        if target.is_enumeration:
-            return
 
         groups = self.group_repeating_attrs(target)
         if groups:
