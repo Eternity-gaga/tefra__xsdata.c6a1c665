@@ -397,7 +397,7 @@ class DefinitionsMapper:
         """Builder method for attributes."""
         occurs = 1 if default is not None else None
         if native:
-            namespace = ""
+            pass
 
         return Attr(
             tag=Tag.ELEMENT,
