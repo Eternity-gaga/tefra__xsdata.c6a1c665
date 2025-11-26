@@ -54,18 +54,26 @@ class PycodeSerializer(AbstractSerializer):
         :param obj: The input dataclass instance
         :param var_name: The var name to assign the model instance
         """
-        types: Set[Type] = set()
-
-        tmp = StringIO()
+        types = set()
+        buffer = StringIO()
+    
+        # Write the variable assignment
+        buffer.write(f"{var_name} = ")
+    
+        # Write the object representation
         for chunk in self.write_object(obj, 0, types):
-            tmp.write(chunk)
-
+            buffer.write(chunk)
+    
+        buffer.write("\n")
+    
+        # Add imports at the beginning
         imports = self.build_imports(types)
-        out.write(imports)
-        out.write("\n\n")
-        out.write(f"{var_name} = ")
-        out.write(tmp.getvalue())
-        out.write("\n")
+        if imports:
+            out.write(imports)
+            out.write("\n")
+    
+        # Write the generated code
+        out.write(buffer.getvalue())
 
     @classmethod
     def build_imports(cls, types: Set[Type]) -> str:
