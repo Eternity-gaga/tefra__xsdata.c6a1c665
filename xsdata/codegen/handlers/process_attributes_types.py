@@ -100,8 +100,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
 
         for condition in conditions:
             result = self.container.find(attr_type.qname, condition=condition)
-            if result:
-                return result
 
         return None
 
