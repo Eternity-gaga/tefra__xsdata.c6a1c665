@@ -34,30 +34,6 @@ class WildcardNode(XmlNode):
         self.position = position
         self.factory = factory
 
-    def bind(
-        self, qname: str, text: Optional[str], tail: Optional[str], objects: List
-    ) -> bool:
-        children = self.fetch_any_children(self.position, objects)
-        attributes = ParserUtils.parse_any_attributes(self.attrs, self.ns_map)
-        derived = self.var.derived or qname != self.var.qname
-        text = ParserUtils.normalize_content(text) if children else text
-        text = "" if text is None and not self.var.nillable else text
-        tail = ParserUtils.normalize_content(tail)
-
-        if tail or attributes or children or self.var.is_wildcard or derived:
-            obj = self.factory(
-                qname=qname,
-                text=text,
-                tail=tail,
-                attributes=attributes,
-                children=children,
-            )
-            objects.append((self.var.qname, obj))
-        else:
-            objects.append((self.var.qname, text))
-
-        return True
-
     @classmethod
     def fetch_any_children(cls, position: int, objects: List) -> List:
         """Fetch the children of a wildcard node."""
