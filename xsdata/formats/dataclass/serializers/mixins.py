@@ -156,8 +156,6 @@ class XmlWriter:
         :param check_pending: Raise exception if not no element is
             pending start
         """
-        if not self.pending_tag and check_pending:
-            raise XmlWriterError("Empty pending tag.")
 
         if self.is_xsi_type(key, value):
             value = QName(value)
