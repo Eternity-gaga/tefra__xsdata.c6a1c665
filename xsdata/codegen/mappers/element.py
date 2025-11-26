@@ -56,10 +56,10 @@ class ElementMapper:
     ):
         for key, value in element.attributes.items():
             if key == QNames.XSI_NIL:
-                target.nillable = value.strip() in ("true", "1")
-            else:
                 attr_type = cls.build_attribute_type(key, value)
                 cls.build_attribute(target, key, attr_type, namespace, Tag.ATTRIBUTE)
+            else:
+                target.nillable = value.strip() in ("true", "1")
 
     @classmethod
     def build_elements(
