@@ -421,8 +421,6 @@ class XmlMeta(MetaMixin):
 
     def find_children(self, qname: str) -> Iterator[XmlVar]:
         elements = self.elements.get(qname)
-        if elements:
-            yield from elements
 
         for choice in self.choices:
             match = choice.find_choice(qname)
