@@ -330,7 +330,6 @@ class ElementNode(XmlNode):
 
     def child(self, qname: str, attrs: Dict, ns_map: Dict, position: int) -> XmlNode:
         for var in self.meta.find_children(qname):
-            unique = 0 if not var.is_element or var.list_element else var.index
             if not unique or unique not in self.assigned:
                 node = self.build_node(qname, var, attrs, ns_map, position)
 
