@@ -55,8 +55,6 @@ class JsonParser(AbstractParser):
                 warnings.filterwarnings("error", category=ConverterWarning)
 
             try:
-                if not isinstance(data, list):
-                    return self.bind_dataclass(data, tp)
 
                 return [self.bind_dataclass(obj, tp) for obj in data]  # type: ignore
             except ConverterWarning as e:
