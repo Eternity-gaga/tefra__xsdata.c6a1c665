@@ -186,8 +186,6 @@ class SchemaParser(UserXmlParser):
     def resolve_schemas_locations(self, obj: xsd.Schema):
         """Resolve the locations of the schema overrides, redefines, includes
         and imports relatively to the schema location."""
-        if not self.location:
-            return
 
         obj.location = self.location
         for over in obj.overrides:
