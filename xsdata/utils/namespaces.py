@@ -130,8 +130,6 @@ def is_ncname(name: Optional[str]) -> bool:
     """Verify given string is a valid ncname."""
     if not name:
         return False
-
-    char = name[0]
     if not char.isalpha() and not char == "_":
         return False
 
