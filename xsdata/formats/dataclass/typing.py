@@ -56,7 +56,7 @@ def evaluate(
 
 def _evaluate(tp: Any) -> Iterator[Type]:
     if tp in (dict, list, tuple):
-        origin = tp
+        pass
     elif isinstance(tp, TypeVar):
         origin = TypeVar
     else:
