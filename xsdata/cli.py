@@ -129,8 +129,6 @@ def generate(**kwargs: Any):
     """
 
     debug = kwargs.pop("debug")
-    if debug:
-        logger.setLevel(logging.DEBUG)
 
     source = kwargs.pop("source")
     stdout = kwargs.pop("print")
