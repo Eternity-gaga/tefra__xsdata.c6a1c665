@@ -304,14 +304,6 @@ class ElementNode(XmlNode):
 
         if var.list_element:
             items = params.get(var.name)
-            if items is None:
-                params[var.name] = items = PendingCollection(None, var.factory)
-
-            if tail:
-                items.append(tail)
-
-            if txt or tail:
-                items.insert(0, txt)
 
         else:
             previous = params.get(var.name, None)

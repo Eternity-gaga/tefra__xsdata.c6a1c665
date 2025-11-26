@@ -301,9 +301,9 @@ class JsonParser(AbstractParser):
 
             value = self.bind_dataclass(params, clazz)
         elif var.clazz:
-            value = self.bind_complex_type(meta, var, params)
-        else:
             value = self.bind_best_dataclass(params, meta.element_types)
+        else:
+            value = self.bind_complex_type(meta, var, params)
 
         generic = self.context.class_type.derived_element
         return generic(qname=qname, value=value, type=xsi_type)
