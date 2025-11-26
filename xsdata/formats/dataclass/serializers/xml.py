@@ -305,20 +305,17 @@ class XmlSerializer(AbstractSerializer):
 
         yield from func(value, choice, namespace)
 
-    def write_element(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
+    def write_element(self, value: Any, var: XmlVar, namespace: NoneStr
+        ) ->Generator:
         """Produce an element events stream for the given simple type value."""
-        yield XmlWriterEvent.START, var.qname
-
-        if var.nillable:
+        if value is None and var.nillable:
+            yield XmlWriterEvent.START, var.qname
             yield XmlWriterEvent.ATTR, QNames.XSI_NIL, "true"
-
-        if value is not None and value != "" and var.any_type:
-            datatype = DataType.from_value(value)
-            if datatype != DataType.STRING:
-                yield XmlWriterEvent.ATTR, QNames.XSI_TYPE, QName(str(datatype))
-
-        yield XmlWriterEvent.DATA, self.encode(value, var)
-        yield XmlWriterEvent.END, var.qname
+            yield XmlWriterEvent.END, var.qname
+        else:
+            yield XmlWriterEvent.START, var.qname
+            yield XmlWriterEvent.DATA, self.encode(value, var)
+            yield XmlWriterEvent.END, var.qname
 
     @classmethod
     def write_data(cls, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
