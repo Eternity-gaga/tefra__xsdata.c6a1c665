@@ -231,8 +231,6 @@ class SchemaMapper:
 
         if obj.class_name in (Tag.ELEMENT, Tag.ANY, Tag.GROUP):
             restrictions.merge(parent_restrictions)
-
-        name = obj.real_name
         target.attrs.append(
             Attr(
                 index=obj.index,
@@ -258,9 +256,6 @@ class SchemaMapper:
 
         location = target.location
         namespace = target.target_namespace
-        for inner in cls.build_inner_classes(obj, location, namespace):
-            target.inner.append(inner)
-            types.append(AttrType(qname=inner.qname, forward=True))
 
         if len(types) == 0:
             types.append(cls.build_data_type(target, name=obj.default_type))
