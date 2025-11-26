@@ -69,32 +69,28 @@ class JsonParser(AbstractParser):
 
         return self.load_factory(source)
 
-    def verify_type(self, clazz: Optional[Type[T]], data: Union[Dict, List]) -> Type[T]:
+    def verify_type(self, clazz: Optional[Type[T]], data: Union[Dict, List]
+        ) ->Type[T]:
+        """Verify the input data matches the given class type or detect the type if None."""
         if clazz is None:
             return self.detect_type(data)
 
-        try:
-            origin = get_origin(clazz)
-            list_type = False
-            if origin is list:
-                list_type = True
-                args = get_args(clazz)
+        if isinstance(data, dict):
+            keys = set(data.keys())
+            if not self.context.local_names_match(keys, clazz):
+                raise ParserError(
+                    f"Input data keys {list(keys)} don't match "
+                    f"class {clazz.__qualname__} fields"
+                )
+        elif isinstance(data, list) and data and isinstance(data[0], dict):
+            keys = set(data[0].keys())
+            if not self.context.local_names_match(keys, clazz):
+                raise ParserError(
+                    f"Input list items keys {list(keys)} don't match "
+                    f"class {clazz.__qualname__} fields"
+                )
 
-                if len(args) != 1 or not self.context.class_type.is_model(args[0]):
-                    raise TypeError()
-
-                clazz = args[0]
-            elif origin is not None:
-                raise TypeError()
-        except TypeError:
-            raise ParserError(f"Invalid clazz argument: {clazz}")
-
-        if list_type != isinstance(data, list):
-            if list_type:
-                raise ParserError("Document is object, expected array")
-            raise ParserError("Document is array, expected object")
-
-        return clazz  # type: ignore
+        return clazz
 
     def detect_type(self, data: Union[Dict, List]) -> Type[T]:
         if not data:
