@@ -230,6 +230,9 @@ class StringConverter(Converter):
 
 
 class BoolConverter(Converter):
+
+    def serialize(self, value: bool, **kwargs: Any) -> str:
+        return "true" if value else "false"
     def deserialize(self, value: Any, **kwargs: Any) -> bool:
         if isinstance(value, str):
             val = value.strip()
@@ -246,9 +249,6 @@ class BoolConverter(Converter):
             return value
 
         raise ConverterError(f"Invalid bool literal '{value}'")
-
-    def serialize(self, value: bool, **kwargs: Any) -> str:
-        return "true" if value else "false"
 
 
 class IntConverter(Converter):
