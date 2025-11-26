@@ -488,16 +488,6 @@ class XmlVarBuilder:
             origin = None
             sub_origin = None
 
-            while types[0] in (tuple, list, dict):
-                if origin is None:
-                    origin = types[0]
-                elif sub_origin is None:
-                    sub_origin = types[0]
-                else:
-                    raise TypeError()
-
-                types = types[1:]
-
             return origin, sub_origin, tuple(converter.sort_types(types))
         except Exception:
             raise XmlContextError(f"Unsupported typing: {type_hint}")
