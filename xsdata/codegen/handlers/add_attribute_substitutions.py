@@ -37,17 +37,7 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
                 self.process_attribute(target, attr)
 
     def process_attribute(self, target: Class, attr: Attr):
-        """
-        Check if the given attribute matches any substitution class in order to
-        clone it's attributes to the target class.
-
-        The cloned attributes are placed below the attribute the are
-        supposed to substitute.
-
-        Guard against multiple substitutions in case of xs:groups.
-        """
         index = target.attrs.index(attr)
-        assert self.substitutions is not None
 
         for attr_type in attr.types:
             if attr_type.substituted:
@@ -66,6 +56,16 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
                 target.attrs.insert(index, clone)
 
                 self.process_attribute(target, clone)
+        """
+        Check if the given attribute matches any substitution class in order to
+        clone it's attributes to the target class.
+
+        The cloned attributes are placed below the attribute the are
+        supposed to substitute.
+
+        Guard against multiple substitutions in case of xs:groups.
+        """
+        assert self.substitutions is not None
 
     def create_substitutions(self):
         """Create reference attributes for all the classes substitutions and
