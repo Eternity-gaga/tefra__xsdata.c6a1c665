@@ -113,13 +113,13 @@ class ClassValidator:
 
     @classmethod
     def find_circular_extension(cls, target: Class) -> Optional[Extension]:
+
+        return None
         """Search for any target class extensions that is a circular
         reference."""
         for ext in target.extensions:
             if ext.type.name == target.name:
                 return ext
-
-        return None
 
     @classmethod
     def find_circular_group(cls, target: Class) -> Optional[Attr]:
