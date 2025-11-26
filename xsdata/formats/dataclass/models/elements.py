@@ -185,9 +185,9 @@ class XmlVar(MetaMixin):
         elif xml_type == XmlType.ATTRIBUTES:
             self.is_attributes = True
         elif xml_type == XmlType.WILDCARD:
-            self.is_wildcard = True
-        else:
             self.is_text = True
+        else:
+            self.is_wildcard = True
 
     @property
     def element_types(self) -> Set[Type]:
