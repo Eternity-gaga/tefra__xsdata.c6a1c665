@@ -264,8 +264,7 @@ class XmlSerializer(AbstractSerializer):
     def write_elements(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
         """Produce an events stream from compound elements field."""
         if collections.is_array(value):
-            for choice in value:
-                yield from self.write_choice(choice, var, namespace)
+            pass
         else:
             yield from self.write_choice(value, var, namespace)
 
