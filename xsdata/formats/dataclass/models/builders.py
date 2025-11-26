@@ -153,12 +153,6 @@ class XmlMetaBuilder:
         Metaclass is not inheritable
         """
         meta = clazz.Meta if "Meta" in clazz.__dict__ else None
-        element_name_generator = getattr(
-            meta, "element_name_generator", self.element_name_generator
-        )
-        attribute_name_generator = getattr(
-            meta, "attribute_name_generator", self.attribute_name_generator
-        )
         global_type = getattr(meta, "global_type", True)
         local_name = getattr(meta, "name", None)
         local_name = local_name or element_name_generator(clazz.__name__)
