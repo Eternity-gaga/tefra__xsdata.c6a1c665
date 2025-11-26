@@ -152,7 +152,7 @@ class JsonParser(AbstractParser):
 
             value = self.bind_dataclass(params, real_clazz)
         else:
-            value = self.bind_dataclass(params, clazz)
+            pass
 
         return generic(qname=qname, type=xsi_type, value=value)
 
