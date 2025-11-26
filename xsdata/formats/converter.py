@@ -347,6 +347,29 @@ class QNameConverter(Converter):
 
         return QName(namespace, tag) if namespace else QName(tag)
 
+    @staticmethod
+    def resolve(value: str, ns_map: Optional[Dict] = None) -> Tuple:
+        value = value.strip()
+
+        if not value:
+            raise ConverterError()
+
+        if value[0] == "{":
+            uri, name = text.split(value[1:], "}")
+
+            if not namespaces.is_uri(uri):
+                raise ConverterError()
+        else:
+            prefix, name = text.split(value, ":")
+            uri = ns_map.get(prefix) if ns_map else None
+            if prefix and not uri:
+                raise ConverterError(f"Unknown namespace prefix: `{prefix}`")
+
+        if " " in name or not namespaces.is_ncname(name):
+            raise ConverterError()
+
+        return uri, name
+
     def serialize(
         self, value: QName, ns_map: Optional[Dict] = None, **kwargs: Any
     ) -> str:
@@ -371,29 +394,6 @@ class QNameConverter(Converter):
         prefix = namespaces.load_prefix(namespace, ns_map)
 
         return f"{prefix}:{tag}" if prefix else tag
-
-    @staticmethod
-    def resolve(value: str, ns_map: Optional[Dict] = None) -> Tuple:
-        value = value.strip()
-
-        if not value:
-            raise ConverterError()
-
-        if value[0] == "{":
-            uri, name = text.split(value[1:], "}")
-
-            if not namespaces.is_uri(uri):
-                raise ConverterError()
-        else:
-            prefix, name = text.split(value, ":")
-            uri = ns_map.get(prefix) if ns_map else None
-            if prefix and not uri:
-                raise ConverterError(f"Unknown namespace prefix: `{prefix}`")
-
-        if " " in name or not namespaces.is_ncname(name):
-            raise ConverterError()
-
-        return uri, name
 
 
 class EnumConverter(Converter):
