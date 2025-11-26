@@ -382,47 +382,17 @@ class ElementNode(XmlNode):
 
         datatype = DataType.from_qname(xsi_type) if xsi_type else None
         derived = var.derived or var.is_wildcard
-        if datatype:
-            return nodes.StandardNode(
-                datatype, ns_map, var.nillable, derived_factory if derived else None
-            )
 
         node = None
         clazz = None
         if xsi_type:
             clazz = self.context.find_type(xsi_type)
 
-        if clazz:
-            node = self.build_element_node(
-                clazz,
-                derived,
-                var.nillable,
-                attrs,
-                ns_map,
-                position,
-                derived_factory,
-                xsi_type,
-                xsi_nil,
-            )
-
         if node:
             return node
 
         if var.process_contents != "skip":
             clazz = self.context.find_type(qname)
-
-        if clazz:
-            node = self.build_element_node(
-                clazz,
-                False,
-                var.nillable,
-                attrs,
-                ns_map,
-                position,
-                None,
-                xsi_type,
-                xsi_nil,
-            )
 
         if node:
             return node
