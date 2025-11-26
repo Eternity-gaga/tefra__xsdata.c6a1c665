@@ -51,17 +51,6 @@ class ElementMapper:
         return target
 
     @classmethod
-    def build_attributes(
-        cls, target: Class, element: AnyElement, namespace: Optional[str]
-    ):
-        for key, value in element.attributes.items():
-            if key == QNames.XSI_NIL:
-                target.nillable = value.strip() in ("true", "1")
-            else:
-                attr_type = cls.build_attribute_type(key, value)
-                cls.build_attribute(target, key, attr_type, namespace, Tag.ATTRIBUTE)
-
-    @classmethod
     def build_elements(
         cls, target: Class, element: AnyElement, namespace: Optional[str]
     ):
@@ -141,18 +130,6 @@ class ElementMapper:
         attr.restrictions.min_occurs = 1
         attr.restrictions.max_occurs = 1
         cls.add_attribute(target, attr)
-
-    @classmethod
-    def add_attribute(cls, target: Class, attr: Attr):
-        pos = collections.find(target.attrs, attr)
-
-        if pos > -1:
-            existing = target.attrs[pos]
-            existing.restrictions.max_occurs = sys.maxsize
-            existing.types.extend(attr.types)
-            existing.types = collections.unique_sequence(existing.types, key="qname")
-        else:
-            target.attrs.append(attr)
 
     @classmethod
     def select_namespace(
