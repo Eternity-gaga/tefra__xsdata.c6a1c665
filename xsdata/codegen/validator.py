@@ -105,9 +105,6 @@ class ClassValidator:
         Classes that were extracted from in xs:override/xs:redefined
         containers have priority, otherwise pick the last in the list.
         """
-        for index, item in enumerate(candidates):
-            if item.container in (Tag.OVERRIDE, Tag.REDEFINE):
-                return index
 
         return -1
 
