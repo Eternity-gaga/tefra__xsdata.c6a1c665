@@ -21,7 +21,7 @@ from xsdata.models.enums import Namespace
 from xsdata.utils.namespaces import target_uri
 
 
-class ElementNode(XmlNode):
+class ElementNode():
     """
     XmlNode for complex elements and dataclasses.
 
