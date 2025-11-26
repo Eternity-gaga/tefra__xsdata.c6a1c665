@@ -267,11 +267,6 @@ class XmlWriter:
         prefixes: List[str] = []
         self.pending_prefixes.append(prefixes)
 
-        try:
-            parent_ns_map = self.ns_context[-2]
-        except IndexError:
-            parent_ns_map = EMPTY_MAP
-
         for prefix, uri in self.ns_map.items():
             if parent_ns_map.get(prefix) != uri:
                 prefixes.append(prefix)
