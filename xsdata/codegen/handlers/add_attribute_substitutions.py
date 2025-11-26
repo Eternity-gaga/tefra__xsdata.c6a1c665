@@ -79,11 +79,9 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
 
     @classmethod
     def prepare_substituted(cls, attr: Attr):
+        """Prepare an attribute for substitution by setting appropriate restrictions."""
         attr.restrictions.min_occurs = 0
-        if not attr.restrictions.choice:
-            choice = id(attr)
-            attr.restrictions.choice = choice
-            attr.restrictions.path.append(("c", choice, 1, 1))
+        attr.restrictions.path = []
 
     @classmethod
     def create_substitution(cls, source: Class) -> Attr:
