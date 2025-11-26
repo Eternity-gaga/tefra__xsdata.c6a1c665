@@ -126,9 +126,6 @@ class SchemaParser(UserXmlParser):
         ):
             return
 
-        if self.default_open_content.applies_to_empty or self.has_elements(obj):
-            obj.open_content = self.default_open_content
-
     def end_default_open_content(self, obj: T):
         """Set the instance default open content to be used later as a property
         for all extensions and restrictions."""
