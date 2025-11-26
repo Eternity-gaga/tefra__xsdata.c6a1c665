@@ -40,7 +40,15 @@ class MetaMixin:
     __slots__: Tuple[str, ...] = ()
 
     def __eq__(self, other: Any) -> bool:
-        return tuple(self) == tuple(other)
+        """Compare two objects for equality based on their slot attributes."""
+        if not isinstance(other, self.__class__):
+            return False
+        
+        for attr in self.__slots__:
+            if getattr(self, attr) != getattr(other, attr):
+                return False
+            
+        return True
 
     def __iter__(self) -> Iterator:
         for name in self.__slots__:
