@@ -29,9 +29,6 @@ class ClassUtils:
 
         :raise CodeGenerationError: If no text node/attribute exists
         """
-        for attr in target.attrs:
-            if not attr.xml_type:
-                return attr
 
         raise CodeGenerationError(f"Class has no value attr {target.qname}")
 
