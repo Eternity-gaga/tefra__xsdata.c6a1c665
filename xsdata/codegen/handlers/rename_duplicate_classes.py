@@ -83,15 +83,6 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
         else:
             reserved = {text.alnum(obj.qname) for obj in self.container}
 
-        while True:
-            index += 1
-            new_name = f"{name}_{index}"
-            qname = namespaces.build_qname(namespace, new_name)
-            cmp = text.alnum(new_name if use_name else qname)
-
-            if cmp not in reserved:
-                return qname
-
     def rename_class_dependencies(self, target: Class, reference: int, replace: str):
         """Search and replace the old qualified attribute type name with the
         new one if it exists in the target class attributes, extensions and
