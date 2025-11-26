@@ -18,24 +18,6 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
 
     __slots__ = "substitutions"
 
-    def __init__(self, container: ContainerInterface):
-        super().__init__(container)
-        self.substitutions: Optional[Dict[str, List[Attr]]] = None
-
-    def process(self, target: Class):
-        """
-        Search and process attributes not derived from xs:enumeration or
-        xs:any.
-
-        Build the substitutions map if it's not initialized yet.
-        """
-        if self.substitutions is None:
-            self.create_substitutions()
-
-        for attr in list(target.attrs):
-            if not (attr.is_enumeration or attr.is_wildcard):
-                self.process_attribute(target, attr)
-
     def process_attribute(self, target: Class, attr: Attr):
         """
         Check if the given attribute matches any substitution class in order to
@@ -67,23 +49,9 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
 
                 self.process_attribute(target, clone)
 
-    def create_substitutions(self):
-        """Create reference attributes for all the classes substitutions and
-        group them by their fully qualified name."""
-
-        self.substitutions = defaultdict(list)
-        for obj in self.container:
-            for qname in obj.substitutions:
-                attr = self.create_substitution(obj)
-                self.substitutions[qname].append(attr)
-
-    @classmethod
-    def prepare_substituted(cls, attr: Attr):
-        attr.restrictions.min_occurs = 0
-        if not attr.restrictions.choice:
-            choice = id(attr)
-            attr.restrictions.choice = choice
-            attr.restrictions.path.append(("c", choice, 1, 1))
+    def __init__(self, container: ContainerInterface):
+        super().__init__(container)
+        self.substitutions: Optional[Dict[str, List[Attr]]] = None
 
     @classmethod
     def create_substitution(cls, source: Class) -> Attr:
@@ -96,3 +64,35 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
             tag=Tag.ELEMENT,
             namespace=source.namespace,
         )
+
+    @classmethod
+    def prepare_substituted(cls, attr: Attr):
+        attr.restrictions.min_occurs = 0
+        if not attr.restrictions.choice:
+            choice = id(attr)
+            attr.restrictions.choice = choice
+            attr.restrictions.path.append(("c", choice, 1, 1))
+
+    def process(self, target: Class):
+        """
+        Search and process attributes not derived from xs:enumeration or
+        xs:any.
+
+        Build the substitutions map if it's not initialized yet.
+        """
+        if self.substitutions is None:
+            self.create_substitutions()
+
+        for attr in list(target.attrs):
+            if not (attr.is_enumeration or attr.is_wildcard):
+                self.process_attribute(target, attr)
+
+    def create_substitutions(self):
+        """Create reference attributes for all the classes substitutions and
+        group them by their fully qualified name."""
+
+        self.substitutions = defaultdict(list)
+        for obj in self.container:
+            for qname in obj.substitutions:
+                attr = self.create_substitution(obj)
+                self.substitutions[qname].append(attr)
