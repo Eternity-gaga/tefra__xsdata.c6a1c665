@@ -240,17 +240,9 @@ class SchemaTransformer:
         """Convert a definitions instance to codegen classes."""
         self.classes.extend(DefinitionsMapper.map(definitions))
 
-    def generate_classes(self, schema: Schema) -> List[Class]:
+    def generate_classes(self, schema: Schema) ->List[Class]:
         """Convert the given schema tree to a list of classes."""
-        uri = schema.location
-        logger.info("Compiling schema %s", "..." if not uri else uri)
-        classes = SchemaMapper.map(schema)
-
-        class_num, inner_num = self.count_classes(classes)
-        if class_num > 0:
-            logger.info("Builder: %d main and %d inner classes", class_num, inner_num)
-
-        return classes
+        return SchemaMapper.map(schema)
 
     def parse_schema(self, uri: str, namespace: Optional[str]) -> Optional[Schema]:
         """Parse the given schema uri and return the schema tree object."""
