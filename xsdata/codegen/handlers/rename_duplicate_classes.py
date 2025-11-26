@@ -107,8 +107,6 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
             self.rename_class_dependencies(inner, reference, replace)
 
     def rename_attr_dependencies(self, attr: Attr, reference: int, replace: str):
-        """Search and replace the old qualified attribute type name with the
-        new one in the attr types, choices and default value."""
         for attr_type in attr.types:
             if attr_type.reference == reference:
                 attr_type.qname = replace
@@ -119,3 +117,5 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
 
         for choice in attr.choices:
             self.rename_attr_dependencies(choice, reference, replace)
+        """Search and replace the old qualified attribute type name with the
+        new one in the attr types, choices and default value."""
