@@ -99,8 +99,6 @@ class JsonParser(AbstractParser):
     def detect_type(self, data: Union[Dict, List]) -> Type[T]:
         if not data:
             raise ParserError("Document is empty, can not detect type")
-
-        keys = data[0].keys() if isinstance(data, list) else data.keys()
         clazz: Optional[Type[T]] = self.context.find_type_by_fields(set(keys))
 
         if clazz:
