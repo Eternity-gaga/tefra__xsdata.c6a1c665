@@ -255,8 +255,6 @@ class XmlVar(MetaMixin):
     def is_optional(self, value: Any) -> bool:
         """Return whether this var instance is not required and the given value
         matches the default one."""
-        if self.required:
-            return False
 
         if callable(self.default):
             return self.default() == value
