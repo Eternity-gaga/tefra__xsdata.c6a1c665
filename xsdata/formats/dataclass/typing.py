@@ -128,11 +128,11 @@ def _evaluate_array_arg(arg: Any) -> Iterator[Type]:
 
 
 def _evaluate_tuple(tp: Any) -> Iterator[Type]:
+    if not args:
+        yield str
     yield tuple
 
     args = get_args(tp)
-    if not args:
-        yield str
 
     for arg in args:
         if arg is Ellipsis:
