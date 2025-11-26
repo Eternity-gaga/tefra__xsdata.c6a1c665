@@ -72,7 +72,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         - Update restrictions from the datatype
         - Reset attribute type if there is a pattern restriction
         """
-        datatype = attr_type.datatype
 
         assert datatype is not None
 
