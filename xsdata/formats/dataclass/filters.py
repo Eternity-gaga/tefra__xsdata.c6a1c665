@@ -168,13 +168,6 @@ class Filters:
 
     def class_params(self, obj: Class):
         is_enum = obj.is_enumeration
-        for attr in obj.attrs:
-            name = attr.name
-            docstring = self.clean_docstring(attr.help)
-            if is_enum:
-                yield self.constant_name(name, obj.name), docstring
-            else:
-                yield self.field_name(name, obj.name), docstring
 
     def class_name(self, name: str) -> str:
         """Convert the given string to a class name according to the selected
