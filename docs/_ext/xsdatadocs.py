@@ -77,12 +77,6 @@ class CLI(SphinxDirective):
         if linespec:
             lines = text.splitlines(True)
             linelist = parselinenos(linespec, len(lines))
-            if any(i >= len(lines) for i in linelist):
-                logger.warning(
-                    __("line number spec is out of range(1-%d): %r")
-                    % (len(lines), linespec),
-                    location=location,
-                )
 
             text = "".join(lines[n] for n in linelist if n < len(lines))
 
