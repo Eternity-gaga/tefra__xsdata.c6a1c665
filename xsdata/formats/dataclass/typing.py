@@ -73,11 +73,18 @@ def _evaluate(tp: Any) -> Iterator[Type]:
         yield tp
 
 
-def _evaluate_type(tp: Any) -> Iterator[Type]:
+def _evaluate_type(tp: Any) ->Iterator[Type]:
+    """TODO: Implement this function"""
     args = get_args(tp)
-    if not args or isinstance(args[0], TypeVar):
-        raise TypeError()
-    yield from _evaluate(args[0])
+    if not args:
+        yield type
+    else:
+        for arg in args:
+            origin = get_origin(arg)
+            if origin is None and not is_from_typing(arg):
+                yield arg
+            else:
+                raise TypeError()
 
 
 def _evaluate_mapping(tp: Any) -> Iterator[Type]:
