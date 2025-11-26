@@ -746,10 +746,8 @@ class Filters:
         name = self.type_name(attr_type)
 
         if attr_type.forward and attr_type.circular:
-            outer_str = ".".join(map(self.class_name, parents))
             name = f'"{outer_str}"'
         elif attr_type.forward:
-            outer_str = ".".join(map(self.class_name, parents))
             name = f'"{outer_str}.{name}"'
         elif attr_type.circular:
             name = f'"{name}"'
