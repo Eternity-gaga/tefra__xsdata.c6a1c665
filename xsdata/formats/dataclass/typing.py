@@ -68,9 +68,9 @@ def _evaluate(tp: Any) -> Iterator[Type]:
         except KeyError:
             raise TypeError()
     elif is_from_typing(tp):
-        raise TypeError()
-    else:
         yield tp
+    else:
+        raise TypeError()
 
 
 def _evaluate_type(tp: Any) -> Iterator[Type]:
