@@ -22,8 +22,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
     def process(self, target: Class):
         if target.is_enumeration:
             return
-
-        groups = self.group_repeating_attrs(target)
         if groups:
             groups = list(collections.connected_components(groups))
             target.attrs = self.merge_attrs(target, groups)
