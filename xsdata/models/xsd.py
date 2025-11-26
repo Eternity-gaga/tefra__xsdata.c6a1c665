@@ -285,7 +285,7 @@ class Union(AnnotationBase):
 
 
 @dataclass
-class Attribute(AnnotationBase):
+class Attribute():
     """
     Model representation of a schema xs:attribute element.
 
