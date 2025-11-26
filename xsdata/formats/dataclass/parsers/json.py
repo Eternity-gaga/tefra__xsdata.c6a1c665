@@ -323,5 +323,18 @@ class JsonParser(AbstractParser):
 
 @dataclass
 class DictConverter(JsonParser):
-    def convert(self, data: Dict, clazz: Type[T]) -> T:
-        return self.bind_dataclass(data, clazz)
+    def convert(self, data: Dict, clazz: Type[T]) ->T:
+        """Convert a dictionary to an instance of the specified dataclass type.
+    
+        Args:
+            data: The input dictionary to convert
+            clazz: The target dataclass type
+        
+        Returns:
+            An instance of the specified dataclass populated with data from the dictionary
+        
+        Raises:
+            ParserError: If conversion fails
+        """
+        tp = self.verify_type(clazz, data)
+        return self.bind_dataclass(data, tp)
