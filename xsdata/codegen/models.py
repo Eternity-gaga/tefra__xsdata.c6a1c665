@@ -403,107 +403,24 @@ class Class:
     ns_map: Dict = field(default_factory=dict)
 
     @property
-    def name(self) -> str:
-        """Shortcut for qname local name."""
-        return namespaces.local_name(self.qname)
-
-    @property
     def slug(self) -> str:
         return text.alnum(self.name)
-
-    @property
-    def ref(self) -> int:
-        return id(self)
-
-    @property
-    def target_namespace(self) -> Optional[str]:
-        return namespaces.target_uri(self.qname)
 
     @property
     def has_suffix_attr(self) -> bool:
         """Return whether it includes a suffix attribute."""
         return any(attr.is_suffix for attr in self.attrs)
 
-    @property
-    def has_help_attr(self) -> bool:
-        """Return whether it includes at least one attr with help content."""
-        return any(attr.help and attr.help.strip() for attr in self.attrs)
+    def clone(self) -> "Class":
+        """Return a deep cloned instance."""
+        inners = [inner.clone() for inner in self.inner]
+        extensions = [extension.clone() for extension in self.extensions]
+        attrs = [attr.clone() for attr in self.attrs]
+        return replace(self, inner=inners, extensions=extensions, attrs=attrs)
 
     @property
-    def is_complex(self) -> bool:
-        """Return whether this instance is derived from an xs:element or
-        xs:complexType."""
-        return self.tag in (Tag.ELEMENT, Tag.COMPLEX_TYPE)
-
-    @property
-    def is_element(self) -> bool:
-        """Return whether this instance is derived from an non abstract
-        xs:element."""
-        return self.tag == Tag.ELEMENT
-
-    @property
-    def is_enumeration(self) -> bool:
-        """Return whether all attributes are derived from xs:enumeration."""
-        return len(self.attrs) > 0 and all(attr.is_enumeration for attr in self.attrs)
-
-    @property
-    def is_global_type(self) -> bool:
-        """Return whether this instance is a non-abstract element, wsdl binding
-        class or a complex type without simple content."""
-        return (not self.abstract and self.tag in GLOBAL_TYPES) or (
-            self.tag == Tag.COMPLEX_TYPE and not self.is_simple_type
-        )
-
-    @property
-    def is_group(self) -> bool:
-        """Return whether this attribute is derived from an xs:group or
-        xs:attributeGroup."""
-        return self.tag in (Tag.ATTRIBUTE_GROUP, Tag.GROUP)
-
-    @property
-    def is_nillable(self) -> bool:
-        """Return whether this class represents a nillable xml element."""
-        return self.nillable or any(x.restrictions.nillable for x in self.extensions)
-
-    @property
-    def is_mixed(self) -> bool:
-        """Return whether this class supports mixed content."""
-        return self.mixed or any(x.mixed for x in self.attrs)
-
-    @property
-    def is_service(self) -> bool:
-        """Return whether this instance is derived from wsdl:operation."""
-        return self.tag == Tag.BINDING_OPERATION
-
-    @property
-    def is_simple_type(self) -> bool:
-        """Return whether the class represents a simple text type."""
-        return (
-            len(self.attrs) == 1
-            and self.attrs[0].tag in SIMPLE_TYPES
-            and not self.extensions
-        )
-
-    @property
-    def references(self) -> Iterator[int]:
-        def all_refs():
-            for ext in self.extensions:
-                yield ext.type.reference
-
-            for attr in self.attrs:
-                for tp in attr.types:
-                    yield tp.reference
-
-                for choice in attr.choices:
-                    for ctp in choice.types:
-                        yield ctp.reference
-
-            for inner in self.inner:
-                yield from inner.references
-
-        for ref in all_refs():
-            if ref:
-                yield ref
+    def target_namespace(self) -> Optional[str]:
+        return namespaces.target_uri(self.qname)
 
     @property
     def target_module(self) -> str:
@@ -518,12 +435,24 @@ class Class:
             f"Class `{self.name}` has not been assigned to a module yet!"
         )
 
-    def clone(self) -> "Class":
-        """Return a deep cloned instance."""
-        inners = [inner.clone() for inner in self.inner]
-        extensions = [extension.clone() for extension in self.extensions]
-        attrs = [attr.clone() for attr in self.attrs]
-        return replace(self, inner=inners, extensions=extensions, attrs=attrs)
+    @property
+    def is_service(self) -> bool:
+        """Return whether this instance is derived from wsdl:operation."""
+        return self.tag == Tag.BINDING_OPERATION
+
+    @property
+    def is_nillable(self) -> bool:
+        """Return whether this class represents a nillable xml element."""
+        return self.nillable or any(x.restrictions.nillable for x in self.extensions)
+
+    @property
+    def is_enumeration(self) -> bool:
+        """Return whether all attributes are derived from xs:enumeration."""
+        return len(self.attrs) > 0 and all(attr.is_enumeration for attr in self.attrs)
+
+    @property
+    def ref(self) -> int:
+        return id(self)
 
     def dependencies(self, allow_circular: bool = False) -> Iterator[str]:
         """
@@ -549,6 +478,77 @@ class Class:
 
         for inner in self.inner:
             yield from inner.dependencies(allow_circular)
+
+    @property
+    def is_mixed(self) -> bool:
+        """Return whether this class supports mixed content."""
+        return self.mixed or any(x.mixed for x in self.attrs)
+
+    @property
+    def is_element(self) -> bool:
+        """Return whether this instance is derived from an non abstract
+        xs:element."""
+        return self.tag == Tag.ELEMENT
+
+    @property
+    def is_global_type(self) -> bool:
+        """Return whether this instance is a non-abstract element, wsdl binding
+        class or a complex type without simple content."""
+        return (not self.abstract and self.tag in GLOBAL_TYPES) or (
+            self.tag == Tag.COMPLEX_TYPE and not self.is_simple_type
+        )
+
+    @property
+    def references(self) -> Iterator[int]:
+        def all_refs():
+            for ext in self.extensions:
+                yield ext.type.reference
+
+            for attr in self.attrs:
+                for tp in attr.types:
+                    yield tp.reference
+
+                for choice in attr.choices:
+                    for ctp in choice.types:
+                        yield ctp.reference
+
+            for inner in self.inner:
+                yield from inner.references
+
+        for ref in all_refs():
+            if ref:
+                yield ref
+
+    @property
+    def name(self) -> str:
+        """Shortcut for qname local name."""
+        return namespaces.local_name(self.qname)
+
+    @property
+    def has_help_attr(self) -> bool:
+        """Return whether it includes at least one attr with help content."""
+        return any(attr.help and attr.help.strip() for attr in self.attrs)
+
+    @property
+    def is_complex(self) -> bool:
+        """Return whether this instance is derived from an xs:element or
+        xs:complexType."""
+        return self.tag in (Tag.ELEMENT, Tag.COMPLEX_TYPE)
+
+    @property
+    def is_group(self) -> bool:
+        """Return whether this attribute is derived from an xs:group or
+        xs:attributeGroup."""
+        return self.tag in (Tag.ATTRIBUTE_GROUP, Tag.GROUP)
+
+    @property
+    def is_simple_type(self) -> bool:
+        """Return whether the class represents a simple text type."""
+        return (
+            len(self.attrs) == 1
+            and self.attrs[0].tag in SIMPLE_TYPES
+            and not self.extensions
+        )
 
 
 @dataclass
