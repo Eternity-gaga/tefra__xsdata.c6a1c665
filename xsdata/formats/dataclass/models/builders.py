@@ -357,7 +357,6 @@ class XmlVarBuilder:
         parent_namespace: Optional[str],
     ) -> Iterator[XmlVar]:
         """Build the binding metadata for a compound dataclass field."""
-        existing_types: Set[type] = set()
 
         for choice in choices:
             default_value = self.class_type.default_choice_value(choice)
@@ -391,6 +390,7 @@ class XmlVarBuilder:
             existing_types.update(var.types)
 
             yield var
+        existing_types: Set[type] = set()
 
     def build_local_name(
         self, xml_type: str, local_name: Optional[str], name: str
