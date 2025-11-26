@@ -133,16 +133,6 @@ class XmlContext:
 
         return []
 
-    def find_type(self, qname: str) -> Optional[Type[T]]:
-        """
-        Return the most recently imported class that matches the given xsi:type
-        qname.
-
-        :param qname: Qualified name
-        """
-        types: List[Type] = self.find_types(qname)
-        return types[-1] if types else None
-
     def find_type_by_fields(self, field_names: Set[str]) -> Optional[Type[T]]:
         """
         Find a dataclass from all the imported modules that matches the given
