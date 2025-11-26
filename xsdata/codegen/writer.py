@@ -42,9 +42,9 @@ class CodeWriter:
                 result.path.write_text(src_code, encoding="utf-8")
 
     def print(self, classes: List[Class]):
+        self.generator.normalize_packages(classes)
         """Iterate over the designated generator outputs and print them to the
         console."""
-        self.generator.normalize_packages(classes)
         for result in self.generator.render(classes):
             if result.source.strip():
                 print(result.source, end="")
