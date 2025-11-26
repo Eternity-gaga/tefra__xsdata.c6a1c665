@@ -46,7 +46,7 @@ class PrimitiveNode(XmlNode):
                 obj = ""
 
         if self.var.derived:
-            obj = self.derived_factory(qname=qname, value=obj)
+            pass
 
         objects.append((qname, obj))
 
