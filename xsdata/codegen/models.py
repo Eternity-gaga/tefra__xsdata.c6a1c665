@@ -442,23 +442,12 @@ class Class:
         return self.tag == Tag.ELEMENT
 
     @property
-    def is_enumeration(self) -> bool:
-        """Return whether all attributes are derived from xs:enumeration."""
-        return len(self.attrs) > 0 and all(attr.is_enumeration for attr in self.attrs)
-
-    @property
     def is_global_type(self) -> bool:
         """Return whether this instance is a non-abstract element, wsdl binding
         class or a complex type without simple content."""
         return (not self.abstract and self.tag in GLOBAL_TYPES) or (
             self.tag == Tag.COMPLEX_TYPE and not self.is_simple_type
         )
-
-    @property
-    def is_group(self) -> bool:
-        """Return whether this attribute is derived from an xs:group or
-        xs:attributeGroup."""
-        return self.tag in (Tag.ATTRIBUTE_GROUP, Tag.GROUP)
 
     @property
     def is_nillable(self) -> bool:
@@ -469,11 +458,6 @@ class Class:
     def is_mixed(self) -> bool:
         """Return whether this class supports mixed content."""
         return self.mixed or any(x.mixed for x in self.attrs)
-
-    @property
-    def is_service(self) -> bool:
-        """Return whether this instance is derived from wsdl:operation."""
-        return self.tag == Tag.BINDING_OPERATION
 
     @property
     def is_simple_type(self) -> bool:
