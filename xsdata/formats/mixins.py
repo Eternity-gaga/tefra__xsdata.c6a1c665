@@ -92,9 +92,6 @@ class AbstractGenerator(abc.ABC):
                     f"Class `{obj.name}` has not been assigned to a package"
                 )
 
-            if obj.module not in modules:
-                modules[obj.module] = self.module_name(obj.module)
-
             if obj.package not in packages:
                 packages[obj.package] = self.package_name(obj.package)
 
