@@ -93,15 +93,18 @@ def real_xsi_type(qname: str, target_qname: Optional[str]) -> Optional[str]:
 
 
 @functools.lru_cache(maxsize=50)
-def build_qname(tag_or_uri: Optional[str], tag: Optional[str] = None) -> str:
+def build_qname(tag_or_uri: Optional[str], tag: Optional[str]=None) ->str:
     """Create namespace qualified strings."""
-    if not tag_or_uri:
-        if not tag:
-            raise ValueError("Invalid input both uri and tag are empty.")
-
-        return tag
-
-    return f"{{{tag_or_uri}}}{tag}" if tag else tag_or_uri
+    if tag is None:
+        if tag_or_uri is None:
+            return ""
+        if tag_or_uri.startswith("{"):
+            return tag_or_uri
+        return tag_or_uri
+    else:
+        if tag_or_uri is None:
+            return tag
+        return f"{{{tag_or_uri}}}{tag}" if tag_or_uri else tag
 
 
 @functools.lru_cache(maxsize=50)
