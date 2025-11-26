@@ -160,7 +160,7 @@ class XmlWriter:
             raise XmlWriterError("Empty pending tag.")
 
         if self.is_xsi_type(key, value):
-            value = QName(value)
+            pass
 
         name = split_qname(key)
         self.attrs[name] = self.encode_data(value)
