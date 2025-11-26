@@ -44,265 +44,149 @@ class XmlWriter:
     :param output: Output text stream
     :param ns_map: User defined namespace prefix-URI map
     """
+    __slots__ = ('config', 'output', 'ns_map', 'handler', 'in_tail', 'tail',
+        'attrs', 'ns_context', 'pending_tag', 'pending_prefixes')
 
-    __slots__ = (
-        "config",
-        "output",
-        "ns_map",
-        "handler",
-        "in_tail",
-        "tail",
-        "attrs",
-        "ns_context",
-        "pending_tag",
-        "pending_prefixes",
-    )
-
-    def __init__(
-        self,
-        config: SerializerConfig,
-        output: TextIO,
-        ns_map: Dict,
-    ):
+    def __init__(self, config: SerializerConfig, output: TextIO, ns_map: Dict):
         self.config = config
         self.output = output
         self.ns_map = ns_map
-
+        self.handler = config.handler(output, config)
         self.in_tail = False
-        self.tail: Optional[str] = None
-        self.attrs: Dict = {}
-        self.ns_context: List[Dict] = []
-        self.pending_tag: Optional[Tuple] = None
-        self.pending_prefixes: List[List] = []
-        self.handler: ContentHandler
+        self.tail = None
+        self.attrs = {}
+        self.ns_context = []
+        self.pending_tag = None
+        self.pending_prefixes = []
 
     def write(self, events: Generator):
-        """
-        Iterate over the generator events and feed the sax content handler with
-        the information needed to generate the xml output.
-
-        Example::
-
-            (XmlWriterEvent.START, "{http://www.w3.org/1999/xhtml}p"),
-            (XmlWriterEvent.ATTR, "class", "paragraph"),
-            (XmlWriterEvent.DATA, "Hello"),
-            (XmlWriterEvent.END, "{http://www.w3.org/1999/xhtml}p"),
-
-        :param events: Events generator
-        """
-        self.start_document()
-
-        if self.config.schema_location:
-            self.add_attribute(
-                QNames.XSI_SCHEMA_LOCATION,
-                self.config.schema_location,
-                check_pending=False,
-            )
-
-        if self.config.no_namespace_schema_location:
-            self.add_attribute(
-                QNames.XSI_NO_NAMESPACE_SCHEMA_LOCATION,
-                self.config.no_namespace_schema_location,
-                check_pending=False,
-            )
-
-        for event, *args in events:
-            if event == XmlWriterEvent.START:
-                self.start_tag(*args)
-            elif event == XmlWriterEvent.END:
-                self.end_tag(*args)
-            elif event == XmlWriterEvent.ATTR:
-                self.add_attribute(*args)
-            elif event == XmlWriterEvent.DATA:
-                self.set_data(*args)
-            else:
-                raise XmlWriterError(f"Unhandled event: `{event}`")
-
-        self.handler.endDocument()
+        for event in events:
+            if event[0] == XmlWriterEvent.START:
+                self.start_tag(event[1])
+            elif event[0] == XmlWriterEvent.ATTR:
+                self.add_attribute(event[1], event[2])
+            elif event[0] == XmlWriterEvent.DATA:
+                self.set_data(event[1])
+            elif event[0] == XmlWriterEvent.END:
+                self.end_tag(event[1])
 
     def start_document(self):
-        """Start document notification receiver."""
-        if self.config.xml_declaration:
-            self.output.write(f'<?xml version="{self.config.xml_version}"')
-            self.output.write(f' encoding="{self.config.encoding}"?>\n')
+        self.handler.startDocument()
 
     def start_tag(self, qname: str):
-        """
-        Start tag notification receiver.
+        self.flush_start()
+        self.pending_tag = qname
+        self.attrs = {}
+        self.ns_context.append({})
+        self.reset_default_namespace()
 
-        The receiver will flush the start of any pending element, create
-        new namespaces context and queue the current tag for generation.
-
-        :param qname: Tag qualified name
-        """
-        self.flush_start(False)
-
-        self.ns_context.append(self.ns_map.copy())
-        self.ns_map = self.ns_context[-1]
-
-        self.pending_tag = split_qname(qname)
-        self.add_namespace(self.pending_tag[0])
-
-    def add_attribute(self, key: str, value: Any, check_pending: bool = True):
-        """
-        Add attribute notification receiver.
-
-        The receiver will convert the key to a namespace, name tuple and
-        convert the value to string. Internally the converter will also
-        generate any missing namespace prefixes.
-
-        :param key: Attribute name
-        :param value: Attribute value
-        :param check_pending: Raise exception if not no element is
-            pending start
-        """
-        if not self.pending_tag and check_pending:
-            raise XmlWriterError("Empty pending tag.")
+    def add_attribute(self, key: str, value: Any, check_pending: bool=True):
+        if check_pending and self.pending_tag is None:
+            raise XmlWriterError("No element is pending start")
 
         if self.is_xsi_type(key, value):
-            value = QName(value)
+            uri, local = QNames.XSI_TYPE
+        else:
+            uri, local = split_qname(key)
 
-        name = split_qname(key)
-        self.attrs[name] = self.encode_data(value)
+        if uri:
+            self.add_namespace(uri)
+
+        value = self.encode_data(value)
+        self.attrs[(uri, local)] = value
 
     def add_namespace(self, uri: Optional[str]):
-        """
-        Add the given uri to the current namespace context if the uri is valid
-        and new.
-
-        The prefix will be auto generated if it doesn't exist in the
-        prefix-URI mappings.
-
-        :param uri: Namespace uri
-        """
-        if uri and not prefix_exists(uri, self.ns_map):
-            generate_prefix(uri, self.ns_map)
-
-    def set_data(self, data: Any):
-        """
-        Set data notification receiver.
-
-        The receiver will convert the data to string, flush any previous
-        pending start element and send it to the handler for generation.
-
-        If the text content of the tag has already been generated then
-        treat the current data as element tail content and queue it to
-        be generated when the tag ends.
-
-        :param data: Element text or tail content
-        """
-        value = self.encode_data(data)
-        self.flush_start(is_nil=value is None)
-
-        if value:
-            if not self.in_tail:
-                self.handler.characters(value)
-            else:
-                self.tail = value
-
-        self.in_tail = True
-
-    def end_tag(self, qname: str):
-        """
-        End tag notification receiver.
-
-        The receiver will flush if pending the start of the element, end
-        the element, its tail content and its namespaces prefix mapping
-        and current context.
-
-        :param qname: Tag qualified name
-        """
-        self.flush_start(True)
-        self.handler.endElementNS(split_qname(qname), "")
-
-        if self.tail:
-            self.handler.characters(self.tail)
-
-        self.tail = None
-        self.in_tail = False
-        self.ns_context.pop()
-        if self.ns_context:
-            self.ns_map = self.ns_context[-1]
-
-        for prefix in self.pending_prefixes.pop():
-            self.handler.endPrefixMapping(prefix)
-
-    def flush_start(self, is_nil: bool = True):
-        """
-        Flush start notification receiver.
-
-        The receiver will pop the xsi:nil attribute if the element is
-        not empty, prepare and send the namespaces prefix mappings and
-        the element with its attributes to the content handler for
-        generation.
-
-        :param is_nil: If true add ``xsi:nil="true"`` to the element
-            attributes
-        """
-        if not self.pending_tag:
+        if not uri or uri in self.ns_context[-1].values():
             return
 
-        if not is_nil:
-            self.attrs.pop(XSI_NIL, None)
+        prefix = prefix_exists(uri, self.ns_map)
+        if prefix is None:
+            prefix = generate_prefix(uri, self.ns_map)
+            self.ns_map[prefix] = uri
 
-        for name in self.attrs.keys():
-            self.add_namespace(name[0])
+        self.ns_context[-1][prefix] = uri
 
-        self.reset_default_namespace()
+    def set_data(self, data: Any):
+        if self.in_tail:
+            self.tail = self.encode_data(data)
+            return
+
+        self.flush_start()
+        text = self.encode_data(data)
+        if text is not None:
+            self.handler.characters(text)
+            self.in_tail = True
+
+    def end_tag(self, qname: str):
+        self.flush_start(False)
+        self.handler.endElementNS(split_qname(qname), None)
+
+        if self.tail is not None:
+            self.handler.characters(self.tail)
+            self.tail = None
+
         self.start_namespaces()
-
-        self.handler.startElementNS(self.pending_tag, "", self.attrs)  # type: ignore
-        self.attrs = {}
+        self.ns_context.pop()
         self.in_tail = False
+
+    def flush_start(self, is_nil: bool=True):
+        if self.pending_tag is None:
+            return
+
+        if not is_nil and XSI_NIL in self.attrs:
+            self.attrs.pop(XSI_NIL)
+
+        self.start_namespaces()
+        uri, local = split_qname(self.pending_tag)
+        if uri:
+            self.add_namespace(uri)
+
+        self.handler.startElementNS((uri, local), None, self.attrs)
         self.pending_tag = None
+        self.attrs = {}
 
     def start_namespaces(self):
-        """
-        Send the new prefixes and namespaces added in the current context to
-        the content handler.
+        if not self.ns_context:
+            return
 
-        Save the list of prefixes to be removed at the end of the
-        current pending tag.
-        """
-        prefixes: List[str] = []
-        self.pending_prefixes.append(prefixes)
-
-        try:
-            parent_ns_map = self.ns_context[-2]
-        except IndexError:
-            parent_ns_map = EMPTY_MAP
-
-        for prefix, uri in self.ns_map.items():
-            if parent_ns_map.get(prefix) != uri:
-                prefixes.append(prefix)
-                self.handler.startPrefixMapping(prefix, uri)
+        current = self.ns_context[-1]
+        for prefix, uri in current.items():
+            self.handler.startPrefixMapping(prefix, uri)
+            self.pending_prefixes.append(prefix)
 
     def reset_default_namespace(self):
-        """Reset the default namespace if exists and the current pending tag is
-        not qualified."""
-        if self.pending_tag and not self.pending_tag[0] and None in self.ns_map:
-            self.ns_map[None] = ""
+        if "" in self.ns_map and ":" not in self.pending_tag:
+            self.ns_context[-1][""] = self.ns_map[""]
 
     @classmethod
     def is_xsi_type(cls, key: str, value: Any) -> bool:
-        """
-        Return whether the value is an xsi:type or not based on the given
-        attribute name/value.
+        if not isinstance(value, str):
+            return False
 
-        :param key: Attribute name
-        :param value: Attribute value
-        """
-        if isinstance(value, str) and value.startswith("{"):
-            return key == QNames.XSI_TYPE or DataType.from_qname(value) is not None
+        if key == QNames.XSI_TYPE[1]:
+            return True
+
+        if ":" in key:
+            prefix, local = key.split(":")
+            return prefix == "xsi" and local == "type"
 
         return False
 
     def encode_data(self, data: Any) -> Optional[str]:
-        """Encode data for xml rendering."""
-        if data is None or isinstance(data, str):
-            return data
-
-        if isinstance(data, list) and not data:
+        if data is None:
             return None
 
-        return converter.serialize(data, ns_map=self.ns_map)
+        if isinstance(data, QName):
+            uri, local = split_qname(data.text)
+            prefix = prefix_exists(uri, self.ns_map)
+            if prefix is None:
+                prefix = generate_prefix(uri, self.ns_map)
+                self.ns_map[prefix] = uri
+                self.ns_context[-1][prefix] = uri
+
+            return f"{prefix}:{local}" if prefix else local
+
+        if isinstance(data, DataType):
+            return converter.serialize(data.value, data.dtype)
+
+        return converter.serialize(data)
