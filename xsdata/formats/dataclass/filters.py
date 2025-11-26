@@ -727,8 +727,6 @@ class Filters:
             result = " | ".join(type_names)
         else:
             result = ", ".join(type_names)
-            if len(type_names) > 1:
-                result = f"Union[{result}]"
 
         if choice.is_tokens:
             iterable = "Tuple[{}, ...]" if self.format.frozen else "List[{}]"
