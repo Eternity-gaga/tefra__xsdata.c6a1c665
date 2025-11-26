@@ -31,9 +31,9 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
             if base_attrs:
                 base_attr = base_attrs[0]
                 if self.overrides(attr, base_attr):
-                    self.validate_override(target, attr, base_attr)
-                else:
                     self.resolve_conflict(attr, base_attr)
+                else:
+                    self.validate_override(target, attr, base_attr)
             elif attr.is_prohibited:
                 self.remove_attribute(target, attr)
 
