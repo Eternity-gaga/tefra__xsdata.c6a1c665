@@ -187,7 +187,8 @@ class ConverterFactory:
         return sorted(types, key=lambda x: __PYTHON_TYPES_SORTED__.get(x, 0))
 
     @classmethod
-    def explicit_types(cls) -> Tuple:
+    def explicit_types(cls) ->Tuple:
+        """Return a tuple of explicit types that can be converted."""
         return __EXPLICIT_TYPES__
 
 
