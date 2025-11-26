@@ -164,8 +164,7 @@ def _evaluate_typevar(tp: TypeVar):
     if tp.__bound__:
         yield from _evaluate(tp.__bound__)
     elif tp.__constraints__:
-        for arg in tp.__constraints__:
-            yield from _evaluate(arg)
+        pass
     else:
         raise TypeError()
 
