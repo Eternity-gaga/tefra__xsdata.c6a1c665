@@ -37,6 +37,50 @@ class XmlContext:
         "models_package",
     )
 
+    def find_type(self, qname: str) -> Optional[Type[T]]:
+        """
+        Return the most recently imported class that matches the given xsi:type
+        qname.
+
+        :param qname: Qualified name
+        """
+        types: List[Type] = self.find_types(qname)
+        return types[-1] if types else None
+
+    def build(
+        self,
+        clazz: Type,
+        parent_ns: Optional[str] = None,
+        globalns: Optional[Dict[str, Callable]] = None,
+    ) -> XmlMeta:
+        """
+        Fetch from cache or build the binding metadata for the given class and
+        parent namespace.
+
+        :param clazz: A dataclass type
+        :param parent_ns: The inherited parent namespace
+        """
+        if clazz not in self.cache:
+            builder = self.get_builder(globalns)
+            self.cache[clazz] = builder.build(clazz, parent_ns)
+        return self.cache[clazz]
+
+    @classmethod
+    def is_derived(cls, obj: Any, clazz: Type) -> bool:
+        """
+        Return whether the given obj is derived from the given dataclass type.
+
+        :param obj: A dataclass instance
+        :param clazz: A dataclass type
+        """
+        if obj is None:
+            return False
+
+        if isinstance(obj, clazz):
+            return True
+
+        return any(x is not object and isinstance(obj, x) for x in clazz.__bases__)
+
     def __init__(
         self,
         element_name_generator: Callable = return_input,
@@ -53,6 +97,17 @@ class XmlContext:
         self.models_package = models_package
         self.sys_modules = 0
 
+    def build_recursive(self, clazz: Type, parent_ns: Optional[str] = None):
+        """Build the binding metadata for the given class and all of its
+        dependencies."""
+        if clazz not in self.cache:
+            meta = self.build(clazz, parent_ns)
+            for var in meta.get_all_vars():
+                types = var.element_types if var.elements else var.types
+                for tp in types:
+                    if self.class_type.is_model(tp):
+                        self.build_recursive(tp, meta.namespace)
+
     def reset(self):
         self.cache.clear()
         self.xsi_cache.clear()
@@ -67,6 +122,41 @@ class XmlContext:
             attribute_name_generator=self.attribute_name_generator,
             globalns=globalns,
         )
+
+    def is_binding_model(self, clazz: Type[T]) -> bool:
+        if not self.class_type.is_model(clazz):
+            return False
+
+        return not self.models_package or (
+            hasattr(clazz, "__module__")
+            and isinstance(clazz.__module__, str)
+            and clazz.__module__.startswith(self.models_package)
+        )
+
+    @classmethod
+    def get_subclasses(cls, clazz: Type):
+        try:
+            for subclass in clazz.__subclasses__():
+                yield from cls.get_subclasses(subclass)
+                yield subclass
+        except TypeError:
+            pass
+
+    def build_xsi_cache(self):
+        """Index all imported dataclasses by their xsi:type qualified name."""
+        if len(sys.modules) == self.sys_modules:
+            return
+
+        self.xsi_cache.clear()
+        builder = self.get_builder()
+        for clazz in self.get_subclasses(object):
+            if self.is_binding_model(clazz):
+                meta = builder.build_class_meta(clazz)
+
+                if meta.target_qname:
+                    self.xsi_cache[meta.target_qname].append(clazz)
+
+        self.sys_modules = len(sys.modules)
 
     def fetch(
         self,
@@ -91,31 +181,20 @@ class XmlContext:
 
         return self.build(subclass, parent_ns) if subclass else meta
 
-    def build_xsi_cache(self):
-        """Index all imported dataclasses by their xsi:type qualified name."""
-        if len(sys.modules) == self.sys_modules:
-            return
+    def local_names_match(self, names: Set[str], clazz: Type) -> bool:
+        try:
+            meta = self.build(clazz)
+            local_names = {var.local_name for var in meta.get_all_vars()}
+            return not names.difference(local_names)
+        except (XmlContextError, NameError):
+            # The dataclass includes unsupported typing annotations
+            # Let's remove it from xsi_cache
+            builder = self.get_builder()
+            target_qname = builder.build_class_meta(clazz).target_qname
+            if target_qname and target_qname in self.xsi_cache:
+                self.xsi_cache[target_qname].remove(clazz)
 
-        self.xsi_cache.clear()
-        builder = self.get_builder()
-        for clazz in self.get_subclasses(object):
-            if self.is_binding_model(clazz):
-                meta = builder.build_class_meta(clazz)
-
-                if meta.target_qname:
-                    self.xsi_cache[meta.target_qname].append(clazz)
-
-        self.sys_modules = len(sys.modules)
-
-    def is_binding_model(self, clazz: Type[T]) -> bool:
-        if not self.class_type.is_model(clazz):
             return False
-
-        return not self.models_package or (
-            hasattr(clazz, "__module__")
-            and isinstance(clazz.__module__, str)
-            and clazz.__module__.startswith(self.models_package)
-        )
 
     def find_types(self, qname: str) -> List[Type[T]]:
         """
@@ -132,16 +211,6 @@ class XmlContext:
                 return self.xsi_cache[qname]
 
         return []
-
-    def find_type(self, qname: str) -> Optional[Type[T]]:
-        """
-        Return the most recently imported class that matches the given xsi:type
-        qname.
-
-        :param qname: Qualified name
-        """
-        types: List[Type] = self.find_types(qname)
-        return types[-1] if types else None
 
     def find_type_by_fields(self, field_names: Set[str]) -> Optional[Type[T]]:
         """
@@ -189,72 +258,3 @@ class XmlContext:
                     return tp
 
         return None
-
-    def build(
-        self,
-        clazz: Type,
-        parent_ns: Optional[str] = None,
-        globalns: Optional[Dict[str, Callable]] = None,
-    ) -> XmlMeta:
-        """
-        Fetch from cache or build the binding metadata for the given class and
-        parent namespace.
-
-        :param clazz: A dataclass type
-        :param parent_ns: The inherited parent namespace
-        """
-        if clazz not in self.cache:
-            builder = self.get_builder(globalns)
-            self.cache[clazz] = builder.build(clazz, parent_ns)
-        return self.cache[clazz]
-
-    def build_recursive(self, clazz: Type, parent_ns: Optional[str] = None):
-        """Build the binding metadata for the given class and all of its
-        dependencies."""
-        if clazz not in self.cache:
-            meta = self.build(clazz, parent_ns)
-            for var in meta.get_all_vars():
-                types = var.element_types if var.elements else var.types
-                for tp in types:
-                    if self.class_type.is_model(tp):
-                        self.build_recursive(tp, meta.namespace)
-
-    def local_names_match(self, names: Set[str], clazz: Type) -> bool:
-        try:
-            meta = self.build(clazz)
-            local_names = {var.local_name for var in meta.get_all_vars()}
-            return not names.difference(local_names)
-        except (XmlContextError, NameError):
-            # The dataclass includes unsupported typing annotations
-            # Let's remove it from xsi_cache
-            builder = self.get_builder()
-            target_qname = builder.build_class_meta(clazz).target_qname
-            if target_qname and target_qname in self.xsi_cache:
-                self.xsi_cache[target_qname].remove(clazz)
-
-            return False
-
-    @classmethod
-    def is_derived(cls, obj: Any, clazz: Type) -> bool:
-        """
-        Return whether the given obj is derived from the given dataclass type.
-
-        :param obj: A dataclass instance
-        :param clazz: A dataclass type
-        """
-        if obj is None:
-            return False
-
-        if isinstance(obj, clazz):
-            return True
-
-        return any(x is not object and isinstance(obj, x) for x in clazz.__bases__)
-
-    @classmethod
-    def get_subclasses(cls, clazz: Type):
-        try:
-            for subclass in clazz.__subclasses__():
-                yield from cls.get_subclasses(subclass)
-                yield subclass
-        except TypeError:
-            pass
