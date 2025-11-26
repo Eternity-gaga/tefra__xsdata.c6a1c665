@@ -27,37 +27,6 @@ class XmlEventHandler(XmlHandler):
 
     __slots__ = ()
 
-    def parse(self, source: Any) -> Any:
-        """
-        Parse an XML document from a system identifier or an InputSource or
-        directly from an xml Element or ElementTree.
-
-        When source is an Element or ElementTree the handler will walk
-        over the objects structure.
-
-        When source is a system identifier or an InputSource the parser
-        will ignore comments and recover from errors.
-
-        When config process_xinclude is enabled the handler will parse
-        the whole document and then walk down the element tree.
-        """
-        if isinstance(source, etree.ElementTree):
-            source = source.getroot()
-
-        if isinstance(source, etree.Element):
-            ctx = iterwalk(source, {})
-        elif self.parser.config.process_xinclude:
-            root = etree.parse(source).getroot()  # nosec
-            base_url = get_base_url(self.parser.config.base_url, source)
-            loader = functools.partial(xinclude_loader, base_url=base_url)
-
-            xinclude.include(root, loader=loader)
-            ctx = iterwalk(root, {})
-        else:
-            ctx = etree.iterparse(source, EVENTS)  # nosec
-
-        return self.process_context(ctx)
-
     def process_context(self, context: Iterable) -> Any:
         """Iterate context and push the events to main parser."""
         ns_map: Dict = {}
@@ -88,6 +57,37 @@ class XmlEventHandler(XmlHandler):
                 raise XmlHandlerError(f"Unhandled event: `{event}`.")
 
         return self.objects[-1][1] if self.objects else None
+
+    def parse(self, source: Any) -> Any:
+        """
+        Parse an XML document from a system identifier or an InputSource or
+        directly from an xml Element or ElementTree.
+
+        When source is an Element or ElementTree the handler will walk
+        over the objects structure.
+
+        When source is a system identifier or an InputSource the parser
+        will ignore comments and recover from errors.
+
+        When config process_xinclude is enabled the handler will parse
+        the whole document and then walk down the element tree.
+        """
+        if isinstance(source, etree.ElementTree):
+            source = source.getroot()
+
+        if isinstance(source, etree.Element):
+            ctx = iterwalk(source, {})
+        elif self.parser.config.process_xinclude:
+            root = etree.parse(source).getroot()  # nosec
+            base_url = get_base_url(self.parser.config.base_url, source)
+            loader = functools.partial(xinclude_loader, base_url=base_url)
+
+            xinclude.include(root, loader=loader)
+            ctx = iterwalk(root, {})
+        else:
+            ctx = etree.iterparse(source, EVENTS)  # nosec
+
+        return self.process_context(ctx)
 
 
 def iterwalk(element: etree.Element, ns_map: Dict) -> Iterator[Tuple[str, Any]]:
