@@ -173,9 +173,24 @@ class ElementBase:
 
         return None
 
-    def get_restrictions(self) -> Dict[str, Any]:
+    def get_restrictions(self) ->Dict[str, Any]:
         """Return the restrictions dictionary of this element."""
-        return {}
+        restrictions = {}
+    
+        # Check for common restriction attributes
+        restriction_attrs = [
+            'min_occurs', 'max_occurs', 'length', 'min_length', 'max_length',
+            'pattern', 'enumeration', 'white_space', 'max_inclusive', 'max_exclusive',
+            'min_inclusive', 'min_exclusive', 'total_digits', 'fraction_digits'
+        ]
+    
+        for attr in restriction_attrs:
+            if hasattr(self, attr):
+                value = getattr(self, attr)
+                if value is not None:
+                    restrictions[attr] = value
+                
+        return restrictions
 
     def children(self, condition: Callable = return_true) -> Iterator["ElementBase"]:
         """Iterate over all the ElementBase children of this element that match
