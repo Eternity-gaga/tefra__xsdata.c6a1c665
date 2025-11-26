@@ -203,6 +203,18 @@ class XmlWriter:
         self.in_tail = True
 
     def end_tag(self, qname: str):
+        self.in_tail = False
+
+        self.tail = None
+        self.handler.endElementNS(split_qname(qname), "")
+
+        if self.tail:
+            self.handler.characters(self.tail)
+
+        for prefix in self.pending_prefixes.pop():
+            self.handler.endPrefixMapping(prefix)
+        self.flush_start(True)
+        self.ns_context.pop()
         """
         End tag notification receiver.
 
@@ -212,20 +224,8 @@ class XmlWriter:
 
         :param qname: Tag qualified name
         """
-        self.flush_start(True)
-        self.handler.endElementNS(split_qname(qname), "")
-
-        if self.tail:
-            self.handler.characters(self.tail)
-
-        self.tail = None
-        self.in_tail = False
-        self.ns_context.pop()
         if self.ns_context:
             self.ns_map = self.ns_context[-1]
-
-        for prefix in self.pending_prefixes.pop():
-            self.handler.endPrefixMapping(prefix)
 
     def flush_start(self, is_nil: bool = True):
         """
