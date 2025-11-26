@@ -108,30 +108,6 @@ class JsonParser(AbstractParser):
 
         raise ParserError(f"Unable to locate model with properties({list(keys)})")
 
-    def bind_dataclass(self, data: Dict, clazz: Type[T]) -> T:
-        """Recursively build the given model from the input dict data."""
-        if set(data.keys()) == self.context.class_type.derived_keys:
-            return self.bind_derived_dataclass(data, clazz)
-
-        meta = self.context.build(clazz)
-        xml_vars = meta.get_all_vars()
-
-        params = {}
-        for key, value in data.items():
-            is_array = collections.is_array(value)
-            var = self.find_var(xml_vars, key, is_array)
-
-            if var is None and self.config.fail_on_unknown_properties:
-                raise ParserError(f"Unknown property {clazz.__qualname__}.{key}")
-
-            if var and var.init:
-                params[var.name] = self.bind_value(meta, var, value)
-
-        try:
-            return self.config.class_factory(clazz, params)
-        except TypeError as e:
-            raise ParserError(e)
-
     def bind_derived_dataclass(self, data: Dict, clazz: Type[T]) -> Any:
         qname = data["qname"]
         xsi_type = data["type"]
