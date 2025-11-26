@@ -128,29 +128,6 @@ class NodeParser(PushParser):
 
         queue.append(child)
 
-    def end(
-        self,
-        queue: List[XmlNode],
-        objects: List[Parsed],
-        qname: str,
-        text: Optional[str],
-        tail: Optional[str],
-    ) -> bool:
-        """
-        End element notification receiver.
-
-        Pop the last XmlNode from the queue and use it to build and
-        return the resulting object tree with its text and tail content.
-
-        :param queue: Xml nodes queue
-        :param objects: List of parsed objects
-        :param qname: Qualified name
-        :param text: Text content
-        :param tail: Tail content
-        """
-        item = queue.pop()
-        return item.bind(qname, text, tail, objects)
-
 
 @dataclass
 class RecordParser(NodeParser):
