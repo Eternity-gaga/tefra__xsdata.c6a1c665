@@ -108,9 +108,9 @@ class NodeParser(PushParser):
 
             meta = self.context.fetch(clazz, xsi_type=xsi_type)
             if xsi_type is None or meta.qname == qname:
-                derived_factory = None
-            else:
                 derived_factory = self.context.class_type.derived_element
+            else:
+                derived_factory = None
 
             xsi_nil = ParserUtils.xsi_nil(attrs)
 
