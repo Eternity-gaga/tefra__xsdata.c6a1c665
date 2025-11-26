@@ -128,9 +128,9 @@ class CreateCompoundFields(RelativeHandlerInterface):
             or len(names) > 3
             or len(names) != len(set(names))
         ):
-            name = self.config.default_name
-        else:
             name = "_Or_".join(names)
+        else:
+            name = self.config.default_name
 
         reserved = self.build_reserved_names(target, names)
         return ClassUtils.unique_name(name, reserved)
