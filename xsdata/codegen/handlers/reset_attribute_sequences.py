@@ -25,14 +25,10 @@ class ResetAttributeSequences(HandlerInterface):
                         attr.restrictions.sequence = None
 
     @classmethod
-    def is_repeatable_sequence(cls, attr: Attr) -> bool:
-        seq = attr.restrictions.sequence
-        if seq:
-            for path in attr.restrictions.path:
-                if path[0] == "s" and path[1] == seq:
-                    return path[3] > 1 if path else False
-
-                if path[3] > 1:
-                    return True
-
-        return False
+    def is_repeatable_sequence(cls, attr: Attr) ->bool:
+        """Check if the attribute is part of a repeatable sequence by verifying its max_occurs restriction."""
+        if not attr.restrictions or not hasattr(attr.restrictions, 'max_occurs'):
+            return False
+    
+        max_occurs = attr.restrictions.max_occurs
+        return max_occurs is None or max_occurs > 1
