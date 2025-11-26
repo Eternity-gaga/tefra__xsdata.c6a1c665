@@ -82,7 +82,6 @@ def _evaluate_type(tp: Any) -> Iterator[Type]:
 
 def _evaluate_mapping(tp: Any) -> Iterator[Type]:
     yield dict
-    args = get_args(tp)
 
     if not args:
         yield str
