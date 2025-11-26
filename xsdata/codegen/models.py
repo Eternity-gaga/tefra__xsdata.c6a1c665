@@ -68,53 +68,14 @@ class Restrictions:
         """Return true if max occurs property is larger than one."""
         return self.max_occurs is not None and self.max_occurs > 1
 
-    @property
-    def is_optional(self) -> bool:
-        """Return true if min occurs property equals zero."""
-        return self.min_occurs == 0
+    @classmethod
+    def from_element(cls, element: ElementBase) -> "Restrictions":
+        """Static constructor from an xsd model."""
+        return cls(**element.get_restrictions())
 
-    @property
-    def is_prohibited(self) -> bool:
-        return self.max_occurs == 0
-
-    def merge(self, source: "Restrictions"):
-        """Update properties from another instance."""
-        self.update(source)
-
-        self.path = source.path + self.path
-        self.sequence = self.sequence or source.sequence
-        self.choice = self.choice or source.choice
-        self.tokens = self.tokens or source.tokens
-        self.format = self.format or source.format
-        self.group = self.group or source.group
-
-        if self.min_occurs is None and source.min_occurs is not None:
-            self.min_occurs = source.min_occurs
-
-        if self.max_occurs is None and source.max_occurs is not None:
-            self.max_occurs = source.max_occurs
-
-    def update(self, source: "Restrictions"):
-        keys = (
-            "min_exclusive",
-            "min_inclusive",
-            "min_length",
-            "max_exclusive",
-            "max_inclusive",
-            "max_length",
-            "total_digits",
-            "fraction_digits",
-            "length",
-            "white_space",
-            "pattern",
-            "explicit_timezone",
-            "process_contents",
-        )
-
-        for key in keys:
-            value = getattr(source, key)
-            if value is not None:
-                setattr(self, key, value)
+    def clone(self) -> "Restrictions":
+        """Return a deep cloned instance."""
+        return replace(self)
 
     def asdict(self, types: Optional[List[Type]] = None) -> Dict:
         """
@@ -154,14 +115,53 @@ class Restrictions:
 
         return result
 
-    def clone(self) -> "Restrictions":
-        """Return a deep cloned instance."""
-        return replace(self)
+    @property
+    def is_prohibited(self) -> bool:
+        return self.max_occurs == 0
 
-    @classmethod
-    def from_element(cls, element: ElementBase) -> "Restrictions":
-        """Static constructor from an xsd model."""
-        return cls(**element.get_restrictions())
+    @property
+    def is_optional(self) -> bool:
+        """Return true if min occurs property equals zero."""
+        return self.min_occurs == 0
+
+    def update(self, source: "Restrictions"):
+        keys = (
+            "min_exclusive",
+            "min_inclusive",
+            "min_length",
+            "max_exclusive",
+            "max_inclusive",
+            "max_length",
+            "total_digits",
+            "fraction_digits",
+            "length",
+            "white_space",
+            "pattern",
+            "explicit_timezone",
+            "process_contents",
+        )
+
+        for key in keys:
+            value = getattr(source, key)
+            if value is not None:
+                setattr(self, key, value)
+
+    def merge(self, source: "Restrictions"):
+        """Update properties from another instance."""
+        self.update(source)
+
+        self.path = source.path + self.path
+        self.sequence = self.sequence or source.sequence
+        self.choice = self.choice or source.choice
+        self.tokens = self.tokens or source.tokens
+        self.format = self.format or source.format
+        self.group = self.group or source.group
+
+        if self.min_occurs is None and source.min_occurs is not None:
+            self.min_occurs = source.min_occurs
+
+        if self.max_occurs is None and source.max_occurs is not None:
+            self.max_occurs = source.max_occurs
 
 
 class AttrCategory(IntEnum):
