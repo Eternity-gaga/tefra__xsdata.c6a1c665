@@ -49,12 +49,14 @@ class ExtensibleElement(WsdlElement):
     """
     :param extended:
     """
-
     extended: List[object] = array_any_element()
 
     @property
-    def extended_elements(self) -> Iterator[AnyElement]:
-        yield from (ext for ext in self.extended if isinstance(ext, AnyElement))
+    def extended_elements(self) ->Iterator[AnyElement]:
+        """Return an iterator of AnyElement objects from the extended list."""
+        for item in self.extended:
+            if isinstance(item, AnyElement):
+                yield item
 
 
 @dataclass
