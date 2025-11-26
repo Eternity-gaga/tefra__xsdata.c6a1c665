@@ -71,6 +71,31 @@ class UnionNode(XmlNode):
         self.events.append(("start", qname, copy.deepcopy(attrs), ns_map))
         return self
 
+    def parse_value(self, value: Any, types: List[Type]) -> Any:
+        """Parse simple values, treat warnings as errors and return None."""
+        try:
+            with warnings.catch_warnings():
+                warnings.filterwarnings("error", category=ConverterWarning)
+                return ParserUtils.parse_value(
+                    value=value, types=types, ns_map=self.ns_map
+                )
+        except Exception:
+            return None
+
+    def parse_class(self, clazz: Type[T]) -> Optional[T]:
+        """Initialize a new XmlParser and try to parse the given element, treat
+        converter warnings as errors and return None."""
+        try:
+            with warnings.catch_warnings():
+                warnings.filterwarnings("error", category=ConverterWarning)
+
+                parser = NodeParser(
+                    config=self.config, context=self.context, handler=EventsHandler
+                )
+                return parser.parse(self.events, clazz)
+        except Exception:
+            return None
+
     def bind(
         self, qname: str, text: Optional[str], tail: Optional[str], objects: List
     ) -> bool:
@@ -103,28 +128,3 @@ class UnionNode(XmlNode):
             return True
 
         raise ParserError(f"Failed to parse union node: {self.var.qname}")
-
-    def parse_class(self, clazz: Type[T]) -> Optional[T]:
-        """Initialize a new XmlParser and try to parse the given element, treat
-        converter warnings as errors and return None."""
-        try:
-            with warnings.catch_warnings():
-                warnings.filterwarnings("error", category=ConverterWarning)
-
-                parser = NodeParser(
-                    config=self.config, context=self.context, handler=EventsHandler
-                )
-                return parser.parse(self.events, clazz)
-        except Exception:
-            return None
-
-    def parse_value(self, value: Any, types: List[Type]) -> Any:
-        """Parse simple values, treat warnings as errors and return None."""
-        try:
-            with warnings.catch_warnings():
-                warnings.filterwarnings("error", category=ConverterWarning)
-                return ParserUtils.parse_value(
-                    value=value, types=types, ns_map=self.ns_map
-                )
-        except Exception:
-            return None
