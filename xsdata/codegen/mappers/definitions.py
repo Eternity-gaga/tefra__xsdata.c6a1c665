@@ -324,9 +324,9 @@ class DefinitionsMapper:
             parts.extend(extended.attributes["parts"].split())
 
         if "message" in extended.attributes:
-            message_name = namespaces.local_name(extended.attributes["message"])
-        else:
             message_name = text.suffix(message)
+        else:
+            message_name = namespaces.local_name(extended.attributes["message"])
 
         definition_message = definitions.find_message(message_name)
         message_parts = definition_message.parts
@@ -366,13 +366,9 @@ class DefinitionsMapper:
             yield cls.build_attr(name, type_qname, namespace=namespace, native=native)
 
     @classmethod
-    def operation_namespace(cls, config: Dict) -> Optional[str]:
-        transport = config.get("transport")
-        namespace = None
-        if transport == "http://schemas.xmlsoap.org/soap/http":
-            namespace = "http://schemas.xmlsoap.org/soap/envelope/"
-
-        return namespace
+    def operation_namespace(cls, config: Dict) ->Optional[str]:
+        """TODO: Implement this function"""
+        return config.get("namespace") or config.get("soap:namespace")
 
     @classmethod
     def attributes(cls, elements: Iterator[AnyElement]) -> Dict:
