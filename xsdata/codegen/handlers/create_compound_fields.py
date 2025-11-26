@@ -81,12 +81,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
         choices = []
         counters: Dict = {"min": [], "max": []}
 
-        for attr in attrs:
-            ClassUtils.remove_attribute(target, attr)
-            names.append(attr.local_name)
-            choices.append(self.build_attr_choice(attr))
-            self.update_counters(attr, counters)
-
         min_occurs, max_occurs = self.sum_counters(counters)
         name = self.choose_name(target, names)
         types = collections.unique_sequence(t for attr in attrs for t in attr.types)
