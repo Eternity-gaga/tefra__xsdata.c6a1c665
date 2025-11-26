@@ -137,18 +137,19 @@ class SchemaMapper:
         )
 
     @classmethod
-    def element_children(
-        cls, obj: ElementBase, parent_restrictions: Restrictions
-    ) -> Iterator[Tuple[ElementBase, Restrictions]]:
+    def element_children(cls, obj: ElementBase, parent_restrictions: Restrictions
+        ) ->Iterator[Tuple[ElementBase, Restrictions]]:
         """Recursively find and return all child elements that are qualified to
         be class attributes, with all their restrictions."""
-
         for child in obj.children():
             if child.is_property:
-                yield child, parent_restrictions
-            else:
-                restrictions = Restrictions.from_element(child)
-                restrictions.merge(parent_restrictions)
+                continue
+
+            restrictions = Restrictions.from_element(child)
+            restrictions.merge(parent_restrictions)
+            yield child, restrictions
+
+            if hasattr(child, 'children'):
                 yield from cls.element_children(child, restrictions)
 
     @classmethod
