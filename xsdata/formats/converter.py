@@ -409,8 +409,7 @@ class EnumConverter(Converter):
         if collections.is_array(value):
             values = value
         elif isinstance(value, str):
-            value = value.strip()
-            values = value.split()
+            pass
         else:
             values = [value]
 
