@@ -28,10 +28,6 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
         getter = get_name if use_name else get_qname
         groups = collections.group_by(self.container, lambda x: text.alnum(getter(x)))
 
-        for classes in groups.values():
-            if len(classes) > 1:
-                self.rename_classes(classes, use_name)
-
     def should_use_names(self) -> bool:
         """
         Determine if we should be using names or qualified names to detect
