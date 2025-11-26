@@ -634,7 +634,7 @@ class XmlPeriod(UserString):
                 value = value[:4] + value[6:]
 
             if len(value) in (4, 5, 10):  # fixed lengths with/out timezone
-                month, offset = parse_date_args(value, DateFormat.G_MONTH)
+                pass
             else:
                 month, day, offset = parse_date_args(value, DateFormat.G_MONTH_DAY)
         else:
