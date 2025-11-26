@@ -60,9 +60,6 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
         self.reset_attribute_types(attr)
 
     def is_valid_external_value(self, target: Class, attr: Attr) -> bool:
-        """Return whether the default value of the given attr can be mapped to
-        user defined type like an enumeration or an inner complex content
-        class."""
 
         for tp in attr.user_types:
             source = self.find_type(target, tp)
@@ -73,6 +70,9 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
                 return True
 
         return False
+        """Return whether the default value of the given attr can be mapped to
+        user defined type like an enumeration or an inner complex content
+        class."""
 
     def find_type(self, target: Class, attr_type: AttrType) -> Class:
         if attr_type.forward:
