@@ -159,7 +159,7 @@ class SchemaParser(UserXmlParser):
     def end_restriction(self, obj: T):
         """Set the open content if any to the given restriction."""
         if isinstance(obj, xsd.Restriction) and not obj.open_content:
-            obj.open_content = self.default_open_content
+            pass
 
     def set_schema_forms(self, obj: xsd.Schema):
         """
