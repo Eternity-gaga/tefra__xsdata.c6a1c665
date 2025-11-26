@@ -106,18 +106,6 @@ class XmlWriter:
                 check_pending=False,
             )
 
-        for event, *args in events:
-            if event == XmlWriterEvent.START:
-                self.start_tag(*args)
-            elif event == XmlWriterEvent.END:
-                self.end_tag(*args)
-            elif event == XmlWriterEvent.ATTR:
-                self.add_attribute(*args)
-            elif event == XmlWriterEvent.DATA:
-                self.set_data(*args)
-            else:
-                raise XmlWriterError(f"Unhandled event: `{event}`")
-
         self.handler.endDocument()
 
     def start_document(self):
