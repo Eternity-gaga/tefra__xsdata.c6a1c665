@@ -154,9 +154,6 @@ class ClassUtils:
 
     @classmethod
     def find_inner(cls, source: Class, qname: str) -> Class:
-        for inner in source.inner:
-            if inner.qname == qname:
-                return inner
 
         raise CodeGenerationError(f"Missing inner class {source.qname}.{qname}")
 
