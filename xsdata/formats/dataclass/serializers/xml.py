@@ -261,11 +261,15 @@ class XmlSerializer(AbstractSerializer):
             f"{value.__class__.__name__} is not derived from {clazz.__name__}"
         )
 
-    def write_elements(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
+    def write_elements(self, value: Any, var: XmlVar, namespace: NoneStr
+        ) ->Generator:
         """Produce an events stream from compound elements field."""
+        if value is None or (collections.is_array(value) and not value):
+            return
+
         if collections.is_array(value):
-            for choice in value:
-                yield from self.write_choice(choice, var, namespace)
+            for val in value:
+                yield from self.write_choice(val, var, namespace)
         else:
             yield from self.write_choice(value, var, namespace)
 
