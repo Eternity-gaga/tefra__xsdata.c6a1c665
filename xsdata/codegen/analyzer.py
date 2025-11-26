@@ -28,16 +28,10 @@ class ClassAnalyzer:
     def class_references(cls, target: Class) -> List:
         """Produce a list of instance references for the given class."""
         result = [id(target)]
-        for attr in target.attrs:
-            result.append(id(attr))
-            result.extend(id(attr_type) for attr_type in attr.types)
 
         for extension in target.extensions:
             result.append(id(extension))
             result.append(id(extension.type))
-
-        for inner in target.inner:
-            result.extend(cls.class_references(inner))
 
         return result
 
