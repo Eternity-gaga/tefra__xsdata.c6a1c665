@@ -63,6 +63,23 @@ class XmlDate(NamedTuple):
     day: int
     offset: Optional[int] = None
 
+    @classmethod
+    def from_datetime(cls, obj: datetime.datetime) -> "XmlDate":
+        """Initialize from :class:`datetime.datetime` instance."""
+        return cls(obj.year, obj.month, obj.day, calculate_offset(obj))
+
+    @classmethod
+    def from_string(cls, string: str) -> "XmlDate":
+        """Initialize from string with format ``%Y-%m-%dT%z``"""
+        return cls(*parse_date_args(string, DateFormat.DATE))
+
+    def __repr__(self) -> str:
+        args = [self.year, self.month, self.day, self.offset]
+        if args[-1] is None:
+            del args[-1]
+
+        return f"{self.__class__.__qualname__}({', '.join(map(str, args))})"
+
     def replace(
         self,
         year: Optional[int] = None,
@@ -84,36 +101,6 @@ class XmlDate(NamedTuple):
 
         return type(self)(year, month, day, offset)
 
-    @classmethod
-    def from_string(cls, string: str) -> "XmlDate":
-        """Initialize from string with format ``%Y-%m-%dT%z``"""
-        return cls(*parse_date_args(string, DateFormat.DATE))
-
-    @classmethod
-    def from_date(cls, obj: datetime.date) -> "XmlDate":
-        """
-        Initialize from :class:`datetime.date` instance.
-
-        .. warning::
-
-            date instances don't have timezone information!
-        """
-        return cls(obj.year, obj.month, obj.day)
-
-    @classmethod
-    def from_datetime(cls, obj: datetime.datetime) -> "XmlDate":
-        """Initialize from :class:`datetime.datetime` instance."""
-        return cls(obj.year, obj.month, obj.day, calculate_offset(obj))
-
-    @classmethod
-    def today(cls) -> "XmlDate":
-        """Initialize from datetime.date.today()"""
-        return cls.from_date(datetime.date.today())
-
-    def to_date(self) -> datetime.date:
-        """Return a :class:`datetime.date` instance."""
-        return datetime.date(self.year, self.month, self.day)
-
     def to_datetime(self) -> datetime.datetime:
         """Return a :class:`datetime.datetime` instance."""
         tz_info = calculate_timezone(self.offset)
@@ -130,12 +117,25 @@ class XmlDate(NamedTuple):
         """
         return format_date(self.year, self.month, self.day) + format_offset(self.offset)
 
-    def __repr__(self) -> str:
-        args = [self.year, self.month, self.day, self.offset]
-        if args[-1] is None:
-            del args[-1]
+    def to_date(self) -> datetime.date:
+        """Return a :class:`datetime.date` instance."""
+        return datetime.date(self.year, self.month, self.day)
 
-        return f"{self.__class__.__qualname__}({', '.join(map(str, args))})"
+    @classmethod
+    def from_date(cls, obj: datetime.date) -> "XmlDate":
+        """
+        Initialize from :class:`datetime.date` instance.
+
+        .. warning::
+
+            date instances don't have timezone information!
+        """
+        return cls(obj.year, obj.month, obj.day)
+
+    @classmethod
+    def today(cls) -> "XmlDate":
+        """Initialize from datetime.date.today()"""
+        return cls.from_date(datetime.date.today())
 
 
 class XmlDateTime(NamedTuple):
