@@ -70,7 +70,6 @@ class ClassUtils:
         supposed to be last in a sequence.
         """
         target.extensions.remove(extension)
-        target_attr_names = {attr.name for attr in target.attrs}
 
         index = 0
         for attr in source.attrs:
