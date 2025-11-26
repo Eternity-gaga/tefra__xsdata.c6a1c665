@@ -44,6 +44,23 @@ class Steps:
 class ClassContainer(ContainerInterface):
     __slots__ = ("data", "processors", "step")
 
+    def set(self, items: List[Class]):
+        self.data.clear()
+        self.extend(items)
+
+    def process_classes(self, step: int) -> None:
+        self.step = step
+        for obj in self:
+            if obj.status < step:
+                self.process_class(obj, step)
+
+    def remove_groups(self):
+        self.set([x for x in iter(self) if not x.is_group])
+
+    def extend(self, items: List[Class]):
+        """Add a list of classes the container."""
+        collections.apply(items, self.add)
+
     def __init__(self, config: GeneratorConfig):
         """Initialize a class container instance with its processors based on
         the provided configuration."""
@@ -83,10 +100,52 @@ class ClassContainer(ContainerInterface):
             ],
         }
 
+    def add(self, item: Class):
+        """Add class item to the container."""
+        self.data.setdefault(item.qname, []).append(item)
+
+    def first(self, qname: str) -> Class:
+        classes = self.data.get(qname)
+        if not classes:
+            raise KeyError(f"Class {qname} not found")
+
+        return classes[0]
+
     def __iter__(self) -> Iterator[Class]:
         """Create an iterator for the class map values."""
         for items in list(self.data.values()):
             yield from items
+
+    def process(self):
+        """The hidden naive recipe of processing xsd models."""
+        self.process_classes(Steps.UNGROUP)
+        self.remove_groups()
+        self.process_classes(Steps.FLATTEN)
+        self.filter_classes()
+        self.process_classes(Steps.SANITIZE)
+        self.process_classes(Steps.RESOLVE)
+        self.process_classes(Steps.FINALIZE)
+        self.designate_classes()
+
+    def filter_classes(self):
+        """Filter the classes to be generated."""
+        FilterClasses(self).run()
+
+    def find_inner(self, source: Class, qname: str) -> Class:
+        inner = ClassUtils.find_inner(source, qname)
+        if inner.status < self.step:
+            self.process_class(inner, self.step)
+
+        return inner
+
+    def designate_classes(self):
+        designators = [
+            RenameDuplicateClasses(self),
+            DesignateClassPackages(self),
+        ]
+
+        for designator in designators:
+            designator.run()
 
     def find(self, qname: str, condition: Callable = return_true) -> Optional[Class]:
         """Search by qualified name for a specific class with an optional
@@ -100,37 +159,6 @@ class ClassContainer(ContainerInterface):
                 return row
         return None
 
-    def find_inner(self, source: Class, qname: str) -> Class:
-        inner = ClassUtils.find_inner(source, qname)
-        if inner.status < self.step:
-            self.process_class(inner, self.step)
-
-        return inner
-
-    def first(self, qname: str) -> Class:
-        classes = self.data.get(qname)
-        if not classes:
-            raise KeyError(f"Class {qname} not found")
-
-        return classes[0]
-
-    def process(self):
-        """The hidden naive recipe of processing xsd models."""
-        self.process_classes(Steps.UNGROUP)
-        self.remove_groups()
-        self.process_classes(Steps.FLATTEN)
-        self.filter_classes()
-        self.process_classes(Steps.SANITIZE)
-        self.process_classes(Steps.RESOLVE)
-        self.process_classes(Steps.FINALIZE)
-        self.designate_classes()
-
-    def process_classes(self, step: int) -> None:
-        self.step = step
-        for obj in self:
-            if obj.status < step:
-                self.process_class(obj, step)
-
     def process_class(self, target: Class, step: int):
         target.status = Status(step)
         for processor in self.processors.get(step, []):
@@ -142,34 +170,6 @@ class ClassContainer(ContainerInterface):
 
         target.status = Status(step + 1)
 
-    def designate_classes(self):
-        designators = [
-            RenameDuplicateClasses(self),
-            DesignateClassPackages(self),
-        ]
-
-        for designator in designators:
-            designator.run()
-
-    def filter_classes(self):
-        """Filter the classes to be generated."""
-        FilterClasses(self).run()
-
-    def remove_groups(self):
-        self.set([x for x in iter(self) if not x.is_group])
-
-    def add(self, item: Class):
-        """Add class item to the container."""
-        self.data.setdefault(item.qname, []).append(item)
-
     def reset(self, item: Class, qname: str):
         self.data[qname].remove(item)
         self.add(item)
-
-    def set(self, items: List[Class]):
-        self.data.clear()
-        self.extend(items)
-
-    def extend(self, items: List[Class]):
-        """Add a list of classes the container."""
-        collections.apply(items, self.add)
