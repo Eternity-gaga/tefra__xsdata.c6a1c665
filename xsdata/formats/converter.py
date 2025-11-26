@@ -284,7 +284,7 @@ class FloatConverter(Converter):
         return repr(value).upper().replace("E+", "E")
 
 
-class BytesConverter(Converter):
+class BytesConverter():
     def deserialize(self, value: Any, **kwargs: Any) -> bytes:
         self.validate_input_type(value, str)
 
