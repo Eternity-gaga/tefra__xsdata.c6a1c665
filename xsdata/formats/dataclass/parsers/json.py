@@ -200,11 +200,6 @@ class JsonParser(AbstractParser):
         if var.is_attributes:
             return dict(value)
 
-        # Repeating element, recursively bind the values
-        if not recursive and var.list_element and isinstance(value, list):
-            assert var.factory is not None
-            return var.factory(self.bind_value(meta, var, val, True) for val in value)
-
         # If not dict this is an text or tokens value.
         if not isinstance(value, dict):
             return self.bind_text(meta, var, value)
