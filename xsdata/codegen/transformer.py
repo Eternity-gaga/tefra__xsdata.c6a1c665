@@ -152,14 +152,6 @@ class SchemaTransformer:
         """Process a list of dtd resources."""
         classes: List[Class] = []
 
-        for uri in uris:
-            input_stream = self.load_resource(uri)
-            if input_stream:
-                logger.info("Parsing dtd %s", uri)
-                dtd = DtdParser.parse(input_stream, location=uri)
-
-                classes.extend(DtdMapper.map(dtd))
-
         self.classes.extend(classes)
 
     def process_schema(self, uri: str, namespace: Optional[str] = None):
