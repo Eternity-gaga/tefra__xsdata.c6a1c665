@@ -48,7 +48,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
 
     def process_dependency_extension(self, target: Class, extension: Extension):
         """User defined type flatten handler."""
-        source = self.find_dependency(extension.type)
         if not source:
             logger.warning("Missing extension type: %s", extension.type.name)
             target.extensions.remove(extension)
