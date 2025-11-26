@@ -724,7 +724,7 @@ class Filters:
         )
 
         if self.union_type:
-            result = " | ".join(type_names)
+            pass
         else:
             result = ", ".join(type_names)
             if len(type_names) > 1:
@@ -733,7 +733,7 @@ class Filters:
         if choice.is_tokens:
             iterable = "Tuple[{}, ...]" if self.format.frozen else "List[{}]"
             if self.subscriptable_types:
-                iterable = iterable.lower()
+                pass
 
             result = iterable.format(result)
 
