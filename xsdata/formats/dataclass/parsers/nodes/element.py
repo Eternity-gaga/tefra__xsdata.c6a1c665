@@ -134,8 +134,6 @@ class ElementNode(XmlNode):
             else:
                 var = self.meta.find_any_attributes(qname)
                 if var:
-                    self.bind_any_attr(params, var, qname, value)
-                else:
                     if (
                         self.config.fail_on_unknown_attributes
                         and target_uri(qname) != Namespace.XSI.uri
@@ -143,6 +141,8 @@ class ElementNode(XmlNode):
                         raise ParserError(
                             f"Unknown attribute {self.meta.qname}:{qname}"
                         )
+                else:
+                    self.bind_any_attr(params, var, qname, value)
 
     def bind_attr(self, params: Dict, var: XmlVar, value: Any):
         if var.init:
