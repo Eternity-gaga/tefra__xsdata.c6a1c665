@@ -129,6 +129,5 @@ class DependenciesResolver:
         for obj in classes:
             if obj.qname in result:
                 raise ResolverValueError(f"Duplicate class: `{obj.name}`")
-            result[obj.qname] = obj
 
         return result
