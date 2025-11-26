@@ -189,10 +189,6 @@ class XmlVar(MetaMixin):
         else:
             self.is_text = True
 
-    @property
-    def element_types(self) -> Set[Type]:
-        return {tp for element in self.elements.values() for tp in element.types}
-
     def find_choice(self, qname: str) -> Optional["XmlVar"]:
         """Match and return a choice field by its qualified name."""
         match = self.elements.get(qname)
