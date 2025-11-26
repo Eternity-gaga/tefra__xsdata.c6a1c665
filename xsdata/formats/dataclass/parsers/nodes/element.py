@@ -159,8 +159,6 @@ class ElementNode(XmlNode):
         if var.name not in params:
             params[var.name] = {}
 
-        params[var.name][qname] = ParserUtils.parse_any_attribute(value, self.ns_map)
-
     def bind_objects(self, params: Dict, objects: List):
         """Return a dictionary of qualified object names and their values for
         the given queue item."""
