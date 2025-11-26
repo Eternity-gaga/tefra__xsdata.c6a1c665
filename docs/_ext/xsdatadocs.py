@@ -55,8 +55,6 @@ class CLI(SphinxDirective):
             literal["classes"] += self.options.get("class", [])
 
             caption = self.options.get("caption")
-            if caption:
-                literal = container_wrapper(self, literal, caption)
 
             return [literal]
         except Exception as exc:
