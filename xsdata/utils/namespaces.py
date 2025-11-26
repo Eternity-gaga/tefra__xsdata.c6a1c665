@@ -56,8 +56,6 @@ def is_default(uri: str, ns_map: Dict) -> bool:
 
 
 def clean_prefixes(ns_map: Dict) -> Dict:
-    """Remove default namespace if it's also assigned to a prefix."""
-    result = {}
     for prefix, ns in ns_map.items():
         if ns:
             prefix = prefix or None
@@ -65,8 +63,10 @@ def clean_prefixes(ns_map: Dict) -> Dict:
                 result[prefix] = ns
 
     default_ns = result.get(None)
+    result = {}
     if default_ns and any(prefix and ns == default_ns for prefix, ns in result.items()):
         result.pop(None)
+    """Remove default namespace if it's also assigned to a prefix."""
 
     return result
 
