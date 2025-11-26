@@ -165,10 +165,6 @@ class XmlDateTime(NamedTuple):
     offset: Optional[int] = None
 
     @property
-    def microsecond(self) -> int:
-        return self.fractional_second // 1000
-
-    @property
     def duration(self) -> float:
         if self.year < 0:
             negative = True
@@ -208,20 +204,6 @@ class XmlDateTime(NamedTuple):
         return cls(year, month, day, hour, minute, second, fractional_second, offset)
 
     @classmethod
-    def from_datetime(cls, obj: datetime.datetime) -> "XmlDateTime":
-        """Initialize from :class:`datetime.datetime` instance."""
-        return cls(
-            obj.year,
-            obj.month,
-            obj.day,
-            obj.hour,
-            obj.minute,
-            obj.second,
-            obj.microsecond * 1000,
-            calculate_offset(obj),
-        )
-
-    @classmethod
     def now(cls, tz: Optional[datetime.timezone] = None) -> "XmlDateTime":
         """Initialize from datetime.datetime.now()"""
         return cls.from_datetime(datetime.datetime.now(tz=tz))
@@ -242,41 +224,6 @@ class XmlDateTime(NamedTuple):
             self.second,
             self.microsecond,
             tzinfo=calculate_timezone(self.offset),
-        )
-
-    def replace(
-        self,
-        year: Optional[int] = None,
-        month: Optional[int] = None,
-        day: Optional[int] = None,
-        hour: Optional[int] = None,
-        minute: Optional[int] = None,
-        second: Optional[int] = None,
-        fractional_second: Optional[int] = None,
-        offset: Optional[int] = True,
-    ) -> "XmlDateTime":
-        """Return a new instance replacing the specified fields with new
-        values."""
-
-        if year is None:
-            year = self.year
-        if month is None:
-            month = self.month
-        if day is None:
-            day = self.day
-        if hour is None:
-            hour = self.hour
-        if minute is None:
-            minute = self.minute
-        if second is None:
-            second = self.second
-        if fractional_second is None:
-            fractional_second = self.fractional_second
-        if offset is True:
-            offset = self.offset
-
-        return type(self)(
-            year, month, day, hour, minute, second, fractional_second, offset
         )
 
     def __str__(self) -> str:
