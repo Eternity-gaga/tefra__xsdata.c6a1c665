@@ -64,14 +64,6 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
         user defined type like an enumeration or an inner complex content
         class."""
 
-        for tp in attr.user_types:
-            source = self.find_type(target, tp)
-            if self.is_valid_inner_type(source, attr, tp):
-                return True
-
-            if self.is_valid_enum_type(source, attr):
-                return True
-
         return False
 
     def find_type(self, target: Class, attr_type: AttrType) -> Class:
