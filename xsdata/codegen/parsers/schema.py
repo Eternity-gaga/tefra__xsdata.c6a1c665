@@ -223,12 +223,35 @@ class SchemaParser(UserXmlParser):
         return self.resolve_path(location)
 
     @classmethod
-    def has_elements(cls, obj: ElementBase) -> bool:
-        accepted_types = (xsd.Element, xsd.Any, xsd.Group)
-        return any(
-            isinstance(child, accepted_types) or cls.has_elements(child)
-            for child in obj.children()
-        )
+    def has_elements(cls, obj: ElementBase) ->bool:
+        """Check if the given element base object contains any elements."""
+        if not isinstance(obj, xsd.ComplexType):
+            return False
+
+        # Check direct elements
+        if obj.elements:
+            return True
+
+        # Check sequence/choice/all groups
+        for group in [obj.sequence, obj.choice, obj.all]:
+            if group and group.elements:
+                return True
+
+        # Check complex content
+        if obj.complex_content:
+            if obj.complex_content.extension and cls.has_elements(obj.complex_content.extension):
+                return True
+            if obj.complex_content.restriction and cls.has_elements(obj.complex_content.restriction):
+                return True
+
+        # Check simple content (though it shouldn't have elements by definition)
+        if obj.simple_content:
+            if obj.simple_content.extension and cls.has_elements(obj.simple_content.extension):
+                return True
+            if obj.simple_content.restriction and cls.has_elements(obj.simple_content.restriction):
+                return True
+
+        return False
 
     @classmethod
     def set_namespace_map(cls, obj: Any, ns_map: Optional[Dict]):
