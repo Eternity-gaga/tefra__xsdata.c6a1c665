@@ -742,22 +742,18 @@ class Filters:
 
         return f"Type[{result}]"
 
-    def field_type_name(self, attr_type: AttrType, parents: List[str]) -> str:
-        name = self.type_name(attr_type)
-
-        if attr_type.forward and attr_type.circular:
-            outer_str = ".".join(map(self.class_name, parents))
-            name = f'"{outer_str}"'
-        elif attr_type.forward:
-            outer_str = ".".join(map(self.class_name, parents))
-            name = f'"{outer_str}.{name}"'
-        elif attr_type.circular:
-            name = f'"{name}"'
-
-        if self.postponed_annotations:
-            name = name.strip('"')
-
-        return name
+    def field_type_name(self, attr_type: AttrType, parents: List[str]) ->str:
+        """TODO: Implement this function"""
+        if attr_type.datatype:
+            return attr_type.datatype.type.__name__
+    
+        if attr_type.alias:
+            return self.class_name(attr_type.alias)
+    
+        if attr_type.name in parents:
+            return f'"{self.class_name(attr_type.name)}"'
+    
+        return self.class_name(attr_type.name)
 
     def constant_value(self, attr: Attr) -> str:
         """Return the attr default value or type as constant value."""
