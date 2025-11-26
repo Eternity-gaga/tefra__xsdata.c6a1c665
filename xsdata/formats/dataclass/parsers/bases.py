@@ -41,26 +41,6 @@ class NodeParser(PushParser):
     handler: Type[XmlHandler] = field(default=EventsHandler)
     ns_map: Dict = field(init=False, default_factory=dict)
 
-    def parse(self, source: Any, clazz: Optional[Type[T]] = None) -> T:
-        """Parse the input stream or filename and return the resulting object
-        tree."""
-        handler = self.handler(clazz=clazz, parser=self)
-
-        with warnings.catch_warnings():
-            if self.config.fail_on_converter_warnings:
-                warnings.filterwarnings("error", category=ConverterWarning)
-
-            try:
-                result = handler.parse(source)
-            except (ConverterWarning, SyntaxError) as e:
-                raise ParserError(e)
-
-        if result is not None:
-            return result
-
-        target_class = clazz.__name__ if clazz else ""
-        raise ParserError(f"Failed to create target class `{target_class}`")
-
     def start(
         self,
         clazz: Optional[Type],
@@ -150,6 +130,26 @@ class NodeParser(PushParser):
         """
         item = queue.pop()
         return item.bind(qname, text, tail, objects)
+
+    def parse(self, source: Any, clazz: Optional[Type[T]] = None) -> T:
+        """Parse the input stream or filename and return the resulting object
+        tree."""
+        handler = self.handler(clazz=clazz, parser=self)
+
+        with warnings.catch_warnings():
+            if self.config.fail_on_converter_warnings:
+                warnings.filterwarnings("error", category=ConverterWarning)
+
+            try:
+                result = handler.parse(source)
+            except (ConverterWarning, SyntaxError) as e:
+                raise ParserError(e)
+
+        if result is not None:
+            return result
+
+        target_class = clazz.__name__ if clazz else ""
+        raise ParserError(f"Failed to create target class `{target_class}`")
 
 
 @dataclass
