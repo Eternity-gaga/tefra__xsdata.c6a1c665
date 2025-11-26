@@ -269,14 +269,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
     def add_default_attribute(cls, target: Class, extension: Extension):
         """Add a default value field to the given class based on the extension
         type."""
-        if extension.type.datatype != DataType.ANY_TYPE:
-            tag = Tag.EXTENSION
-            name = DEFAULT_ATTR_NAME
-            namespace = None
-        else:
-            tag = Tag.ANY
-            name = "@any_element"
-            namespace = NamespaceType.ANY_NS
 
         attr = cls.get_or_create_attribute(target, name, tag)
         attr.types.append(extension.type.clone())
