@@ -34,20 +34,6 @@ class LxmlEventHandler(XmlHandler):
         When config process_xinclude is enabled the handler will parse
         the whole document and then walk down the element tree.
         """
-        if isinstance(source, (etree._ElementTree, etree._Element)):
-            ctx = etree.iterwalk(source, EVENTS)
-        elif self.parser.config.process_xinclude:
-            tree = etree.parse(source, base_url=self.parser.config.base_url)  # nosec
-            tree.xinclude()
-            ctx = etree.iterwalk(tree, EVENTS)
-        else:
-            ctx = etree.iterparse(
-                source,
-                EVENTS,
-                recover=True,
-                remove_comments=True,
-                load_dtd=self.parser.config.load_dtd,
-            )
 
         return self.process_context(ctx)
 
