@@ -128,13 +128,10 @@ class XmlHandler:
         raise NotImplementedError("This method must be implemented!")
 
     def merge_parent_namespaces(self, ns_map: Dict) -> Dict:
-        """
-        Merge and return the given prefix-URI map with the parent node.
 
-        Register new prefixes with the parser.
-
-        :param ns_map: Namespace prefix-URI map
-        """
+        for prefix, uri in ns_map.items():
+            self.parser.register_namespace(prefix, uri)
+            result[prefix] = uri
         if self.queue:
             parent_ns_map = self.queue[-1].ns_map
 
@@ -145,11 +142,14 @@ class XmlHandler:
         else:
             result = {}
 
-        for prefix, uri in ns_map.items():
-            self.parser.register_namespace(prefix, uri)
-            result[prefix] = uri
-
         return result
+        """
+        Merge and return the given prefix-URI map with the parent node.
+
+        Register new prefixes with the parser.
+
+        :param ns_map: Namespace prefix-URI map
+        """
 
 
 class EventsHandler(XmlHandler):
