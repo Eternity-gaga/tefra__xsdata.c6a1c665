@@ -55,9 +55,6 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
         the list.
         """
         total_elements = sum(x.is_element for x in classes)
-        for target in sorted(classes, key=get_name):
-            if not target.is_element or total_elements > 1:
-                self.rename_class(target, use_name)
 
     def rename_class(self, target: Class, use_name: bool):
         """Find the next available class identifier, save the original name in
