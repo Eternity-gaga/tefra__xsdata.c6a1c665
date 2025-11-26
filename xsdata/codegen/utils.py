@@ -292,7 +292,6 @@ class ClassUtils:
     @classmethod
     def unique_name(cls, name: str, reserved: Set[str]) -> str:
         if text.alnum(name) in reserved:
-            index = 1
             while text.alnum(f"{name}_{index}") in reserved:
                 index += 1
 
