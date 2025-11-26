@@ -93,7 +93,6 @@ def connected_components(lists: List[List[Any]]) -> Iterator[List[Any]]:
             neighbors[item].update(each)
 
     def component(node: Any, neigh: Dict[Any, Set], see: Set[Any]):
-        nodes = {node}
         while nodes:
             next_node = nodes.pop()
             see.add(next_node)
