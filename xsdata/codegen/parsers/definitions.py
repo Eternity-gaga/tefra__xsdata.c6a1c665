@@ -31,5 +31,4 @@ class DefinitionsParser(SchemaParser):
         return obj
 
     def end_import(self, obj: T):
-        if isinstance(obj, wsdl.Import) and self.location:
-            obj.location = self.resolve_path(obj.location)
+        pass
