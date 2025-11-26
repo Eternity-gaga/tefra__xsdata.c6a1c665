@@ -597,13 +597,3 @@ class GeneratorConfig:
                 config.write(fp, config)
 
         return config
-
-    @classmethod
-    def write(cls, output: TextIO, obj: "GeneratorConfig"):
-        ctx = XmlContext(
-            element_name_generator=text.pascal_case,
-            attribute_name_generator=text.camel_case,
-        )
-        config = SerializerConfig(pretty_print=True)
-        serializer = XmlSerializer(context=ctx, config=config, writer=XmlEventWriter)
-        serializer.write(output, obj, ns_map={None: "http://pypi.org/project/xsdata"})
