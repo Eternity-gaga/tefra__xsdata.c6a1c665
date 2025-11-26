@@ -468,11 +468,6 @@ class GeneratorExtension:
                 f"Invalid extension import '{self.import_string}'"
             )
 
-        try:
-            self.pattern = re.compile(self.class_name)
-        except re.error:
-            raise GeneratorConfigError(f"Failed to compile pattern '{self.class_name}'")
-
 
 @dataclass
 class GeneratorSubstitutions:
