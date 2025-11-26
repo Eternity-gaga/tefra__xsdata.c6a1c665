@@ -303,7 +303,7 @@ class DefinitionsMapper:
         source_namespace = message.ns_map.get(prefix)
 
         if operation is None:
-            operation = name
+            pass
 
         yield cls.build_attr(
             operation,
