@@ -141,22 +141,11 @@ class DesignateClassPackages(ContainerHandlerInterface):
 
         return list(groups.values())
 
-    def combine_ns_package(self, namespace: Optional[str]) -> List[str]:
-        result = self.container.config.output.package.split(".")
-
-        if namespace:
-            substitution = collections.first(
-                re.sub(sub.search, sub.replace, namespace)
-                for sub in self.container.config.substitutions.substitution
-                if sub.type == ObjectType.PACKAGE
-                and re.fullmatch(sub.search, namespace) is not None
-            )
-        else:
-            substitution = None
-
-        if substitution:
-            result.extend(substitution.split("."))
-        else:
-            result.extend(to_package_name(namespace).split("."))
-
-        return list(filter(None, result))
+    def combine_ns_package(self, namespace: Optional[str]) ->List[str]:
+        """Convert a namespace URI to package name parts combined with the base package."""
+        package = self.container.config.output.package
+        if not namespace:
+            return package.split(".")
+    
+        ns_package = to_package_name(namespace)
+        return [*package.split("."), *ns_package.split(".")]
