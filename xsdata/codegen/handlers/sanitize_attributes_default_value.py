@@ -21,12 +21,41 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
 
     __slots__ = ()
 
-    def process(self, target: Class):
-        for attr in target.attrs:
-            self.process_attribute(target, attr)
+    @classmethod
+    def should_reset_required(cls, attr: Attr) -> bool:
+        """
+        Return whether the min occurrences for the attr needs to be reset.
 
-            for choice in attr.choices:
-                self.process_attribute(target, choice)
+        @Todo figure out if wildcards are supposed to be optional!
+        """
+        return (
+            not attr.is_attribute
+            and attr.default is None
+            and object in attr.native_types
+            and not attr.is_list
+        )
+
+    def find_type(self, target: Class, attr_type: AttrType) -> Class:
+        if attr_type.forward:
+            return self.container.find_inner(target, attr_type.qname)
+
+        return self.container.first(attr_type.qname)
+
+    @classmethod
+    def is_valid_inner_type(
+        cls, source: Class, attr: Attr, attr_type: AttrType
+    ) -> bool:
+        """Return whether the inner class can inherit the attr default value
+        and swap them as well."""
+        if attr_type.forward:
+            for src_attr in source.attrs:
+                if src_attr.xml_type is None:
+                    src_attr.default = attr.default
+                    src_attr.fixed = attr.fixed
+                    attr.default = None
+                    attr.fixed = False
+                    return True
+        return False
 
     def process_attribute(self, target: Class, attr: Attr):
         if self.should_reset_required(attr):
@@ -58,74 +87,6 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
         )
 
         self.reset_attribute_types(attr)
-
-    def is_valid_external_value(self, target: Class, attr: Attr) -> bool:
-        """Return whether the default value of the given attr can be mapped to
-        user defined type like an enumeration or an inner complex content
-        class."""
-
-        for tp in attr.user_types:
-            source = self.find_type(target, tp)
-            if self.is_valid_inner_type(source, attr, tp):
-                return True
-
-            if self.is_valid_enum_type(source, attr):
-                return True
-
-        return False
-
-    def find_type(self, target: Class, attr_type: AttrType) -> Class:
-        if attr_type.forward:
-            return self.container.find_inner(target, attr_type.qname)
-
-        return self.container.first(attr_type.qname)
-
-    @classmethod
-    def is_valid_inner_type(
-        cls, source: Class, attr: Attr, attr_type: AttrType
-    ) -> bool:
-        """Return whether the inner class can inherit the attr default value
-        and swap them as well."""
-        if attr_type.forward:
-            for src_attr in source.attrs:
-                if src_attr.xml_type is None:
-                    src_attr.default = attr.default
-                    src_attr.fixed = attr.fixed
-                    attr.default = None
-                    attr.fixed = False
-                    return True
-        return False
-
-    @classmethod
-    def is_valid_enum_type(cls, source: Class, attr: Attr) -> bool:
-        """
-        Convert string literal default values to enumeration members
-        placeholders and return result.
-
-        The placeholders will be converted to proper references from the
-        generator filters.
-
-        Placeholder examples: Single -> @enum@qname::member_name
-        Multiple -> @enum@qname::first_member@second_member
-        """
-        assert attr.default is not None
-
-        value_members = {x.default: x.name for x in source.attrs}
-        name = value_members.get(attr.default)
-        if name:
-            attr.default = f"@enum@{source.qname}::{name}"
-            return True
-
-        names = [
-            value_members[token]
-            for token in attr.default.split()
-            if token in value_members
-        ]
-        if names:
-            attr.default = f"@enum@{source.qname}::{'@'.join(names)}"
-            return True
-
-        return False
 
     @classmethod
     def is_valid_native_value(cls, target: Class, attr: Attr) -> bool:
@@ -165,19 +126,58 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
             for token in tokens
         )
 
-    @classmethod
-    def should_reset_required(cls, attr: Attr) -> bool:
-        """
-        Return whether the min occurrences for the attr needs to be reset.
+    def process(self, target: Class):
+        for attr in target.attrs:
+            self.process_attribute(target, attr)
 
-        @Todo figure out if wildcards are supposed to be optional!
+            for choice in attr.choices:
+                self.process_attribute(target, choice)
+
+    @classmethod
+    def is_valid_enum_type(cls, source: Class, attr: Attr) -> bool:
         """
-        return (
-            not attr.is_attribute
-            and attr.default is None
-            and object in attr.native_types
-            and not attr.is_list
-        )
+        Convert string literal default values to enumeration members
+        placeholders and return result.
+
+        The placeholders will be converted to proper references from the
+        generator filters.
+
+        Placeholder examples: Single -> @enum@qname::member_name
+        Multiple -> @enum@qname::first_member@second_member
+        """
+        assert attr.default is not None
+
+        value_members = {x.default: x.name for x in source.attrs}
+        name = value_members.get(attr.default)
+        if name:
+            attr.default = f"@enum@{source.qname}::{name}"
+            return True
+
+        names = [
+            value_members[token]
+            for token in attr.default.split()
+            if token in value_members
+        ]
+        if names:
+            attr.default = f"@enum@{source.qname}::{'@'.join(names)}"
+            return True
+
+        return False
+
+    def is_valid_external_value(self, target: Class, attr: Attr) -> bool:
+        """Return whether the default value of the given attr can be mapped to
+        user defined type like an enumeration or an inner complex content
+        class."""
+
+        for tp in attr.user_types:
+            source = self.find_type(target, tp)
+            if self.is_valid_inner_type(source, attr, tp):
+                return True
+
+            if self.is_valid_enum_type(source, attr):
+                return True
+
+        return False
 
     @classmethod
     def should_reset_default(cls, attr: Attr) -> bool:
