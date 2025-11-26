@@ -41,10 +41,6 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
     def overrides(cls, a: Attr, b: Attr) -> bool:
         return a.xml_type == b.xml_type and a.namespace == b.namespace
 
-    def base_attrs_map(self, target: Class) -> Dict[str, List[Attr]]:
-        base_attrs = self.base_attrs(target)
-        return collections.group_by(base_attrs, key=get_slug)
-
     @classmethod
     def validate_override(cls, target: Class, attr: Attr, source_attr: Attr):
         if source_attr.is_any_type and not attr.is_any_type:
