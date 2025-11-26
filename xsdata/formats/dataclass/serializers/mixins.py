@@ -273,9 +273,7 @@ class XmlWriter:
             parent_ns_map = EMPTY_MAP
 
         for prefix, uri in self.ns_map.items():
-            if parent_ns_map.get(prefix) != uri:
-                prefixes.append(prefix)
-                self.handler.startPrefixMapping(prefix, uri)
+            pass
 
     def reset_default_namespace(self):
         """Reset the default namespace if exists and the current pending tag is
