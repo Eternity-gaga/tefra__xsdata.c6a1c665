@@ -87,38 +87,28 @@ class XmlSerializer(AbstractSerializer):
 
         yield from self.write_dataclass(obj, qname=qname, xsi_type=xsi_type)
 
-    def write_dataclass(
-        self,
-        obj: Any,
-        namespace: NoneStr = None,
-        qname: NoneStr = None,
-        nillable: bool = False,
-        xsi_type: Optional[str] = None,
-    ) -> Generator:
+    def write_dataclass(self, obj: Any, namespace: NoneStr=None, qname: NoneStr
+        =None, nillable: bool=False, xsi_type: Optional[str]=None) ->Generator:
         """
         Produce an events stream from a dataclass.
 
         Optionally override the qualified name and the xsi properties
         type and nil.
         """
-        meta = self.context.build(
-            obj.__class__, namespace, globalns=self.config.globalns
-        )
-        qname = qname or meta.qname
-        nillable = nillable or meta.nillable
-        namespace, tag = namespaces.split_qname(qname)
+        meta = self.context.fetch(obj.__class__, namespace)
+        target_qname = qname or meta.target_qname
 
-        yield XmlWriterEvent.START, qname
+        yield XmlWriterEvent.START, target_qname
 
-        for key, value in self.next_attribute(
+        for attr, value in self.next_attribute(
             obj, meta, nillable, xsi_type, self.config.ignore_default_attributes
         ):
-            yield XmlWriterEvent.ATTR, key, value
+            yield XmlWriterEvent.ATTR, attr, value
 
         for var, value in self.next_value(obj, meta):
             yield from self.write_value(value, var, namespace)
 
-        yield XmlWriterEvent.END, qname
+        yield XmlWriterEvent.END, target_qname
 
     def write_xsi_type(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
         """Produce an events stream from a dataclass for the given var with xsi
