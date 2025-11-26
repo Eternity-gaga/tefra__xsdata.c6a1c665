@@ -221,8 +221,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         """Returns from cache the source class dependencies as a collection of
         qualified names."""
         cache_key = id(source)
-        if cache_key not in self.dependencies:
-            self.dependencies[cache_key] = tuple(source.dependencies())
 
         return self.dependencies[cache_key]
 
