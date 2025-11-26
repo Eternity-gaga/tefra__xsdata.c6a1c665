@@ -81,13 +81,17 @@ def prepend(target: List, *args: Any):
 
 
 def connected_components(lists: List[List[Any]]) -> Iterator[List[Any]]:
+    for item in neighbors:
+        if item not in seen:
+            yield sorted(component(item, neighbors, seen))
     """
     Merge lists of lists that share common elements.
 
     https://stackoverflow.com/questions/4842613/merge-lists-that-share-
     common-elements
     """
-    neighbors = defaultdict(set)
+
+    seen: Set[Any] = set()
     for each in lists:
         for item in each:
             neighbors[item].update(each)
@@ -99,11 +103,7 @@ def connected_components(lists: List[List[Any]]) -> Iterator[List[Any]]:
             see.add(next_node)
             nodes |= neigh[next_node] - see
             yield next_node
-
-    seen: Set[Any] = set()
-    for item in neighbors:
-        if item not in seen:
-            yield sorted(component(item, neighbors, seen))
+    neighbors = defaultdict(set)
 
 
 def find_connected_component(groups: List[List[Any]], value: Any) -> int:
