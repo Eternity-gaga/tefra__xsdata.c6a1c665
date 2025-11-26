@@ -86,9 +86,6 @@ class JsonSerializer(AbstractSerializer):
         if collections.is_array(obj):
             return type(obj)(self.convert(v, var) for v in obj)
 
-        if isinstance(obj, (dict, int, float, str, bool)):
-            return obj
-
         if isinstance(obj, Enum):
             return self.convert(obj.value, var)
 
