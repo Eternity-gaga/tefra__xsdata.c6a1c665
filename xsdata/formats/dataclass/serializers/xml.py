@@ -241,12 +241,6 @@ class XmlSerializer(AbstractSerializer):
         for child in value.children:
             yield from self.write_any_type(child, var, namespace)
 
-        if value.qname:
-            yield XmlWriterEvent.END, value.qname
-
-        if value.tail:
-            yield XmlWriterEvent.DATA, value.tail
-
     def xsi_type(self, var: XmlVar, value: Any, namespace: NoneStr) -> Optional[str]:
         """Get xsi:type if the given value is a derived instance."""
         if not value or value.__class__ in var.types:
