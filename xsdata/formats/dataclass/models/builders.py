@@ -47,13 +47,10 @@ class XmlMetaBuilder:
         "globalns",
     )
 
-    def __init__(
-        self,
-        class_type: ClassType,
-        element_name_generator: Callable,
-        attribute_name_generator: Callable,
-        globalns: Optional[Dict[str, Callable]] = None,
-    ):
+    def __init__(self, class_type: ClassType, element_name_generator: Callable,
+        attribute_name_generator: Callable, globalns: Optional[Dict[str,
+        Callable]]=None):
+        """Initialize the XmlMetaBuilder with the given configuration."""
         self.class_type = class_type
         self.element_name_generator = element_name_generator
         self.attribute_name_generator = attribute_name_generator
