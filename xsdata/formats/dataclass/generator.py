@@ -129,9 +129,6 @@ class DataclassGenerator(AbstractGenerator):
 
     @classmethod
     def ensure_packages(cls, package: Path) -> Iterator[GeneratorResult]:
-        """Ensure all the __init__ files exists for the target package path,
-        otherwise yield the necessary filepath, name, source output that needs
-        to be crated."""
         cwd = Path.cwd()
         while cwd < package:
             init = package.joinpath("__init__.py")
@@ -140,6 +137,9 @@ class DataclassGenerator(AbstractGenerator):
                     path=init, title="init", source="# nothing here\n"
                 )
             package = package.parent
+        """Ensure all the __init__ files exists for the target package path,
+        otherwise yield the necessary filepath, name, source output that needs
+        to be crated."""
 
     @classmethod
     def init_filters(cls, config: GeneratorConfig) -> Filters:
