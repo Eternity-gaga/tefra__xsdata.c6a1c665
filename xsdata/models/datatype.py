@@ -131,7 +131,6 @@ class XmlDate(NamedTuple):
         return format_date(self.year, self.month, self.day) + format_offset(self.offset)
 
     def __repr__(self) -> str:
-        args = [self.year, self.month, self.day, self.offset]
         if args[-1] is None:
             del args[-1]
 
