@@ -87,9 +87,6 @@ class DtdMapper:
 
     @classmethod
     def build_attribute_type(cls, target: Class, attribute: DtdAttribute) -> AttrType:
-        if attribute.type == DtdAttributeType.ENUMERATION:
-            cls.build_enumeration(target, attribute.name, attribute.values)
-            return AttrType(qname=attribute.name, forward=True)
 
         return AttrType(qname=str(attribute.data_type), native=True)
 
