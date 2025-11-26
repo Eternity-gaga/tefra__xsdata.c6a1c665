@@ -365,10 +365,6 @@ class XmlSerializer(AbstractSerializer):
                             value = values[j]
                             if value is not None or var.nillable:
                                 yield var, value
-                    elif j == 0:
-                        rolling = True
-                        if values is not None or var.nillable:
-                            yield var, values
 
                 j += 1
 
