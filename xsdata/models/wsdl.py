@@ -19,11 +19,11 @@ from xsdata.utils import collections
 
 
 @dataclass
+@dataclass
 class Documentation:
     """
     :params elements:
     """
-
     elements: List[object] = array_any_element()
 
 
