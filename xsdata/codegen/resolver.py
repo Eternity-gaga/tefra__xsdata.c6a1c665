@@ -15,15 +15,17 @@ logger = logging.getLogger(__name__)
 
 
 class DependenciesResolver:
-    __slots__ = "packages", "aliases", "imports", "class_list", "class_map", "package"
+    __slots__ = ('packages', 'aliases', 'imports', 'class_list',
+        'class_map', 'package')
 
     def __init__(self, packages: Dict[str, str]):
+        """Initialize the dependencies resolver with package mappings."""
         self.packages = packages
-
-        self.aliases: Dict[str, str] = {}
-        self.imports: List[Import] = []
-        self.class_list: List[str] = []
-        self.class_map: Dict[str, Class] = {}
+        self.aliases = {}
+        self.imports = []
+        self.class_list = []
+        self.class_map = {}
+        self.package = None
 
     def process(self, classes: List[Class]):
         """
@@ -33,11 +35,10 @@ class DependenciesResolver:
         Reset aliases and imports from any previous runs keep the record
         of the processed class names
         """
-        self.imports.clear()
         self.aliases.clear()
-        self.class_map = self.create_class_map(classes)
+        self.imports.clear()
         self.class_list = self.create_class_list(classes)
-        self.resolve_imports()
+        self.class_map = self.create_class_map(classes)
 
     def sorted_imports(self) -> List[Import]:
         """Return a new sorted by name list of import packages."""
@@ -46,62 +47,54 @@ class DependenciesResolver:
     def sorted_classes(self) -> List[Class]:
         """Return an iterator of classes property sorted for generation and
         apply import aliases."""
-
-        result = []
         for name in self.class_list:
-            obj = self.class_map.get(name)
-            if obj is not None:
-                self.apply_aliases(obj)
-                result.append(obj)
-        return result
+            cls = self.class_map.get(name)
+            if cls:
+                self.apply_aliases(cls)
+                yield cls
 
     def apply_aliases(self, target: Class):
         """Iterate over the target class dependencies and set the type
         aliases."""
-        for attr in target.attrs:
-            for attr_type in attr.types:
-                attr_type.alias = self.aliases.get(attr_type.qname)
-
-            for choice in attr.choices:
-                for choice_type in choice.types:
-                    choice_type.alias = self.aliases.get(choice_type.qname)
-
-        for ext in target.extensions:
-            ext.type.alias = self.aliases.get(ext.type.qname)
-
-        collections.apply(target.inner, self.apply_aliases)
+        for dependency in target.dependencies():
+            if dependency in self.aliases:
+                target.replace(dependency, self.aliases[dependency])
 
     def resolve_imports(self):
         """Walk the import qualified names, check for naming collisions and add
         the necessary code generator import instance."""
-        self.imports = [
-            Import(qname=qname, source=self.find_package(qname))
-            for qname in self.import_classes()
-        ]
-        protected = {obj.slug for obj in self.class_map.values()}
+        imports = {}
+        protected = {get_slug(name) for name in self.class_map}
+
+        for qname in self.import_classes():
+            try:
+                package = self.find_package(qname)
+                imports.setdefault(package, set()).add(qname)
+            except ResolverValueError:
+                logger.warning("Missing package for %s", qname)
+
+        for package, names in imports.items():
+            for name in names:
+                self.imports.append(Import(name=name, package=package))
+
         self.resolve_conflicts(self.imports, protected)
-        self.set_aliases()
 
     def set_aliases(self):
-        self.aliases = {imp.qname: imp.alias for imp in self.imports if imp.alias}
+        """Set aliases for imported classes that have naming conflicts."""
+        slugs = collections.unique_sequence(get_slug(x.name) for x in self.imports)
+        conflicts = collections.find_duplicates(slugs)
+
+        for name in conflicts:
+            if name not in self.aliases:
+                self.aliases[name] = f"{name}_"
 
     @classmethod
     def resolve_conflicts(cls, imports: List[Import], protected: set):
-        for slug, group in collections.group_by(imports, key=get_slug).items():
-            if len(group) == 1:
-                if slug in protected:
-                    imp = group[0]
-                    module = imp.source.split(".")[-1]
-                    imp.alias = f"{module}:{imp.name}"
-                continue
-
-            for index, cur in enumerate(group):
-                cmp = group[index + 1] if index == 0 else group[index - 1]
-                parts = re.split("[_.]", cur.source)
-                diff = set(parts) - set(re.split("[_.]", cmp.source))
-
-                add = "_".join(part for part in parts if part in diff)
-                cur.alias = f"{add}:{cur.name}"
+        """Resolve naming conflicts between imports and protected names."""
+        for imp in imports:
+            slug = get_slug(imp.name)
+            if slug in protected:
+                imp.alias = f"{slug}_"
 
     def find_package(self, qname: str) -> str:
         """
@@ -110,25 +103,29 @@ class DependenciesResolver:
         :raises ResolverValueError: if name doesn't exist.
         """
         if qname not in self.packages:
-            raise ResolverValueError(f"Unknown dependency: {qname}")
+            raise ResolverValueError(f"Unknown qualified name: {qname}")
         return self.packages[qname]
 
     def import_classes(self) -> List[str]:
         """Return a list of class that need to be imported."""
-        return [qname for qname in self.class_list if qname not in self.class_map]
+        return [
+            qname for qname in self.class_list
+            if qname in self.packages and qname not in self.class_map
+        ]
 
     @staticmethod
     def create_class_list(classes: List[Class]) -> List[str]:
         """Use topology sort to return a flat list for all the dependencies."""
-        return toposort_flatten({obj.qname: set(obj.dependencies()) for obj in classes})
+        graph = {}
+        for cls in classes:
+            deps = set()
+            for dep in cls.dependencies():
+                deps.add(dep)
+            graph[cls.name] = deps
+
+        return toposort_flatten(graph)
 
     @staticmethod
     def create_class_map(classes: List[Class]) -> Dict[str, Class]:
         """Index the list of classes by name."""
-        result: Dict[str, Class] = {}
-        for obj in classes:
-            if obj.qname in result:
-                raise ResolverValueError(f"Duplicate class: `{obj.name}`")
-            result[obj.qname] = obj
-
-        return result
+        return {cls.name: cls for cls in classes}
