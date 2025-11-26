@@ -99,8 +99,6 @@ class SchemaParser(UserXmlParser):
     def end_attribute(self, obj: T):
         """Assign the schema's default form for attributes if the given
         attribute form is None."""
-        if isinstance(obj, xsd.Attribute) and obj.form is None and self.attribute_form:
-            obj.form = FormType(self.attribute_form)
 
     def end_complex_type(self, obj: T):
         """
