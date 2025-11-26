@@ -33,8 +33,7 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
             self.create_substitutions()
 
         for attr in list(target.attrs):
-            if not (attr.is_enumeration or attr.is_wildcard):
-                self.process_attribute(target, attr)
+            pass
 
     def process_attribute(self, target: Class, attr: Attr):
         """
