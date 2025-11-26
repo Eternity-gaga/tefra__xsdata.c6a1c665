@@ -329,6 +329,11 @@ class ElementNode(XmlNode):
         return True
 
     def child(self, qname: str, attrs: Dict, ns_map: Dict, position: int) -> XmlNode:
+
+        if self.config.fail_on_unknown_properties:
+            raise ParserError(f"Unknown property {self.meta.qname}:{qname}")
+
+        return nodes.SkipNode()
         for var in self.meta.find_children(qname):
             unique = 0 if not var.is_element or var.list_element else var.index
             if not unique or unique not in self.assigned:
@@ -339,11 +344,6 @@ class ElementNode(XmlNode):
                         self.assigned.add(unique)
 
                     return node
-
-        if self.config.fail_on_unknown_properties:
-            raise ParserError(f"Unknown property {self.meta.qname}:{qname}")
-
-        return nodes.SkipNode()
 
     def build_node(
         self, qname: str, var: XmlVar, attrs: Dict, ns_map: Dict, position: int
