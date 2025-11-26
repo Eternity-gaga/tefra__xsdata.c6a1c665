@@ -22,37 +22,13 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
 
     __slots__ = "dependencies"
 
-    def __init__(self, container: ContainerInterface):
-        super().__init__(container)
-        self.dependencies: Dict = {}
-
-    def process(self, target: Class):
-        """Process the given class attributes and their types."""
-        for attr in list(target.attrs):
-            self.process_types(target, attr)
-            self.cascade_properties(target, attr)
-
-    def process_types(self, target: Class, attr: Attr):
-        """Process every attr type and filter out duplicates."""
-        if self.container.config.output.ignore_patterns:
-            attr.restrictions.pattern = None
-
-        for attr_type in list(attr.types):
-            self.process_type(target, attr, attr_type)
-
-        attr.types = ClassUtils.filter_types(attr.types)
-
     @classmethod
-    def cascade_properties(cls, target: Class, attr: Attr):
-        """Cascade target class default/fixed/nillable properties to the given
-        attr if it's a text node."""
-        if attr.xml_type is None:
-            if target.default is not None and attr.default is None:
-                attr.default = target.default
-                attr.fixed = target.fixed
-
-            if target.nillable:
-                attr.restrictions.nillable = True
+    def reset_attribute_type(cls, attr_type: AttrType, use_str: bool = True):
+        """Reset the attribute type to string or any simple type."""
+        attr_type.qname = str(DataType.STRING if use_str else DataType.ANY_SIMPLE_TYPE)
+        attr_type.native = True
+        attr_type.circular = False
+        attr_type.forward = False
 
     def process_type(self, target: Class, attr: Attr, attr_type: AttrType):
         """Process attribute type, split process for xml schema and user
@@ -65,21 +41,11 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
             self.process_dependency_type(target, attr, attr_type)
 
     @classmethod
-    def process_native_type(cls, attr: Attr, attr_type: AttrType):
-        """
-        Process native attribute types.
+    def update_restrictions(cls, attr: Attr, datatype: DataType):
+        attr.restrictions.format = datatype.format
 
-        - Update restrictions from the datatype
-        - Reset attribute type if there is a pattern restriction
-        """
-        datatype = attr_type.datatype
-
-        assert datatype is not None
-
-        cls.update_restrictions(attr, datatype)
-
-        if attr.restrictions.pattern:
-            cls.reset_attribute_type(attr_type)
+        if datatype in (DataType.NMTOKENS, DataType.IDREFS):
+            attr.restrictions.tokens = True
 
     def find_dependency(self, attr_type: AttrType, tag: str) -> Optional[Class]:
         """
@@ -104,6 +70,22 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
                 return result
 
         return None
+
+    def is_circular_dependency(self, source: Class, target: Class, seen: Set) -> bool:
+        """Check if any source dependencies recursively match the target
+        class."""
+
+        if source is target or source.status == Status.FLATTENING:
+            return True
+
+        for qname in self.cached_dependencies(source):
+            if qname not in seen:
+                seen.add(qname)
+                check = self.container.find(qname)
+                if check and self.is_circular_dependency(check, target, seen):
+                    return True
+
+        return False
 
     def process_inner_type(self, target: Class, attr: Attr, attr_type: AttrType):
         """
@@ -153,6 +135,61 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
             self.set_circular_flag(source, target, attr_type)
             self.detect_lazy_namespace(source, target, attr)
 
+    def process(self, target: Class):
+        """Process the given class attributes and their types."""
+        for attr in list(target.attrs):
+            self.process_types(target, attr)
+            self.cascade_properties(target, attr)
+
+    @classmethod
+    def detect_lazy_namespace(cls, source: Class, target: Class, attr: Attr):
+        """
+        Override attr namespace with the source namespace when during the
+        initial mapping the namespace detection wasn't possible.
+
+        Case 1: WSDL message part type can be an element, complex or
+        simple type, we can't do the detection during the initial
+        mapping to class objects.
+        """
+        if attr.namespace == "##lazy":
+            logger.warning(
+                "Overriding field type namespace %s:%s (%s)",
+                target.name,
+                attr.name,
+                source.namespace,
+            )
+
+            if not source.namespace:
+                attr.namespace = "" if target.namespace else None
+            else:
+                attr.namespace = source.namespace
+
+    def process_types(self, target: Class, attr: Attr):
+        """Process every attr type and filter out duplicates."""
+        if self.container.config.output.ignore_patterns:
+            attr.restrictions.pattern = None
+
+        for attr_type in list(attr.types):
+            self.process_type(target, attr, attr_type)
+
+        attr.types = ClassUtils.filter_types(attr.types)
+
+    @classmethod
+    def cascade_properties(cls, target: Class, attr: Attr):
+        """Cascade target class default/fixed/nillable properties to the given
+        attr if it's a text node."""
+        if attr.xml_type is None:
+            if target.default is not None and attr.default is None:
+                attr.default = target.default
+                attr.fixed = target.fixed
+
+            if target.nillable:
+                attr.restrictions.nillable = True
+
+    def __init__(self, container: ContainerInterface):
+        super().__init__(container)
+        self.dependencies: Dict = {}
+
     @classmethod
     def copy_attribute_properties(
         cls, source: Class, target: Class, attr: Attr, attr_type: AttrType
@@ -201,22 +238,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         if attr_type.circular:
             logger.debug("Possible circular reference %s, %s", target.name, source.name)
 
-    def is_circular_dependency(self, source: Class, target: Class, seen: Set) -> bool:
-        """Check if any source dependencies recursively match the target
-        class."""
-
-        if source is target or source.status == Status.FLATTENING:
-            return True
-
-        for qname in self.cached_dependencies(source):
-            if qname not in seen:
-                seen.add(qname)
-                check = self.container.find(qname)
-                if check and self.is_circular_dependency(check, target, seen):
-                    return True
-
-        return False
-
     def cached_dependencies(self, source: Class) -> Tuple[str]:
         """Returns from cache the source class dependencies as a collection of
         qualified names."""
@@ -227,39 +248,18 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         return self.dependencies[cache_key]
 
     @classmethod
-    def reset_attribute_type(cls, attr_type: AttrType, use_str: bool = True):
-        """Reset the attribute type to string or any simple type."""
-        attr_type.qname = str(DataType.STRING if use_str else DataType.ANY_SIMPLE_TYPE)
-        attr_type.native = True
-        attr_type.circular = False
-        attr_type.forward = False
-
-    @classmethod
-    def update_restrictions(cls, attr: Attr, datatype: DataType):
-        attr.restrictions.format = datatype.format
-
-        if datatype in (DataType.NMTOKENS, DataType.IDREFS):
-            attr.restrictions.tokens = True
-
-    @classmethod
-    def detect_lazy_namespace(cls, source: Class, target: Class, attr: Attr):
+    def process_native_type(cls, attr: Attr, attr_type: AttrType):
         """
-        Override attr namespace with the source namespace when during the
-        initial mapping the namespace detection wasn't possible.
+        Process native attribute types.
 
-        Case 1: WSDL message part type can be an element, complex or
-        simple type, we can't do the detection during the initial
-        mapping to class objects.
+        - Update restrictions from the datatype
+        - Reset attribute type if there is a pattern restriction
         """
-        if attr.namespace == "##lazy":
-            logger.warning(
-                "Overriding field type namespace %s:%s (%s)",
-                target.name,
-                attr.name,
-                source.namespace,
-            )
+        datatype = attr_type.datatype
 
-            if not source.namespace:
-                attr.namespace = "" if target.namespace else None
-            else:
-                attr.namespace = source.namespace
+        assert datatype is not None
+
+        cls.update_restrictions(attr, datatype)
+
+        if attr.restrictions.pattern:
+            cls.reset_attribute_type(attr_type)
