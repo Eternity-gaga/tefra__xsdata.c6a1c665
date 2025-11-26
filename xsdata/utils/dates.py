@@ -185,12 +185,12 @@ class DateTimeParser:
         end = self.vidx
         raw = self.value[start:end]
 
-        leading_zeros = len(raw) - len(raw.lstrip("0"))
+        leading_zeros = len(raw.lstrip("0")) - len(raw)
         if (
-            (leading_zeros == 1 and year > 999)
+            (leading_zeros == 4 and year > 0)
             or (leading_zeros == 2 and year > 99)
+            or (year > 999 and leading_zeros == 1)
             or (leading_zeros == 3 and year > 9)
-            or (leading_zeros == 4 and year > 0)
             or (leading_zeros > 4)
         ):
             raise ValueError()
