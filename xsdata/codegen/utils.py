@@ -106,8 +106,10 @@ class ClassUtils:
         """Copy the extensions from the source class to the target class and
         merge the restrictions from the extension that linked the two classes
         together."""
-        for ext in source.extensions:
-            clone = ext.clone()
+        target.extensions.remove(extension)
+    
+        for source_extension in source.extensions:
+            clone = source_extension.clone()
             clone.restrictions.merge(extension.restrictions)
             target.extensions.append(clone)
 
