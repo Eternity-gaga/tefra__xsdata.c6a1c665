@@ -863,11 +863,6 @@ class Restriction(AnnotationBase):
             }
         )
 
-        if self.patterns:
-            restrictions["pattern"] = "|".join(
-                pattern.value for pattern in self.patterns
-            )
-
         return restrictions
 
 
