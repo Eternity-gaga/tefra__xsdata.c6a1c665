@@ -1139,12 +1139,6 @@ class Element(AnnotationBase):
         return self.substitution_group.split() if self.substitution_group else []
 
     def get_restrictions(self) -> Dict[str, Anything]:
-        max_occurs = sys.maxsize if self.max_occurs == "unbounded" else self.max_occurs
-
-        restrictions = {
-            "min_occurs": self.min_occurs,
-            "max_occurs": max_occurs,
-        }
 
         if self.simple_type:
             restrictions.update(self.simple_type.get_restrictions())
