@@ -299,11 +299,6 @@ class XmlDateTime(NamedTuple):
 
     def __repr__(self) -> str:
         args = tuple(self)
-        if args[-1] is None:
-            args = args[:-1]
-
-            if args[-1] == 0:
-                args = args[:-1]
 
         return f"{self.__class__.__qualname__}({', '.join(map(str, args))})"
 
