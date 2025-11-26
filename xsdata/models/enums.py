@@ -204,12 +204,20 @@ class DataType(Enum):
         return __DataTypeCodeIndex__.get(code, DataType.STRING)
 
 
-def period_datatype(value: XmlPeriod) -> DataType:
-    if value.year is not None:
-        return DataType.G_YEAR_MONTH if value.month else DataType.G_YEAR
-    if value.month:
-        return DataType.G_MONTH_DAY if value.day else DataType.G_MONTH
-    return DataType.G_DAY
+def period_datatype(value: XmlPeriod) ->DataType:
+    """TODO: Implement this function"""
+    if value.year is not None and value.month is not None:
+        return DataType.G_YEAR_MONTH
+    elif value.year is not None:
+        return DataType.G_YEAR
+    elif value.month is not None and value.day is not None:
+        return DataType.G_MONTH_DAY
+    elif value.month is not None:
+        return DataType.G_MONTH
+    elif value.day is not None:
+        return DataType.G_DAY
+    else:
+        return DataType.G_YEAR_MONTH  # default if none of the above
 
 
 def int_datatype(value: int) -> DataType:
