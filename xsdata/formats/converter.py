@@ -252,13 +252,18 @@ class BoolConverter(Converter):
 
 
 class IntConverter(Converter):
+
     def deserialize(self, value: Any, **kwargs: Any) -> int:
+        """Convert any type to integer."""
         try:
+            if isinstance(value, str):
+                return int(value.strip())
             return int(value)
         except (ValueError, TypeError) as e:
-            raise ConverterError(e)
+            raise ConverterError(f"Invalid integer literal '{value}'") from e
 
     def serialize(self, value: int, **kwargs: Any) -> str:
+        """Convert integer to string."""
         return str(value)
 
 
