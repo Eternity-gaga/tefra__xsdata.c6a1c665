@@ -32,63 +32,6 @@ class ElementMapper:
         return list(ClassUtils.flatten(target, f"{location}/{name}"))
 
     @classmethod
-    def build_class(cls, element: AnyElement, parent_namespace: Optional[str]) -> Class:
-        assert element.qname is not None
-
-        namespace, name = split_qname(element.qname)
-        namespace = cls.select_namespace(namespace, parent_namespace)
-        target = Class(
-            qname=build_qname(namespace, name),
-            namespace=namespace,
-            tag=Tag.ELEMENT,
-            location="",
-        )
-
-        cls.build_attributes(target, element, namespace)
-        cls.build_elements(target, element, namespace)
-        cls.build_text(target, element)
-
-        return target
-
-    @classmethod
-    def build_attributes(
-        cls, target: Class, element: AnyElement, namespace: Optional[str]
-    ):
-        for key, value in element.attributes.items():
-            if key == QNames.XSI_NIL:
-                target.nillable = value.strip() in ("true", "1")
-            else:
-                attr_type = cls.build_attribute_type(key, value)
-                cls.build_attribute(target, key, attr_type, namespace, Tag.ATTRIBUTE)
-
-    @classmethod
-    def build_elements(
-        cls, target: Class, element: AnyElement, namespace: Optional[str]
-    ):
-        sequences = cls.sequential_groups(element)
-        for index, child in enumerate(element.children):
-            if isinstance(child, AnyElement) and child.qname:
-                if child.tail:
-                    target.mixed = True
-
-                if child.attributes or child.children:
-                    inner = cls.build_class(child, namespace)
-                    attr_type = AttrType(qname=inner.qname, forward=True)
-                    target.inner.append(inner)
-                else:
-                    attr_type = cls.build_attribute_type(child.qname, child.text)
-
-                sequence = collections.find_connected_component(sequences, index)
-                cls.build_attribute(
-                    target,
-                    child.qname,
-                    attr_type,
-                    namespace,
-                    Tag.ELEMENT,
-                    sequence + 1,
-                )
-
-    @classmethod
     def build_text(cls, target: Class, element: AnyElement):
         if element.text:
             attr_type = cls.build_attribute_type("value", element.text)
@@ -119,6 +62,59 @@ class ElementMapper:
         return AttrType(qname=str(data_type), native=True)
 
     @classmethod
+    def select_namespace(
+        cls,
+        namespace: Optional[str],
+        parent_namespace: Optional[str],
+        tag: str = Tag.ELEMENT,
+    ) -> Optional[str]:
+        if tag == Tag.ATTRIBUTE:
+            return namespace
+
+        if namespace is None and parent_namespace is not None:
+            return ""
+
+        return namespace
+
+    @classmethod
+    def build_attributes(
+        cls, target: Class, element: AnyElement, namespace: Optional[str]
+    ):
+        for key, value in element.attributes.items():
+            if key == QNames.XSI_NIL:
+                target.nillable = value.strip() in ("true", "1")
+            else:
+                attr_type = cls.build_attribute_type(key, value)
+                cls.build_attribute(target, key, attr_type, namespace, Tag.ATTRIBUTE)
+
+    @classmethod
+    def group_repeating_attrs(cls, element: AnyElement) -> List[List[int]]:
+        counters = defaultdict(list)
+        for index, child in enumerate(element.children):
+            if isinstance(child, AnyElement) and child.qname:
+                counters[child.qname].append(index)
+
+        groups = []
+        if len(counters) > 1:
+            for x in counters.values():
+                if len(x) > 1:
+                    groups.append(list(range(x[0], x[-1] + 1)))
+
+        return groups
+
+    @classmethod
+    def add_attribute(cls, target: Class, attr: Attr):
+        pos = collections.find(target.attrs, attr)
+
+        if pos > -1:
+            existing = target.attrs[pos]
+            existing.restrictions.max_occurs = sys.maxsize
+            existing.types.extend(attr.types)
+            existing.types = collections.unique_sequence(existing.types, key="qname")
+        else:
+            target.attrs.append(attr)
+
+    @classmethod
     def build_attribute(
         cls,
         target: Class,
@@ -143,48 +139,52 @@ class ElementMapper:
         cls.add_attribute(target, attr)
 
     @classmethod
-    def add_attribute(cls, target: Class, attr: Attr):
-        pos = collections.find(target.attrs, attr)
+    def build_elements(
+        cls, target: Class, element: AnyElement, namespace: Optional[str]
+    ):
+        sequences = cls.sequential_groups(element)
+        for index, child in enumerate(element.children):
+            if isinstance(child, AnyElement) and child.qname:
+                if child.tail:
+                    target.mixed = True
 
-        if pos > -1:
-            existing = target.attrs[pos]
-            existing.restrictions.max_occurs = sys.maxsize
-            existing.types.extend(attr.types)
-            existing.types = collections.unique_sequence(existing.types, key="qname")
-        else:
-            target.attrs.append(attr)
+                if child.attributes or child.children:
+                    inner = cls.build_class(child, namespace)
+                    attr_type = AttrType(qname=inner.qname, forward=True)
+                    target.inner.append(inner)
+                else:
+                    attr_type = cls.build_attribute_type(child.qname, child.text)
+
+                sequence = collections.find_connected_component(sequences, index)
+                cls.build_attribute(
+                    target,
+                    child.qname,
+                    attr_type,
+                    namespace,
+                    Tag.ELEMENT,
+                    sequence + 1,
+                )
 
     @classmethod
-    def select_namespace(
-        cls,
-        namespace: Optional[str],
-        parent_namespace: Optional[str],
-        tag: str = Tag.ELEMENT,
-    ) -> Optional[str]:
-        if tag == Tag.ATTRIBUTE:
-            return namespace
+    def build_class(cls, element: AnyElement, parent_namespace: Optional[str]) -> Class:
+        assert element.qname is not None
 
-        if namespace is None and parent_namespace is not None:
-            return ""
+        namespace, name = split_qname(element.qname)
+        namespace = cls.select_namespace(namespace, parent_namespace)
+        target = Class(
+            qname=build_qname(namespace, name),
+            namespace=namespace,
+            tag=Tag.ELEMENT,
+            location="",
+        )
 
-        return namespace
+        cls.build_attributes(target, element, namespace)
+        cls.build_elements(target, element, namespace)
+        cls.build_text(target, element)
+
+        return target
 
     @classmethod
     def sequential_groups(cls, element: AnyElement) -> List[List[int]]:
         groups = cls.group_repeating_attrs(element)
         return list(collections.connected_components(groups))
-
-    @classmethod
-    def group_repeating_attrs(cls, element: AnyElement) -> List[List[int]]:
-        counters = defaultdict(list)
-        for index, child in enumerate(element.children):
-            if isinstance(child, AnyElement) and child.qname:
-                counters[child.qname].append(index)
-
-        groups = []
-        if len(counters) > 1:
-            for x in counters.values():
-                if len(x) > 1:
-                    groups.append(list(range(x[0], x[-1] + 1)))
-
-        return groups
