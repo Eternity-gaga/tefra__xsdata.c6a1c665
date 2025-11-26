@@ -206,14 +206,14 @@ class SchemaMapper:
             yield from cls.children_extensions(child, target)
 
     @classmethod
-    def build_class_extension(
-        cls, tag: str, target: Class, name: str, restrictions: Dict
-    ) -> Extension:
+    def build_class_extension(cls, tag: str, target: Class, name: str,
+        restrictions: Dict) ->Extension:
         """Create an extension for the target class."""
+        attr_type = cls.build_data_type(target, name)
         return Extension(
-            type=cls.build_data_type(target, name),
             tag=tag,
-            restrictions=Restrictions(**restrictions),
+            type=attr_type,
+            restrictions=Restrictions(**restrictions) if restrictions else None
         )
 
     @classmethod
