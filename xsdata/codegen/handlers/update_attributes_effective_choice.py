@@ -19,17 +19,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
 
     __slots__ = ()
 
-    def process(self, target: Class):
-        if target.is_enumeration:
-            return
-
-        groups = self.group_repeating_attrs(target)
-        if groups:
-            groups = list(collections.connected_components(groups))
-            target.attrs = self.merge_attrs(target, groups)
-
-            self.reset_symmetrical_choices(target)
-
     @classmethod
     def reset_symmetrical_choices(cls, target: Class):
         groups = collections.group_by(target.attrs, get_restriction_choice)

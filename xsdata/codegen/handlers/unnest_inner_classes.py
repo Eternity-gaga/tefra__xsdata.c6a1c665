@@ -47,9 +47,5 @@ class UnnestInnerClasses(RelativeHandlerInterface):
 
     @classmethod
     def find_forward_attr(cls, target: Class, qname: str) -> Optional[Attr]:
-        for attr in target.attrs:
-            for attr_type in attr.types:
-                if attr_type.forward and attr_type.qname == qname:
-                    return attr
 
         return None
