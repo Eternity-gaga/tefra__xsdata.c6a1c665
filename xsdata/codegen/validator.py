@@ -44,14 +44,8 @@ class ClassValidator:
     def remove_invalid_classes(self, classes: List[Class]):
         """Remove from the given class list any class with missing extension
         type."""
-
-        def is_invalid(ext: Extension) -> bool:
-            """Check if given type declaration is not native and is missing."""
-            return not ext.type.native and ext.type.qname not in self.container.data
-
-        for target in list(classes):
-            if any(is_invalid(extension) for extension in target.extensions):
-                classes.remove(target)
+        """TODO: Implement this function"""
+        pass
 
     @classmethod
     def handle_duplicate_types(cls, classes: List[Class]):
