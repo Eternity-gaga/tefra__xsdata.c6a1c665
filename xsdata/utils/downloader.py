@@ -94,7 +94,6 @@ class Downloader:
         matches = re.findall(r"ocation=\"(.*)\"", content)
         for match in matches:
             if isinstance(self.downloaded.get(match), Path):
-                location = os.path.relpath(self.downloaded[match], path)
                 replace = str(location).replace("\\", "/")
                 content = content.replace(f'ocation="{match}"', f'ocation="{replace}"')
 
