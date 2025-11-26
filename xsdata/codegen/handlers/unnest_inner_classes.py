@@ -6,7 +6,7 @@ from xsdata.codegen.models import Class
 from xsdata.utils.namespaces import build_qname
 
 
-class UnnestInnerClasses(RelativeHandlerInterface):
+class UnnestInnerClasses():
     """Unnest class processor."""
 
     __slots__ = ()
