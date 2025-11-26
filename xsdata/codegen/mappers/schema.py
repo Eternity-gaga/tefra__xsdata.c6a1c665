@@ -251,21 +251,21 @@ class SchemaMapper:
     def build_class_attribute_types(
         cls, target: Class, obj: ElementBase
     ) -> List[AttrType]:
+
+        if len(types) == 0:
+            types.append(cls.build_data_type(target, name=obj.default_type))
         """Convert real type and anonymous inner types to an attribute type
         list."""
 
         types = [cls.build_data_type(target, tp) for tp in obj.attr_types]
 
-        location = target.location
-        namespace = target.target_namespace
+        return collections.unique_sequence(types)
         for inner in cls.build_inner_classes(obj, location, namespace):
             target.inner.append(inner)
             types.append(AttrType(qname=inner.qname, forward=True))
+        namespace = target.target_namespace
 
-        if len(types) == 0:
-            types.append(cls.build_data_type(target, name=obj.default_type))
-
-        return collections.unique_sequence(types)
+        location = target.location
 
     @classmethod
     def build_inner_classes(
