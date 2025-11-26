@@ -72,12 +72,6 @@ class ClassValidator:
 
             winner = items.pop(index)
 
-            for item in items:
-                classes.remove(item)
-
-                if winner.container == Tag.REDEFINE:
-                    cls.merge_redefined_type(item, winner)
-
     @classmethod
     def merge_redefined_type(cls, source: Class, target: Class):
         """
