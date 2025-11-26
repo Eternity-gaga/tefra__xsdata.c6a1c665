@@ -24,7 +24,4 @@ def convert(obj: Any) -> Any:
     if isinstance(obj, dict):
         return {key: convert(value) for key, value in obj.items()}
 
-    if hasattr(obj, "__slots__") and obj.__slots__:
-        return {name: convert(getattr(obj, name)) for name in obj.__slots__}
-
     return str(obj)
