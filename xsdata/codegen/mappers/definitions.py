@@ -61,25 +61,6 @@ class DefinitionsMapper:
         yield from cls.map_binding(definitions, binding, port_type, config)
 
     @classmethod
-    def map_binding(
-        cls,
-        definitions: Definitions,
-        binding: Binding,
-        port_type: PortType,
-        config: Dict,
-    ) -> Iterator[Class]:
-        """Step 3: Match every BindingOperation to a PortTypeOperation and
-        delegate the process for each operation to the next entry point."""
-        for operation in binding.unique_operations():
-            cfg = config.copy()
-            cfg.update(cls.attributes(operation.extended_elements))
-            port_operation = port_type.find_operation(operation.name)
-
-            yield from cls.map_binding_operation(
-                definitions, operation, port_operation, cfg, port_type.name
-            )
-
-    @classmethod
     def map_binding_operation(
         cls,
         definitions: Definitions,
@@ -292,26 +273,6 @@ class DefinitionsMapper:
         return inner
 
     @classmethod
-    def map_port_type_message(
-        cls,
-        operation: Optional[str],
-        message: PortTypeMessage,
-        namespace: Optional[str],
-    ) -> Iterator[Attr]:
-        """Build an attribute for the given port type message."""
-        prefix, name = text.split(message.message)
-        source_namespace = message.ns_map.get(prefix)
-
-        if operation is None:
-            operation = name
-
-        yield cls.build_attr(
-            operation,
-            qname=namespaces.build_qname(source_namespace, name),
-            namespace=namespace,
-        )
-
-    @classmethod
     def map_binding_message_parts(
         cls, definitions: Definitions, message: str, extended: AnyElement, ns_map: Dict
     ) -> Iterator[Attr]:
@@ -335,44 +296,6 @@ class DefinitionsMapper:
             message_parts = [part for part in message_parts if part.name in parts]
 
         yield from cls.build_parts_attributes(message_parts, ns_map)
-
-    @classmethod
-    def build_parts_attributes(cls, parts: List[Part], ns_map: Dict) -> Iterator[Attr]:
-        """
-        Build attributes for the given list of parts.
-
-        :param parts: List of parts
-        :param ns_map: Namespace prefix-URI map
-        """
-        for part in parts:
-            if part.element:
-                prefix, type_name = text.split(part.element)
-                name = type_name
-            elif part.type:
-                prefix, type_name = text.split(part.type)
-                name = part.name
-            else:
-                logger.warning("Skip untyped message part %s", part.name)
-                continue
-
-            ns_map.update(part.ns_map)
-            namespace = part.ns_map.get(prefix)
-            type_qname = namespaces.build_qname(namespace, type_name)
-            native = namespace == Namespace.XS.uri
-            # If part has a type it could reference an element or a complex type or
-            # a simple type, we can't make that detection yet, postpone it till the
-            # classes processing.
-            namespace = "##lazy" if part.type else namespace
-            yield cls.build_attr(name, type_qname, namespace=namespace, native=native)
-
-    @classmethod
-    def operation_namespace(cls, config: Dict) -> Optional[str]:
-        transport = config.get("transport")
-        namespace = None
-        if transport == "http://schemas.xmlsoap.org/soap/http":
-            namespace = "http://schemas.xmlsoap.org/soap/envelope/"
-
-        return namespace
 
     @classmethod
     def attributes(cls, elements: Iterator[AnyElement]) -> Dict:
