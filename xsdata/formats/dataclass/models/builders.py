@@ -486,7 +486,6 @@ class XmlVarBuilder:
         try:
             types = evaluate(type_hint, globalns)
             origin = None
-            sub_origin = None
 
             while types[0] in (tuple, list, dict):
                 if origin is None:
