@@ -142,7 +142,6 @@ class DtdMapper:
             params.update(**kwargs)
             cls.build_content_tree(target, content, **params)
         else:  # content_type == DtdContentType.PCDATA:
-            restrictions = cls.build_restrictions(content.occur, **kwargs)
             cls.build_value(target, restrictions)
 
     @classmethod
