@@ -26,27 +26,15 @@ class ParserConfig:
     :param fail_on_converter_warnings: Turn converter warnings to
         exceptions
     """
+    __slots__ = ('base_url', 'load_dtd', 'process_xinclude',
+        'class_factory', 'fail_on_unknown_properties',
+        'fail_on_unknown_attributes', 'fail_on_converter_warnings')
 
-    __slots__ = (
-        "base_url",
-        "load_dtd",
-        "process_xinclude",
-        "class_factory",
-        "fail_on_unknown_properties",
-        "fail_on_unknown_attributes",
-        "fail_on_converter_warnings",
-    )
-
-    def __init__(
-        self,
-        base_url: Optional[str] = None,
-        load_dtd: bool = False,
-        process_xinclude: bool = False,
-        class_factory: Callable[[Type[T], Dict], T] = default_class_factory,
-        fail_on_unknown_properties: bool = True,
-        fail_on_unknown_attributes: bool = False,
-        fail_on_converter_warnings: bool = False,
-    ):
+    def __init__(self, base_url: Optional[str]=None, load_dtd: bool=False,
+        process_xinclude: bool=False, class_factory: Callable[[Type[T],
+        Dict], T]=default_class_factory, fail_on_unknown_properties: bool=
+        True, fail_on_unknown_attributes: bool=False,
+        fail_on_converter_warnings: bool=False):
         self.base_url = base_url
         self.load_dtd = load_dtd
         self.process_xinclude = process_xinclude
