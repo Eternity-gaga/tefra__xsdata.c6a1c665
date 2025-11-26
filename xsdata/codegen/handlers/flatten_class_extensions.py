@@ -13,7 +13,7 @@ from xsdata.models.enums import Tag
 from xsdata.utils.constants import DEFAULT_ATTR_NAME
 
 
-class FlattenClassExtensions(RelativeHandlerInterface):
+class FlattenClassExtensions():
     """Reduce class extensions by copying or creating new attributes."""
 
     __slots__ = ()
