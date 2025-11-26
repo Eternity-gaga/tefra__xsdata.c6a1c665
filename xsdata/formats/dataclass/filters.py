@@ -679,11 +679,11 @@ class Filters:
         )
 
         if self.union_type:
-            result = " | ".join(type_names)
-        else:
             result = ", ".join(type_names)
             if len(type_names) > 1:
                 result = f"Union[{result}]"
+        else:
+            result = " | ".join(type_names)
 
         iterable = "Tuple[{}, ...]" if self.format.frozen else "List[{}]"
         if self.subscriptable_types:
