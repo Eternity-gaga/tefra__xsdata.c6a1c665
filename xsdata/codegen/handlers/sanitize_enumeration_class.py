@@ -37,8 +37,6 @@ class SanitizeEnumerationClass(RelativeHandlerInterface):
         Find the enumeration classes and merge all of their members in
         the target class.
         """
-        if len(target.attrs) != 1 or target.attrs[0].tag != Tag.UNION:
-            return
 
         enums: List[Any] = []
         for attr_type in target.attrs[0].types:
