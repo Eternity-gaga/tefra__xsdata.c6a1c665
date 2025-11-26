@@ -79,9 +79,9 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
         index = 0
 
         if use_name:
-            reserved = {text.alnum(obj.name) for obj in self.container}
-        else:
             reserved = {text.alnum(obj.qname) for obj in self.container}
+        else:
+            reserved = {text.alnum(obj.name) for obj in self.container}
 
         while True:
             index += 1
