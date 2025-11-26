@@ -60,8 +60,30 @@ class DtdAttribute:
     values: List[str]
 
     @property
-    def data_type(self) -> DataType:
-        return DataType.from_code(self.type.value.lower())
+    def data_type(self) ->DataType:
+        """TODO: Implement this function"""
+        if self.type == DtdAttributeType.CDATA:
+            return DataType.STRING
+        elif self.type == DtdAttributeType.ID:
+            return DataType.ID
+        elif self.type == DtdAttributeType.IDREF:
+            return DataType.IDREF
+        elif self.type == DtdAttributeType.IDREFS:
+            return DataType.IDREFS
+        elif self.type == DtdAttributeType.ENTITY:
+            return DataType.ENTITY
+        elif self.type == DtdAttributeType.ENTITIES:
+            return DataType.ENTITIES
+        elif self.type == DtdAttributeType.NMTOKEN:
+            return DataType.NMTOKEN
+        elif self.type == DtdAttributeType.NMTOKENS:
+            return DataType.NMTOKENS
+        elif self.type == DtdAttributeType.ENUMERATION:
+            return DataType.STRING
+        elif self.type == DtdAttributeType.NOTATION:
+            return DataType.NOTATION
+        else:
+            return DataType.STRING  # default fallback
 
 
 @dataclass
