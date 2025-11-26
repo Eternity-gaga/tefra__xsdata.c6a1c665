@@ -32,22 +32,25 @@ class ElementMapper:
         return list(ClassUtils.flatten(target, f"{location}/{name}"))
 
     @classmethod
-    def build_class(cls, element: AnyElement, parent_namespace: Optional[str]) -> Class:
+    def build_class(cls, element: AnyElement, parent_namespace: Optional[str]
+        ) ->Class:
+        """TODO: Implement this function"""
         assert element.qname is not None
-
         namespace, name = split_qname(element.qname)
-        namespace = cls.select_namespace(namespace, parent_namespace)
+        namespace = cls.select_namespace(namespace, parent_namespace, Tag.ELEMENT)
+    
         target = Class(
             qname=build_qname(namespace, name),
             namespace=namespace,
-            tag=Tag.ELEMENT,
             location="",
+            mixed=False,
+            nillable=False,
         )
-
+    
         cls.build_attributes(target, element, namespace)
         cls.build_elements(target, element, namespace)
         cls.build_text(target, element)
-
+    
         return target
 
     @classmethod
