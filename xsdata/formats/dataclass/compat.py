@@ -125,7 +125,8 @@ class Dataclasses(ClassType):
     def derived_element(self) -> Type:
         return DerivedElement
 
-    def is_model(self, obj: Any) -> bool:
+    def is_model(self, obj: Any) ->bool:
+        """TODO: Implement this function"""
         return is_dataclass(obj)
 
     def verify_model(self, obj: Any):
