@@ -310,31 +310,6 @@ class Attribute(AnnotationBase):
     simple_type: Optional[SimpleType] = element(name="simpleType")
     use: Optional[UseType] = attribute(default=UseType.OPTIONAL)
 
-    @property
-    def bases(self) -> Iterator[str]:
-        if self.type:
-            yield self.type
-        elif not self.has_children:
-            yield DataType.STRING.prefixed(self.xs_prefix)
-
-    @property
-    def is_property(self) -> bool:
-        return True
-
-    @property
-    def attr_types(self) -> Iterator[str]:
-        if self.simple_type:
-            yield from self.simple_type.attr_types
-        elif self.type:
-            yield self.type
-        elif self.ref:
-            yield self.ref
-
-    @property
-    def default_type(self) -> str:
-        datatype = DataType.STRING if self.fixed else DataType.ANY_SIMPLE_TYPE
-        return datatype.prefixed(self.xs_prefix)
-
     def get_restrictions(self) -> Dict[str, Anything]:
         if self.use == UseType.REQUIRED:
             restrictions = {"min_occurs": 1, "max_occurs": 1}
@@ -347,6 +322,31 @@ class Attribute(AnnotationBase):
             restrictions.update(self.simple_type.get_restrictions())
 
         return restrictions
+
+    @property
+    def is_property(self) -> bool:
+        return True
+
+    @property
+    def bases(self) -> Iterator[str]:
+        if self.type:
+            yield self.type
+        elif not self.has_children:
+            yield DataType.STRING.prefixed(self.xs_prefix)
+
+    @property
+    def default_type(self) -> str:
+        datatype = DataType.STRING if self.fixed else DataType.ANY_SIMPLE_TYPE
+        return datatype.prefixed(self.xs_prefix)
+
+    @property
+    def attr_types(self) -> Iterator[str]:
+        if self.simple_type:
+            yield from self.simple_type.attr_types
+        elif self.type:
+            yield self.type
+        elif self.ref:
+            yield self.ref
 
 
 @dataclass
