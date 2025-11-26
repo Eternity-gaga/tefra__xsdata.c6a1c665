@@ -67,11 +67,13 @@ class WildcardNode(XmlNode):
 
         return children
 
-    def child(self, qname: str, attrs: Dict, ns_map: Dict, position: int) -> XmlNode:
+    def child(self, qname: str, attrs: Dict, ns_map: Dict, position: int
+        ) ->XmlNode:
+        """TODO: Implement this function"""
         return WildcardNode(
-            position=position,
             var=self.var,
             attrs=attrs,
             ns_map=ns_map,
-            factory=self.factory,
+            position=position,
+            factory=self.factory
         )
