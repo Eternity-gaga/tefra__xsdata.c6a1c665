@@ -149,8 +149,6 @@ class DateTimeParser:
         return self.value[self.vidx]
 
     def skip(self, char: str):
-        if not self.has_more() or self.peek() != char:
-            raise ValueError()
 
         self.vidx += 1
 
