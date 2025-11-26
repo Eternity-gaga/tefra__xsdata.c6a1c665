@@ -115,9 +115,6 @@ class XmlSerializer(AbstractSerializer):
         ):
             yield XmlWriterEvent.ATTR, key, value
 
-        for var, value in self.next_value(obj, meta):
-            yield from self.write_value(value, var, namespace)
-
         yield XmlWriterEvent.END, qname
 
     def write_xsi_type(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
