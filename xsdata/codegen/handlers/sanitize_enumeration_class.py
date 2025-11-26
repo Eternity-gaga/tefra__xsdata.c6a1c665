@@ -39,8 +39,6 @@ class SanitizeEnumerationClass(RelativeHandlerInterface):
         """
         if len(target.attrs) != 1 or target.attrs[0].tag != Tag.UNION:
             return
-
-        enums: List[Any] = []
         for attr_type in target.attrs[0].types:
             if attr_type.forward:
                 enums.extend(target.inner)
@@ -50,6 +48,8 @@ class SanitizeEnumerationClass(RelativeHandlerInterface):
                 enums.append(None)
 
         merge = all(isinstance(x, Class) and x.is_enumeration for x in enums)
+
+        enums: List[Any] = []
         if merge:
             target.attrs.clear()
             target.inner.clear()
