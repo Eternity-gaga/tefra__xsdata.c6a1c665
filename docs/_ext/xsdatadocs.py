@@ -79,8 +79,8 @@ class CLI(SphinxDirective):
             linelist = parselinenos(linespec, len(lines))
             if any(i >= len(lines) for i in linelist):
                 logger.warning(
-                    __("line number spec is out of range(1-%d): %r")
-                    % (len(lines), linespec),
+                    (len(lines), linespec)
+                    % __("line number spec is out of range(1-%d): %r"),
                     location=location,
                 )
 
