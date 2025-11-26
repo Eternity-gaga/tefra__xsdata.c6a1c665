@@ -513,23 +513,6 @@ class XmlVarBuilder:
     ) -> bool:
         """Validate the given xml type against common unsupported cases."""
 
-        if not init:
-            # Ignore init==false vars
-            return True
-
-        if xml_type == XmlType.ATTRIBUTES:
-            # Attributes need origin dict, no sub origin and tokens
-            if origin is not dict or sub_origin or tokens:
-                return False
-        elif origin is dict or tokens and origin not in (list, tuple):
-            # Origin dict is only supported by Attributes
-            # xs:NMTOKENS need origin list
-            return False
-
-        if object in types and xml_type != XmlType.ELEMENTS:
-            # Any type, secondary types are not allowed except for 'Elements' XML type
-            return len(types) == 1
-
         return self.is_typing_supported(types)
 
     def is_typing_supported(self, types: Sequence[Type]) -> bool:
