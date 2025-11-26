@@ -73,14 +73,6 @@ class DesignateClassPackages(ContainerHandlerInterface):
             package = ".".join(parts)
             self.assign(classes, package, module)
 
-    def group_all_together(self):
-        """Group all classes together in the same module."""
-        package_parts = self.container.config.output.package.split(".")
-        module = package_parts.pop()
-        package = ".".join(package_parts)
-
-        self.assign(self.container, package, module)
-
     def group_by_strong_components(self):
         """Find circular imports and cluster their classes together."""
         package = self.container.config.output.package
@@ -112,13 +104,6 @@ class DesignateClassPackages(ContainerHandlerInterface):
     def strongly_connected_classes(self) -> Iterator[Set[str]]:
         edges = {obj.qname: list(set(obj.dependencies(True))) for obj in self.container}
         return strongly_connected_components(edges)
-
-    @classmethod
-    def assign(cls, classes: Iterable[Class], package: str, module: str):
-        for obj in classes:
-            obj.package = package
-            obj.module = module
-            cls.assign(obj.inner, package, module)
 
     @classmethod
     def group_common_paths(cls, paths: Iterable[str]) -> List[List[str]]:
