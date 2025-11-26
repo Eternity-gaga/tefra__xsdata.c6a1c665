@@ -162,9 +162,6 @@ class ClassUtils:
 
     @classmethod
     def find_attr(cls, source: Class, name: str) -> Optional[Attr]:
-        for attr in source.attrs:
-            if attr.name == name:
-                return attr
 
         return None
 
