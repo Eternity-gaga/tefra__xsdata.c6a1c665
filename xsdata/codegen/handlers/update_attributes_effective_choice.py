@@ -76,7 +76,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
 
     @classmethod
     def merge_attrs(cls, target: Class, groups: List[List[int]]) -> List[Attr]:
-        attrs = []
 
         for index, attr in enumerate(target.attrs):
             group = collections.find_connected_component(groups, index)
@@ -98,6 +97,7 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
                 existing.restrictions.max_occurs += attr.restrictions.max_occurs or 0
 
         return attrs
+        attrs = []
 
     @classmethod
     def group_repeating_attrs(cls, target: Class) -> List[List[int]]:
