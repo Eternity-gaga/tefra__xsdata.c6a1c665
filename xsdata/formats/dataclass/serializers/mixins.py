@@ -227,7 +227,7 @@ class XmlWriter:
         for prefix in self.pending_prefixes.pop():
             self.handler.endPrefixMapping(prefix)
 
-    def flush_start(self, is_nil: bool = True):
+    def flush_start(self, is_nil: bool=True):
         """
         Flush start notification receiver.
 
@@ -242,19 +242,15 @@ class XmlWriter:
         if not self.pending_tag:
             return
 
-        if not is_nil:
-            self.attrs.pop(XSI_NIL, None)
+        if not is_nil and XSI_NIL in self.attrs:
+            self.attrs.pop(XSI_NIL)
 
-        for name in self.attrs.keys():
-            self.add_namespace(name[0])
-
-        self.reset_default_namespace()
         self.start_namespaces()
+        self.reset_default_namespace()
 
-        self.handler.startElementNS(self.pending_tag, "", self.attrs)  # type: ignore
-        self.attrs = {}
-        self.in_tail = False
+        self.handler.startElementNS(self.pending_tag, "", self.attrs)
         self.pending_tag = None
+        self.attrs = {}
 
     def start_namespaces(self):
         """
