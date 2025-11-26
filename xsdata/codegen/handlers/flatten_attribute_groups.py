@@ -23,9 +23,6 @@ class FlattenAttributeGroups(RelativeHandlerInterface):
                 repeat = True
                 self.process_attribute(target, attr)
 
-        if repeat:
-            self.process(target)
-
     def process_attribute(self, target: Class, attr: Attr):
         """
         Find the source class the attribute refers to and copy its attributes
