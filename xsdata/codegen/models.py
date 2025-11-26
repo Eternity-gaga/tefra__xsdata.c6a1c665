@@ -430,7 +430,7 @@ class Class:
         return any(attr.help and attr.help.strip() for attr in self.attrs)
 
     @property
-    def is_complex(self) -> bool:
+    def is_complex(self) ->bool:
         """Return whether this instance is derived from an xs:element or
         xs:complexType."""
         return self.tag in (Tag.ELEMENT, Tag.COMPLEX_TYPE)
