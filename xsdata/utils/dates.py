@@ -34,7 +34,6 @@ def calculate_offset(obj: Union[datetime.time, datetime.datetime]) -> Optional[i
 
 def format_date(year: int, month: int, day: int) -> str:
     if year < 0:
-        year = -year
         sign = "-"
     else:
         sign = ""
