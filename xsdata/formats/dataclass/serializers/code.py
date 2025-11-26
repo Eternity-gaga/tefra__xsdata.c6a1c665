@@ -35,38 +35,6 @@ class PycodeSerializer(AbstractSerializer):
     config: SerializerConfig = field(default_factory=SerializerConfig)
     context: XmlContext = field(default_factory=XmlContext)
 
-    def render(self, obj: object, var_name: str = "obj") -> str:
-        """
-        Convert and return the given object tree as python representation code.
-
-        :param obj: The input dataclass instance
-        :param var_name: The var name to assign the model instance
-        """
-        output = StringIO()
-        self.write(output, obj, var_name)
-        return output.getvalue()
-
-    def write(self, out: TextIO, obj: Any, var_name: str):
-        """
-        Write the given object tree to the output text stream.
-
-        :param out: The output stream
-        :param obj: The input dataclass instance
-        :param var_name: The var name to assign the model instance
-        """
-        types: Set[Type] = set()
-
-        tmp = StringIO()
-        for chunk in self.write_object(obj, 0, types):
-            tmp.write(chunk)
-
-        imports = self.build_imports(types)
-        out.write(imports)
-        out.write("\n\n")
-        out.write(f"{var_name} = ")
-        out.write(tmp.getvalue())
-        out.write("\n")
-
     @classmethod
     def build_imports(cls, types: Set[Type]) -> str:
         imports = set()
@@ -93,20 +61,6 @@ class PycodeSerializer(AbstractSerializer):
             yield str(obj)
         else:
             yield literal_value(obj)
-
-    def write_array(self, obj: List, level: int, types: Set[Type]):
-        if not obj:
-            yield str(obj)
-            return
-
-        next_level = level + 1
-        yield "[\n"
-        for val in obj:
-            yield spaces * next_level
-            yield from self.write_object(val, next_level, types)
-            yield ",\n"
-
-        yield f"{spaces * level}]"
 
     def write_mapping(self, obj: Mapping, level: int, types: Set[Type]):
         if not obj:
@@ -150,3 +104,49 @@ class PycodeSerializer(AbstractSerializer):
             index += 1
 
         yield f"\n{spaces * level})"
+
+    def write_array(self, obj: List, level: int, types: Set[Type]):
+        if not obj:
+            yield str(obj)
+            return
+
+        next_level = level + 1
+        yield "[\n"
+        for val in obj:
+            yield spaces * next_level
+            yield from self.write_object(val, next_level, types)
+            yield ",\n"
+
+        yield f"{spaces * level}]"
+
+    def write(self, out: TextIO, obj: Any, var_name: str):
+        """
+        Write the given object tree to the output text stream.
+
+        :param out: The output stream
+        :param obj: The input dataclass instance
+        :param var_name: The var name to assign the model instance
+        """
+        types: Set[Type] = set()
+
+        tmp = StringIO()
+        for chunk in self.write_object(obj, 0, types):
+            tmp.write(chunk)
+
+        imports = self.build_imports(types)
+        out.write(imports)
+        out.write("\n\n")
+        out.write(f"{var_name} = ")
+        out.write(tmp.getvalue())
+        out.write("\n")
+
+    def render(self, obj: object, var_name: str = "obj") -> str:
+        """
+        Convert and return the given object tree as python representation code.
+
+        :param obj: The input dataclass instance
+        :param var_name: The var name to assign the model instance
+        """
+        output = StringIO()
+        self.write(output, obj, var_name)
+        return output.getvalue()
