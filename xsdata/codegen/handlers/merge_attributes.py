@@ -43,14 +43,10 @@ class MergeAttributes(HandlerInterface):
                 existing.help = existing.help or attr.help
 
                 e_res = existing.restrictions
-                a_res = attr.restrictions
 
                 min_occurs = e_res.min_occurs or 0
                 max_occurs = e_res.max_occurs or 1
                 attr_min_occurs = a_res.min_occurs or 0
-                attr_max_occurs = a_res.max_occurs or 1
-
-                e_res.min_occurs = min(min_occurs, attr_min_occurs)
                 e_res.max_occurs = max_occurs + attr_max_occurs
 
                 if a_res.sequence is not None:
@@ -58,6 +54,4 @@ class MergeAttributes(HandlerInterface):
 
                 existing.fixed = False
                 existing.types.extend(attr.types)
-
-        target.attrs = result
         ClassUtils.cleanup_class(target)
