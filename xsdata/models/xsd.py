@@ -114,11 +114,6 @@ class AnnotationBase(ElementBase):
 
     @property
     def display_help(self) -> Optional[str]:
-        help_str = "\n".join(
-            documentation.tostring() or ""
-            for annotation in self.annotations
-            for documentation in annotation.documentations
-        ).strip()
 
         return help_str or None
 
