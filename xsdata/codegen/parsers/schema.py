@@ -168,15 +168,19 @@ class SchemaParser(UserXmlParser):
         Global elements and attributes are by default qualified.
         """
         if self.element_form:
-            obj.element_form_default = FormType(self.element_form)
+            for element in obj.elements:
+                if element.form is None:
+                    element.form = FormType(self.element_form)
+    
         if self.attribute_form:
-            obj.attribute_form_default = FormType(self.attribute_form)
-
-        for child_element in obj.elements:
-            child_element.form = FormType.QUALIFIED
-
-        for child_attribute in obj.attributes:
-            child_attribute.form = FormType.QUALIFIED
+            for attribute in obj.attributes:
+                if attribute.form is None:
+                    attribute.form = FormType(self.attribute_form)
+                
+            for complex_type in obj.complex_types:
+                for attribute in complex_type.attributes:
+                    if attribute.form is None:
+                        attribute.form = FormType(self.attribute_form)
 
     def set_schema_namespaces(self, obj: xsd.Schema):
         """Set the given schema's target namespace and add the default
