@@ -23,16 +23,15 @@ COMMON_SCHEMA_DIR = Path(__file__).absolute().parent.parent.joinpath("schemas/")
 
 class Namespace(Enum):
     """Common namespaces."""
-
-    XS = ("http://www.w3.org/2001/XMLSchema", "xs")
-    XML = ("http://www.w3.org/XML/1998/namespace", "xml")
-    XSI = ("http://www.w3.org/2001/XMLSchema-instance", "xsi")
-    MATHML = ("http://www.w3.org/1998/Math/MathML", "mathml3")
-    XLINK = ("http://www.w3.org/1999/xlink", "xlink")
-    XHTML = ("http://www.w3.org/1999/xhtml", "xhtml")
-    SOAP11 = ("http://schemas.xmlsoap.org/wsdl/soap/", "soap")
-    SOAP12 = ("http://schemas.xmlsoap.org/wsdl/soap12/", "soap12")
-    SOAP_ENV = ("http://schemas.xmlsoap.org/soap/envelope/", "soapenv")
+    XS = 'http://www.w3.org/2001/XMLSchema', 'xs'
+    XML = 'http://www.w3.org/XML/1998/namespace', 'xml'
+    XSI = 'http://www.w3.org/2001/XMLSchema-instance', 'xsi'
+    MATHML = 'http://www.w3.org/1998/Math/MathML', 'mathml3'
+    XLINK = 'http://www.w3.org/1999/xlink', 'xlink'
+    XHTML = 'http://www.w3.org/1999/xhtml', 'xhtml'
+    SOAP11 = 'http://schemas.xmlsoap.org/wsdl/soap/', 'soap'
+    SOAP12 = 'http://schemas.xmlsoap.org/wsdl/soap12/', 'soap12'
+    SOAP_ENV = 'http://schemas.xmlsoap.org/soap/envelope/', 'soapenv'
 
     def __init__(self, uri: str, prefix: str):
         self.uri = uri
@@ -40,16 +39,21 @@ class Namespace(Enum):
 
     @property
     def location(self) -> Optional[str]:
-        local_path = COMMON_SCHEMA_DIR.joinpath(f"{self.prefix}.xsd")
-        return local_path.as_uri() if local_path.exists() else None
+        if self == Namespace.XS:
+            return "http://www.w3.org/2001/XMLSchema.xsd"
+        if self == Namespace.XSI:
+            return "http://www.w3.org/2001/XMLSchema-instance.xsd"
+        return None
 
     @classmethod
-    def get_enum(cls, uri: Optional[str]) -> Optional["Namespace"]:
-        return __STANDARD_NAMESPACES__.get(uri) if uri else None
+    def get_enum(cls, uri: Optional[str]) -> Optional['Namespace']:
+        if uri is None:
+            return None
+        return __STANDARD_NAMESPACES__.get(uri)
 
     @classmethod
-    def common(cls) -> Tuple["Namespace", ...]:
-        return Namespace.XS, Namespace.XSI, Namespace.XML, Namespace.XLINK
+    def common(cls) -> Tuple['Namespace', ...]:
+        return (Namespace.XS, Namespace.XML, Namespace.XSI)
 
 
 __STANDARD_NAMESPACES__ = {ns.uri: ns for ns in Namespace}
