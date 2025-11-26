@@ -100,13 +100,6 @@ class ClassContainer(ContainerInterface):
                 return row
         return None
 
-    def find_inner(self, source: Class, qname: str) -> Class:
-        inner = ClassUtils.find_inner(source, qname)
-        if inner.status < self.step:
-            self.process_class(inner, self.step)
-
-        return inner
-
     def first(self, qname: str) -> Class:
         classes = self.data.get(qname)
         if not classes:
