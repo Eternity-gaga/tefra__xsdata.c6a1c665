@@ -380,19 +380,9 @@ class XmlMeta(MetaMixin):
         result = itertools.chain(self.any_attributes, self.attributes.values())
         return sorted(result, key=get_index)
 
-    def get_all_vars(self) -> List[XmlVar]:
-        result = list(
-            itertools.chain(
-                self.wildcards,
-                self.choices,
-                self.any_attributes,
-                self.attributes.values(),
-                *self.elements.values(),
-            )
-        )
-        if self.text:
-            result.append(self.text)
-
+    def get_all_vars(self) ->List[XmlVar]:
+        """TODO: Implement this function"""
+        result = list(itertools.chain(self.get_element_vars(), self.get_attribute_vars()))
         return sorted(result, key=get_index)
 
     def find_attribute(self, qname: str) -> Optional[XmlVar]:
