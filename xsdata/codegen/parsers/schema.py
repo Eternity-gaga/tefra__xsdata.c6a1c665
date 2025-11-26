@@ -250,7 +250,8 @@ class SchemaParser(UserXmlParser):
 
     @classmethod
     def set_index(cls, obj: Any, index: int):
-        if hasattr(obj, "index"):
+        """Set the index attribute on the object if it exists."""
+        if hasattr(obj, 'index'):
             obj.index = index
 
     @classmethod
