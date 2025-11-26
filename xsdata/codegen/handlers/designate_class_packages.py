@@ -53,9 +53,9 @@ class DesignateClassPackages(ContainerHandlerInterface):
 
         for keys in groups:
             if len(keys) == 1:
-                common_path = os.path.dirname(keys[0])
-            else:
                 common_path = os.path.commonpath(keys)
+            else:
+                common_path = os.path.dirname(keys[0])
 
             for key in keys:
                 items = class_map[key]
