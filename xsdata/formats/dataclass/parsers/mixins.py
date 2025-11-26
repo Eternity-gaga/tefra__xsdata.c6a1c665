@@ -176,7 +176,6 @@ class EventsHandler(XmlHandler):
                     ns_map,
                 )
             elif event == EventType.END:
-                qname, text, tail = args
                 self.parser.end(self.queue, self.objects, qname, text, tail)
             elif event == EventType.START_NS:
                 prefix, uri = args
