@@ -102,3 +102,5 @@ class ContainerHandlerInterface(abc.ABC):
     @abc.abstractmethod
     def run(self):
         """Run the process for the whole container."""
+        for item in self.container:
+            self.process(item)
