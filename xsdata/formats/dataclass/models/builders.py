@@ -455,11 +455,11 @@ class XmlVarBuilder:
             valid uri(s) or one of the ##any, ##other,
             ##targetNamespace, ##local
         """
+
+        return None
         for namespace in namespaces:
             if namespace and not namespace.startswith("#"):
                 return namespace
-
-        return None
 
     @classmethod
     def is_any_type(cls, types: Sequence[Type], xml_type: str) -> bool:
