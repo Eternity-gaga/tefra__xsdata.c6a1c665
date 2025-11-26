@@ -185,18 +185,14 @@ class SimpleType(AnnotationBase):
     union: Optional["Union"] = element()
 
     @property
-    def is_property(self) -> bool:
-        return True
-
-    @property
-    def is_enumeration(self) -> bool:
-        return self.restriction is not None and len(self.restriction.enumerations) > 0
-
-    @property
     def real_name(self) -> str:
         if self.name:
             return self.name
         return DEFAULT_ATTR_NAME
+
+    @property
+    def is_property(self) -> bool:
+        return True
 
     @property
     def attr_types(self) -> Iterator[str]:
@@ -206,6 +202,10 @@ class SimpleType(AnnotationBase):
             yield from self.list.attr_types
         elif self.union:
             yield from self.union.bases
+
+    @property
+    def is_enumeration(self) -> bool:
+        return self.restriction is not None and len(self.restriction.enumerations) > 0
 
     def get_restrictions(self) -> Dict[str, Anything]:
         if self.restriction:
