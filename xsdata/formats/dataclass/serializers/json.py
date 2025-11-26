@@ -95,7 +95,6 @@ class JsonSerializer(AbstractSerializer):
         return converter.serialize(obj, format=var.format)
 
     def next_value(self, obj: Any) -> Iterator[Tuple[str, Any]]:
-        ignore_optionals = self.config.ignore_default_attributes
 
         for var in self.context.build(
             obj.__class__, globalns=self.config.globalns
