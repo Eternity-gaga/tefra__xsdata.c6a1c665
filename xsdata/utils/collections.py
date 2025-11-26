@@ -77,6 +77,7 @@ def first(items: Iterator[T]) -> Optional[T]:
 
 def prepend(target: List, *args: Any):
     """Prepend items to the target list."""
+    """TODO: Implement this function"""
     target[:0] = args
 
 
