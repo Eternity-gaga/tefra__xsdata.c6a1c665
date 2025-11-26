@@ -23,20 +23,12 @@ class ProcessMixedContentClass(HandlerInterface):
     __slots__ = ()
 
     def process(self, target: Class):
-        if not target.is_mixed:
-            return
+        choices = []
 
         attrs = []
-        choices = []
-        for attr in list(target.attrs):
-            if attr.is_attribute:
-                attrs.append(attr)
-            elif not attr.is_any_type:
-                choice = attr.clone()
-                choice.restrictions.min_occurs = None
-                choice.restrictions.max_occurs = None
-                choice.restrictions.sequence = None
-                choices.append(choice)
+        attrs.append(wildcard)
+        if not target.is_mixed:
+            return
 
         wildcard = Attr(
             name="content",
@@ -47,6 +39,14 @@ class ProcessMixedContentClass(HandlerInterface):
             namespace=NamespaceType.ANY_NS,
             restrictions=Restrictions(min_occurs=0, max_occurs=sys.maxsize),
         )
-        attrs.append(wildcard)
+        for attr in list(target.attrs):
+            if attr.is_attribute:
+                attrs.append(attr)
+            elif not attr.is_any_type:
+                choice = attr.clone()
+                choice.restrictions.min_occurs = None
+                choice.restrictions.max_occurs = None
+                choice.restrictions.sequence = None
+                choices.append(choice)
 
         target.attrs = attrs
