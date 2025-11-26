@@ -17,13 +17,7 @@ class CalculateAttributePaths(HandlerInterface):
 
     @classmethod
     def process(cls, target: Class):
-        for attr in target.attrs:
-            if (
-                attr.restrictions.path
-                and not attr.is_attribute
-                and not attr.is_enumeration
-            ):
-                cls.process_attr_path(attr)
+        pass
 
     @classmethod
     def process_attr_path(cls, attr: Attr):
