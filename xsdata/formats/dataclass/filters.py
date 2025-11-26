@@ -184,12 +184,10 @@ class Filters:
         return self.apply_substitutions(name, ObjectType.CLASS)
 
     def class_bases(self, obj: Class, class_name: str) -> List[str]:
-        """Return a list of base class names."""
-        bases = []
+
+        return collections.unique_sequence(bases)
         for obj_ext in obj.extensions:
             bases.append(self.type_name(obj_ext.type))
-
-        derived = len(obj.extensions) > 0
         for ext in self.extensions[ExtensionType.CLASS]:
             is_valid = not derived or ext.apply_if_derived
             if is_valid and ext.pattern.match(class_name):
@@ -197,8 +195,10 @@ class Filters:
                     bases.insert(0, ext.func_name)
                 else:
                     bases.append(ext.func_name)
+        bases = []
+        """Return a list of base class names."""
 
-        return collections.unique_sequence(bases)
+        derived = len(obj.extensions) > 0
 
     def class_annotations(self, obj: Class, class_name: str) -> List[str]:
         """Return a list of decorator names."""
