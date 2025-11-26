@@ -91,13 +91,6 @@ class ClassContainer(ContainerInterface):
     def find(self, qname: str, condition: Callable = return_true) -> Optional[Class]:
         """Search by qualified name for a specific class with an optional
         condition callable."""
-        for row in self.data.get(qname, []):
-            if condition(row):
-                if row.status < self.step:
-                    self.process_class(row, self.step)
-                    return self.find(qname, condition)
-
-                return row
         return None
 
     def find_inner(self, source: Class, qname: str) -> Class:
