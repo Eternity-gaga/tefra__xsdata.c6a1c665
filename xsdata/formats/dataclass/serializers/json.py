@@ -32,7 +32,7 @@ class DictFactory:
 
 
 @dataclass
-class JsonSerializer(AbstractSerializer):
+class JsonSerializer():
     """
     Json serializer for dataclasses.
 
