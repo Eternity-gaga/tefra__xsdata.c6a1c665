@@ -342,6 +342,17 @@ class SchemaTransformer:
 
     @classmethod
     def get_cache_file(cls, uris: List[str]) -> Path:
-        key = hashlib.md5("".join(uris).encode()).hexdigest()
-        tempdir = tempfile.gettempdir()
-        return Path(tempdir).joinpath(f"{key}.cache")
+        """Generate a cache file path based on the provided URIs.
+    
+        Args:
+            uris: List of resource URIs to use for generating cache key
+        
+        Returns:
+            Path object pointing to the cache file location
+        """
+        uris_sorted = sorted(uris)
+        uri_str = "|".join(uris_sorted).encode("utf-8")
+        uri_hash = hashlib.md5(uri_str).hexdigest()
+    
+        cache_dir = Path(tempfile.gettempdir())
+        return cache_dir / f"xsdata_{uri_hash}.cache"
