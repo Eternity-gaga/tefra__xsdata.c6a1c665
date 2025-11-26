@@ -81,20 +81,18 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
         return self.container.first(attr_type.qname)
 
     @classmethod
-    def is_valid_inner_type(
-        cls, source: Class, attr: Attr, attr_type: AttrType
-    ) -> bool:
+    def is_valid_inner_type(cls, source: Class, attr: Attr, attr_type: AttrType
+        ) ->bool:
         """Return whether the inner class can inherit the attr default value
         and swap them as well."""
-        if attr_type.forward:
-            for src_attr in source.attrs:
-                if src_attr.xml_type is None:
-                    src_attr.default = attr.default
-                    src_attr.fixed = attr.fixed
-                    attr.default = None
-                    attr.fixed = False
-                    return True
-        return False
+        if source is None or attr.default is None:
+            return False
+        
+        return any(
+            inner_attr.default == attr.default
+            for inner_attr in source.attrs
+            if inner_attr.default is not None
+        )
 
     @classmethod
     def is_valid_enum_type(cls, source: Class, attr: Attr) -> bool:
