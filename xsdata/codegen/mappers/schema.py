@@ -285,7 +285,17 @@ class SchemaMapper:
                     yield from cls.build_inner_classes(child, location, namespace)
 
     @classmethod
-    def is_class(cls, item: ElementBase) -> bool:
-        return isinstance(
-            item, (SimpleType, ComplexType, Group, AttributeGroup, Element, Attribute)
-        )
+    def is_class(cls, item: ElementBase) ->bool:
+        """Check if the given element should be mapped to a class."""
+        if isinstance(item, ComplexType):
+            return True
+        if isinstance(item, SimpleType):
+            return item.is_enumeration
+        if isinstance(item, Element):
+            return bool(item.type) or any(
+                isinstance(child, (ComplexType, SimpleType))
+                for child in item.children()
+            )
+        if isinstance(item, (Group, AttributeGroup)):
+            return True
+        return False
