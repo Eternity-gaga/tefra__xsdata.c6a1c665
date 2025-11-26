@@ -323,12 +323,7 @@ class Attribute(AnnotationBase):
 
     @property
     def attr_types(self) -> Iterator[str]:
-        if self.simple_type:
-            yield from self.simple_type.attr_types
-        elif self.type:
-            yield self.type
-        elif self.ref:
-            yield self.ref
+        pass
 
     @property
     def default_type(self) -> str:
