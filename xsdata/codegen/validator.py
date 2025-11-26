@@ -87,7 +87,6 @@ class ClassValidator:
         Redefined inheritance is optional search for self references in
         extensions and attribute groups.
         """
-        circular_extension = cls.find_circular_extension(target)
         circular_group = cls.find_circular_group(target)
 
         if circular_extension:
