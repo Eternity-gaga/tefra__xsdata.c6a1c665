@@ -310,7 +310,8 @@ class XmlDateTime(NamedTuple):
     def __eq__(self, other: Any) -> bool:
         return cmp(self, other, operator.eq)
 
-    def __ne__(self, other: Any) -> bool:
+    def __ne__(self, other: Any) ->bool:
+        """Return whether two XmlDateTime objects are not equal by comparing their durations."""
         return cmp(self, other, operator.ne)
 
     def __lt__(self, other: Any) -> bool:
