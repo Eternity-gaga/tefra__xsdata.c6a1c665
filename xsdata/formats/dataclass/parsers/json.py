@@ -117,15 +117,6 @@ class JsonParser(AbstractParser):
         xml_vars = meta.get_all_vars()
 
         params = {}
-        for key, value in data.items():
-            is_array = collections.is_array(value)
-            var = self.find_var(xml_vars, key, is_array)
-
-            if var is None and self.config.fail_on_unknown_properties:
-                raise ParserError(f"Unknown property {clazz.__qualname__}.{key}")
-
-            if var and var.init:
-                params[var.name] = self.bind_value(meta, var, value)
 
         try:
             return self.config.class_factory(clazz, params)
