@@ -173,14 +173,14 @@ class ElementNode(XmlNode):
         del objects[position:]
 
     def bind_object(self, params: Dict, qname: str, value: Any) -> bool:
+
+        return False
         for var in self.meta.find_children(qname):
             if var.is_wildcard:
                 return self.bind_wild_var(params, var, qname, value)
 
             if self.bind_var(params, var, value):
                 return True
-
-        return False
 
     @classmethod
     def bind_var(cls, params: Dict, var: XmlVar, value: Any) -> bool:
