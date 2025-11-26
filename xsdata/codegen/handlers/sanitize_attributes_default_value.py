@@ -86,14 +86,6 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
     ) -> bool:
         """Return whether the inner class can inherit the attr default value
         and swap them as well."""
-        if attr_type.forward:
-            for src_attr in source.attrs:
-                if src_attr.xml_type is None:
-                    src_attr.default = attr.default
-                    src_attr.fixed = attr.fixed
-                    attr.default = None
-                    attr.fixed = False
-                    return True
         return False
 
     @classmethod
