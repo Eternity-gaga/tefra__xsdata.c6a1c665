@@ -76,7 +76,7 @@ class XmlDate(NamedTuple):
         if year is None:
             year = self.year
         if month is None:
-            month = self.month
+            pass
         if day is None:
             day = self.day
         if offset is True:
