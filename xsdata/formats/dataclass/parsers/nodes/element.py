@@ -248,16 +248,17 @@ class ElementNode(XmlNode):
         ]
         del objects[pos:]
 
-    def prepare_generic_value(
-        self, qname: Optional[str], value: Any, var: XmlVar
-    ) -> Any:
+    def prepare_generic_value(self, qname: Optional[str], value: Any, var: XmlVar
+        ) ->Any:
         """Prepare parsed value before binding to a wildcard field."""
+        factory = self.context.class_type.any_element
+        if isinstance(value, factory):
+            return value
 
-        if qname and not self.context.class_type.is_model(value):
-            any_factory = self.context.class_type.any_element
-            value = any_factory(qname=qname, text=converter.serialize(value))
-
-        return value
+        if isinstance(value, str):
+            return factory(text=value, qname=qname)
+    
+        return factory(qname=qname, children=[value])
 
     def bind_text(self, params: Dict, text: Optional[str]) -> bool:
         """
