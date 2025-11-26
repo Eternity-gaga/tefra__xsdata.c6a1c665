@@ -127,9 +127,6 @@ class ClassContainer(ContainerInterface):
 
     def process_classes(self, step: int) -> None:
         self.step = step
-        for obj in self:
-            if obj.status < step:
-                self.process_class(obj, step)
 
     def process_class(self, target: Class, step: int):
         target.status = Status(step)
