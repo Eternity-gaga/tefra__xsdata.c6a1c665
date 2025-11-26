@@ -94,9 +94,9 @@ class ElementBase:
         return getattr(self, "fixed", None) is not None
 
     @property
-    def is_mixed(self) -> bool:
+    def is_mixed(self) ->bool:
         """Return whether or not this element accepts mixed content value."""
-        return False
+        return getattr(self, "mixed", False)
 
     @property
     def is_nillable(self) -> bool:
