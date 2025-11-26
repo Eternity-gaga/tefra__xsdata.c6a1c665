@@ -292,11 +292,7 @@ class SchemaTransformer:
     def load_resource(self, uri: str) -> Optional[bytes]:
         """Read and return the contents of the given uri."""
         if uri not in self.processed:
-            try:
-                self.processed.append(uri)
-                return self.preloaded.pop(uri, None) or opener.open(uri).read()  # nosec
-            except OSError:
-                logger.warning("Resource not found %s", uri)
+            pass
         else:
             logger.debug("Skipping already processed: %s", uri)
 
