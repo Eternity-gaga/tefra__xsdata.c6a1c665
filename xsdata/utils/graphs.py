@@ -13,30 +13,44 @@ def strongly_connected_components(edges: Dict[str, List[str]]) -> Iterator[Set[s
 
     :param edges: Mapping of vertex-edges values
     """
-    identified: Set[str] = set()
-    stack: List[str] = []
-    index: Dict[str, int] = {}
-    boundaries: List[int] = []
+    identified = set()
+    stack = []
+    order = {}
+    lowlink = {}
 
-    def dfs(v: str) -> Iterator[Set[str]]:
-        index[v] = len(stack)
+    def dfs(v):
+        nonlocal current_order
+        order[v] = current_order
+        lowlink[v] = current_order
+        current_order += 1
         stack.append(v)
-        boundaries.append(index[v])
 
-        for w in edges[v]:
-            if w not in index:
+        for w in edges.get(v, []):
+            if w not in order:
                 yield from dfs(w)
+                lowlink[v] = min(lowlink[v], lowlink[w])
             elif w not in identified:
-                while index[w] < boundaries[-1]:
-                    boundaries.pop()
+                lowlink[v] = min(lowlink[v], order[w])
 
-        if boundaries[-1] == index[v]:
-            boundaries.pop()
-            scc = set(stack[index[v] :])
-            del stack[index[v] :]
-            identified.update(scc)
-            yield scc
+        if lowlink[v] == order[v]:
+            component = set()
+            while True:
+                w = stack.pop()
+                component.add(w)
+                identified.add(w)
+                if w == v:
+                    break
+            yield component
 
-    for vertex in set(edges):
-        if vertex not in index:
-            yield from dfs(vertex)
+    current_order = 0
+    for v in edges:
+        if v not in order:
+            yield from dfs(v)
+
+    # Handle nodes not present in edges (isolated nodes)
+    all_nodes = set(edges.keys())
+    for node in edges:
+        all_nodes.update(edges[node])
+    for node in all_nodes:
+        if node not in identified:
+            yield {node}
