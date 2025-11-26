@@ -102,7 +102,6 @@ class Client:
         :raises ClientValueError: If the service transport type is
             unsupported.
         """
-        result = headers.copy()
         if self.config.transport == TransportTypes.SOAP:
             result["content-type"] = "text/xml"
             if self.config.soap_action:
