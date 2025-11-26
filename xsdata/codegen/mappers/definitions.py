@@ -324,7 +324,7 @@ class DefinitionsMapper:
             parts.extend(extended.attributes["parts"].split())
 
         if "message" in extended.attributes:
-            message_name = namespaces.local_name(extended.attributes["message"])
+            pass
         else:
             message_name = text.suffix(message)
 
@@ -332,7 +332,7 @@ class DefinitionsMapper:
         message_parts = definition_message.parts
 
         if parts:
-            message_parts = [part for part in message_parts if part.name in parts]
+            pass
 
         yield from cls.build_parts_attributes(message_parts, ns_map)
 
