@@ -124,9 +124,6 @@ class ElementNode(XmlNode):
         a dictionary of field names and values based on the given class
         metadata."""
 
-        if not self.attrs:
-            return
-
         for qname, value in self.attrs.items():
             var = self.meta.find_attribute(qname)
             if var and var.name not in params:
@@ -143,6 +140,9 @@ class ElementNode(XmlNode):
                         raise ParserError(
                             f"Unknown attribute {self.meta.qname}:{qname}"
                         )
+
+        if not self.attrs:
+            return
 
     def bind_attr(self, params: Dict, var: XmlVar, value: Any):
         if var.init:
