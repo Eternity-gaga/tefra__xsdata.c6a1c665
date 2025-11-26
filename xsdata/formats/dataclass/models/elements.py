@@ -358,15 +358,6 @@ class XmlMeta(MetaMixin):
         self.mixed_content = any(wildcard.mixed for wildcard in self.wildcards)
         self.wrappers = wrappers
 
-    @property
-    def element_types(self) -> Set[Type]:
-        return {
-            tp
-            for elements in self.elements.values()
-            for element in elements
-            for tp in element.types
-        }
-
     def get_element_vars(self) -> List[XmlVar]:
         result = list(
             itertools.chain(self.wildcards, self.choices, *self.elements.values())
@@ -376,9 +367,43 @@ class XmlMeta(MetaMixin):
 
         return sorted(result, key=get_index)
 
-    def get_attribute_vars(self) -> List[XmlVar]:
-        result = itertools.chain(self.any_attributes, self.attributes.values())
-        return sorted(result, key=get_index)
+    def find_children(self, qname: str) -> Iterator[XmlVar]:
+        elements = self.elements.get(qname)
+        if elements:
+            yield from elements
+
+        for choice in self.choices:
+            match = choice.find_choice(qname)
+            if match:
+                yield match
+
+        chd = self.find_wildcard(qname)
+        if chd:
+            yield chd
+
+    def find_any_wildcard(self) -> Optional[XmlVar]:
+        if self.wildcards:
+            return self.wildcards[0]
+
+        return None
+
+    def find_wildcard(self, qname: str) -> Optional[XmlVar]:
+        """Match the given qualified name to a wildcard and optionally to one
+        of its choice elements."""
+        wildcard = find_by_namespace(self.wildcards, qname)
+
+        if wildcard and wildcard.elements:
+            choice = wildcard.find_choice(qname)
+            if choice:
+                return choice
+
+        return wildcard
+
+    def find_any_attributes(self, qname: str) -> Optional[XmlVar]:
+        return find_by_namespace(self.any_attributes, qname)
+
+    def find_attribute(self, qname: str) -> Optional[XmlVar]:
+        return self.attributes.get(qname)
 
     def get_all_vars(self) -> List[XmlVar]:
         result = list(
@@ -395,43 +420,18 @@ class XmlMeta(MetaMixin):
 
         return sorted(result, key=get_index)
 
-    def find_attribute(self, qname: str) -> Optional[XmlVar]:
-        return self.attributes.get(qname)
+    @property
+    def element_types(self) -> Set[Type]:
+        return {
+            tp
+            for elements in self.elements.values()
+            for element in elements
+            for tp in element.types
+        }
 
-    def find_any_attributes(self, qname: str) -> Optional[XmlVar]:
-        return find_by_namespace(self.any_attributes, qname)
-
-    def find_wildcard(self, qname: str) -> Optional[XmlVar]:
-        """Match the given qualified name to a wildcard and optionally to one
-        of its choice elements."""
-        wildcard = find_by_namespace(self.wildcards, qname)
-
-        if wildcard and wildcard.elements:
-            choice = wildcard.find_choice(qname)
-            if choice:
-                return choice
-
-        return wildcard
-
-    def find_any_wildcard(self) -> Optional[XmlVar]:
-        if self.wildcards:
-            return self.wildcards[0]
-
-        return None
-
-    def find_children(self, qname: str) -> Iterator[XmlVar]:
-        elements = self.elements.get(qname)
-        if elements:
-            yield from elements
-
-        for choice in self.choices:
-            match = choice.find_choice(qname)
-            if match:
-                yield match
-
-        chd = self.find_wildcard(qname)
-        if chd:
-            yield chd
+    def get_attribute_vars(self) -> List[XmlVar]:
+        result = itertools.chain(self.any_attributes, self.attributes.values())
+        return sorted(result, key=get_index)
 
 
 def find_by_namespace(xml_vars: Sequence[XmlVar], qname: str) -> Optional[XmlVar]:
