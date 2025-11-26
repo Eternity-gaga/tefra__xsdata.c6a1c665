@@ -113,6 +113,35 @@ class XmlVar(MetaMixin):
         "local_name",
     )
 
+    def find_primitive_choice(self, value: Any, is_tokens: bool) -> Optional["XmlVar"]:
+        tp = type(value) if not is_tokens else type(value[0])
+        for element in self.elements.values():
+            if (element.any_type or element.clazz) or element.tokens != is_tokens:
+                continue
+
+            if tp in element.types:
+                return element
+
+            if is_tokens and all(converter.test(val, element.types) for val in value):
+                return element
+
+            if converter.test(value, element.types):
+                return element
+
+        return None
+
+    def find_clazz_choice(self, tp: Type) -> Optional["XmlVar"]:
+        derived = None
+        for element in self.elements.values():
+            if element.clazz:
+                if tp in element.types:
+                    return element
+
+                if derived is None and any(issubclass(tp, t) for t in element.types):
+                    derived = element
+
+        return derived
+
     def __init__(
         self,
         index: int,
@@ -189,14 +218,22 @@ class XmlVar(MetaMixin):
         else:
             self.is_text = True
 
-    @property
-    def element_types(self) -> Set[Type]:
-        return {tp for element in self.elements.values() for tp in element.types}
+    def find_nillable_choice(self, is_tokens: bool) -> Optional["XmlVar"]:
+        return collections.first(
+            element
+            for element in self.elements.values()
+            if element.nillable and is_tokens == element.tokens
+        )
 
-    def find_choice(self, qname: str) -> Optional["XmlVar"]:
-        """Match and return a choice field by its qualified name."""
-        match = self.elements.get(qname)
-        return match or find_by_namespace(self.wildcards, qname)
+    def is_optional(self, value: Any) -> bool:
+        """Return whether this var instance is not required and the given value
+        matches the default one."""
+        if self.required:
+            return False
+
+        if callable(self.default):
+            return self.default() == value
+        return self.default == value
 
     def find_value_choice(self, value: Any, is_class: bool) -> Optional["XmlVar"]:
         """
@@ -216,63 +253,9 @@ class XmlVar(MetaMixin):
 
         return self.find_primitive_choice(value, is_tokens)
 
-    def find_nillable_choice(self, is_tokens: bool) -> Optional["XmlVar"]:
-        return collections.first(
-            element
-            for element in self.elements.values()
-            if element.nillable and is_tokens == element.tokens
-        )
-
-    def find_clazz_choice(self, tp: Type) -> Optional["XmlVar"]:
-        derived = None
-        for element in self.elements.values():
-            if element.clazz:
-                if tp in element.types:
-                    return element
-
-                if derived is None and any(issubclass(tp, t) for t in element.types):
-                    derived = element
-
-        return derived
-
-    def find_primitive_choice(self, value: Any, is_tokens: bool) -> Optional["XmlVar"]:
-        tp = type(value) if not is_tokens else type(value[0])
-        for element in self.elements.values():
-            if (element.any_type or element.clazz) or element.tokens != is_tokens:
-                continue
-
-            if tp in element.types:
-                return element
-
-            if is_tokens and all(converter.test(val, element.types) for val in value):
-                return element
-
-            if converter.test(value, element.types):
-                return element
-
-        return None
-
-    def is_optional(self, value: Any) -> bool:
-        """Return whether this var instance is not required and the given value
-        matches the default one."""
-        if self.required:
-            return False
-
-        if callable(self.default):
-            return self.default() == value
-        return self.default == value
-
-    def match_namespace(self, qname: str) -> bool:
-        """Match the given qname to the wildcard allowed namespaces."""
-        if self.namespace_matches is None:
-            self.namespace_matches = {}
-
-        matches = self.namespace_matches.get(qname)
-        if matches is None:
-            matches = self._match_namespace(qname)
-            self.namespace_matches[qname] = matches
-
-        return matches
+    @property
+    def element_types(self) -> Set[Type]:
+        return {tp for element in self.elements.values() for tp in element.types}
 
     def _match_namespace(self, qname: str) -> bool:
         uri = target_uri(qname)
@@ -289,6 +272,23 @@ class XmlVar(MetaMixin):
                 return True
 
         return False
+
+    def find_choice(self, qname: str) -> Optional["XmlVar"]:
+        """Match and return a choice field by its qualified name."""
+        match = self.elements.get(qname)
+        return match or find_by_namespace(self.wildcards, qname)
+
+    def match_namespace(self, qname: str) -> bool:
+        """Match the given qname to the wildcard allowed namespaces."""
+        if self.namespace_matches is None:
+            self.namespace_matches = {}
+
+        matches = self.namespace_matches.get(qname)
+        if matches is None:
+            matches = self._match_namespace(qname)
+            self.namespace_matches[qname] = matches
+
+        return matches
 
 
 get_index = operator.attrgetter("index")

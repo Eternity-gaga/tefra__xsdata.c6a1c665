@@ -46,27 +46,6 @@ class PycodeSerializer(AbstractSerializer):
         self.write(output, obj, var_name)
         return output.getvalue()
 
-    def write(self, out: TextIO, obj: Any, var_name: str):
-        """
-        Write the given object tree to the output text stream.
-
-        :param out: The output stream
-        :param obj: The input dataclass instance
-        :param var_name: The var name to assign the model instance
-        """
-        types: Set[Type] = set()
-
-        tmp = StringIO()
-        for chunk in self.write_object(obj, 0, types):
-            tmp.write(chunk)
-
-        imports = self.build_imports(types)
-        out.write(imports)
-        out.write("\n\n")
-        out.write(f"{var_name} = ")
-        out.write(tmp.getvalue())
-        out.write("\n")
-
     @classmethod
     def build_imports(cls, types: Set[Type]) -> str:
         imports = set()
@@ -80,19 +59,6 @@ class PycodeSerializer(AbstractSerializer):
                 imports.add(f"from {module} import {name}\n")
 
         return "".join(sorted(set(imports)))
-
-    def write_object(self, obj: Any, level: int, types: Set[Type]):
-        types.add(type(obj))
-        if collections.is_array(obj):
-            yield from self.write_array(obj, level, types)
-        elif isinstance(obj, dict):
-            yield from self.write_mapping(obj, level, types)
-        elif self.context.class_type.is_model(obj):
-            yield from self.write_class(obj, level, types)
-        elif isinstance(obj, Enum):
-            yield str(obj)
-        else:
-            yield literal_value(obj)
 
     def write_array(self, obj: List, level: int, types: Set[Type]):
         if not obj:
