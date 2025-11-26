@@ -208,8 +208,6 @@ class JsonParser(AbstractParser):
         # If not dict this is an text or tokens value.
         if not isinstance(value, dict):
             return self.bind_text(meta, var, value)
-
-        keys = value.keys()
         if keys == self.context.class_type.any_keys:
             # Bind data to AnyElement dataclass
             return self.bind_dataclass(value, self.context.class_type.any_element)
