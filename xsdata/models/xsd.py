@@ -359,20 +359,26 @@ class AttributeGroup(AnnotationBase):
     :param attributes: any attributes with non-schema namespace
     :param attribute_groups:
     """
-
-    ref: str = attribute(default="")
+    ref: str = attribute(default='')
     name: Optional[str] = attribute()
-    attributes: Array[Attribute] = array_element(name="attribute")
-    attribute_groups: Array["AttributeGroup"] = array_element(name="attributeGroup")
+    attributes: Array[Attribute] = array_element(name='attribute')
+    attribute_groups: Array['AttributeGroup'] = array_element(name=
+        'attributeGroup')
 
     @property
-    def is_property(self) -> bool:
+    def is_property(self) ->bool:
         return True
 
     @property
-    def attr_types(self) -> Iterator[str]:
+    def attr_types(self) ->Iterator[str]:
         if self.ref:
             yield self.ref
+        
+        for attr in self.attributes:
+            yield from attr.attr_types
+            
+        for attr_group in self.attribute_groups:
+            yield from attr_group.attr_types
 
 
 @dataclass
