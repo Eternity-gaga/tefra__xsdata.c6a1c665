@@ -70,8 +70,6 @@ class ClassValidator:
                     items[0].qname,
                 )
 
-            winner = items.pop(index)
-
             for item in items:
                 classes.remove(item)
 
