@@ -111,14 +111,8 @@ class SchemaMapper:
     def build_class_extensions(cls, obj: ElementBase, target: Class):
         """Build the item class extensions from the given ElementBase
         children."""
-
-        restrictions = obj.get_restrictions()
-        extensions = [
-            cls.build_class_extension(obj.class_name, target, base, restrictions)
-            for base in obj.bases
-        ]
-        extensions.extend(cls.children_extensions(obj, target))
-        target.extensions = collections.unique_sequence(extensions)
+        target.extensions.extend(cls.children_extensions(obj, target))
+        target.extensions.sort(key=lambda x: x.type.qname)
 
     @classmethod
     def build_data_type(
