@@ -144,23 +144,6 @@ class ElementNode(XmlNode):
                             f"Unknown attribute {self.meta.qname}:{qname}"
                         )
 
-    def bind_attr(self, params: Dict, var: XmlVar, value: Any):
-        if var.init:
-            params[var.name] = ParserUtils.parse_value(
-                value=value,
-                types=var.types,
-                default=var.default,
-                ns_map=self.ns_map,
-                tokens_factory=var.tokens_factory,
-                format=var.format,
-            )
-
-    def bind_any_attr(self, params: Dict, var: XmlVar, qname: str, value: Any):
-        if var.name not in params:
-            params[var.name] = {}
-
-        params[var.name][qname] = ParserUtils.parse_any_attribute(value, self.ns_map)
-
     def bind_objects(self, params: Dict, objects: List):
         """Return a dictionary of qualified object names and their values for
         the given queue item."""
@@ -273,8 +256,6 @@ class ElementNode(XmlNode):
 
         if var.init:
             if self.xsi_nil and not text:
-                params[var.name] = None
-            else:
                 params[var.name] = ParserUtils.parse_value(
                     value=text,
                     types=var.types,
@@ -283,6 +264,8 @@ class ElementNode(XmlNode):
                     tokens_factory=var.tokens_factory,
                     format=var.format,
                 )
+            else:
+                params[var.name] = None
         return True
 
     def bind_wild_text(
