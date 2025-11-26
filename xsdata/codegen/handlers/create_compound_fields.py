@@ -136,8 +136,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
         return ClassUtils.unique_name(name, reserved)
 
     def build_reserved_names(self, target: Class, names: List[str]) -> Set[str]:
-        names_counter = Counter(names)
-        all_attrs = self.base_attrs(target)
         all_attrs.extend(target.attrs)
 
         return {
