@@ -224,9 +224,6 @@ class DateTimeParser:
     def parse_fixed_digits(self, max_digits: int) -> int:
         start = self.vidx
         just = max_digits
-        while max_digits and self.has_more() and self.peek().isdigit():
-            self.vidx += 1
-            max_digits -= 1
 
         return int(self.value[start : self.vidx].ljust(just, "0"))
 
