@@ -117,7 +117,7 @@ class ElementBase:
         return False
 
     @property
-    def is_ref(self) -> bool:
+    def is_ref(self) ->bool:
         """Return whether or not this element is a reference to another
         element."""
         return getattr(self, "ref", None) is not None
