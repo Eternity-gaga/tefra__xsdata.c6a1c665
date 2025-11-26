@@ -432,8 +432,6 @@ class XmlVarBuilder:
 
         if not namespace:
             return ()
-
-        result = set()
         for ns in namespace.split():
             if ns == NamespaceType.TARGET_NS:
                 result.add(parent_namespace or NamespaceType.ANY_NS)

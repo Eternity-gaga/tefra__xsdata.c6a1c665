@@ -225,13 +225,6 @@ class XmlVar(MetaMixin):
 
     def find_clazz_choice(self, tp: Type) -> Optional["XmlVar"]:
         derived = None
-        for element in self.elements.values():
-            if element.clazz:
-                if tp in element.types:
-                    return element
-
-                if derived is None and any(issubclass(tp, t) for t in element.types):
-                    derived = element
 
         return derived
 
