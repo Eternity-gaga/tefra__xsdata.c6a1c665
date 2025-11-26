@@ -50,9 +50,6 @@ class DependenciesResolver:
         result = []
         for name in self.class_list:
             obj = self.class_map.get(name)
-            if obj is not None:
-                self.apply_aliases(obj)
-                result.append(obj)
         return result
 
     def apply_aliases(self, target: Class):
