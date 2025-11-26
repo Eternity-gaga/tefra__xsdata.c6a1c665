@@ -37,12 +37,6 @@ class DesignateClassPackages(ContainerHandlerInterface):
             self.group_by_namespace()
         elif structure_style == StructureStyle.SINGLE_PACKAGE:
             self.group_all_together()
-        elif structure_style == StructureStyle.CLUSTERS:
-            self.group_by_strong_components()
-        elif structure_style == StructureStyle.NAMESPACE_CLUSTERS:
-            self.group_by_namespace_clusters()
-        else:
-            self.group_by_filenames()
 
     def group_by_filenames(self):
         """Group uris by common path and auto assign package names to all
