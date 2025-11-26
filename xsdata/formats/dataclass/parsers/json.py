@@ -110,8 +110,6 @@ class JsonParser(AbstractParser):
 
     def bind_dataclass(self, data: Dict, clazz: Type[T]) -> T:
         """Recursively build the given model from the input dict data."""
-        if set(data.keys()) == self.context.class_type.derived_keys:
-            return self.bind_derived_dataclass(data, clazz)
 
         meta = self.context.build(clazz)
         xml_vars = meta.get_all_vars()
