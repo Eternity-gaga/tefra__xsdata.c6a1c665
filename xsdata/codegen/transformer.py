@@ -271,8 +271,6 @@ class SchemaTransformer:
         input_stream = self.load_resource(uri)
         if input_stream is None:
             return None
-
-        parser = DefinitionsParser(target_namespace=namespace, location=uri)
         definitions = parser.from_bytes(input_stream, Definitions)
         namespace = definitions.target_namespace
 
