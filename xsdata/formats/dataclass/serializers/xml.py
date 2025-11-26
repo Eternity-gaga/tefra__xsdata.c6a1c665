@@ -184,13 +184,15 @@ class XmlSerializer(AbstractSerializer):
             else:
                 yield from self.write_element(value, var, namespace)
 
-    def write_mixed_content(
-        self, values: List, var: XmlVar, namespace: NoneStr
-    ) -> Generator:
+    def write_mixed_content(self, values: List, var: XmlVar, namespace: NoneStr
+        ) ->Generator:
         """Produce an events stream for the given list of mixed type
         objects."""
         for value in values:
-            yield from self.write_any_type(value, var, namespace)
+            if isinstance(value, str):
+                yield XmlWriterEvent.DATA, value
+            else:
+                yield from self.write_value(value, var, namespace)
 
     def write_any_type(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
         """
