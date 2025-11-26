@@ -46,6 +46,7 @@ class DtdMapper:
 
     @classmethod
     def build_attributes(cls, target: Class, element: DtdElement):
+        """TODO: Implement this function"""
         for attribute in element.attributes:
             cls.build_attribute(target, attribute)
 
