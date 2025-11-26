@@ -140,7 +140,8 @@ class AnyAttribute(AnnotationBase):
         self.namespace = " ".join(unique_sequence(self.namespace.split()))
 
     @property
-    def is_property(self) -> bool:
+    def is_property(self) ->bool:
+        """TODO: Implement this function"""
         return True
 
     @property
