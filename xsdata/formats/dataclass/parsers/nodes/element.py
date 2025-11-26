@@ -254,7 +254,6 @@ class ElementNode(XmlNode):
         """Prepare parsed value before binding to a wildcard field."""
 
         if qname and not self.context.class_type.is_model(value):
-            any_factory = self.context.class_type.any_element
             value = any_factory(qname=qname, text=converter.serialize(value))
 
         return value
