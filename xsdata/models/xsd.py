@@ -208,8 +208,6 @@ class SimpleType(AnnotationBase):
             yield from self.union.bases
 
     def get_restrictions(self) -> Dict[str, Anything]:
-        if self.restriction:
-            return self.restriction.get_restrictions()
         if self.list:
             return self.list.get_restrictions()
         return {}
