@@ -31,27 +31,30 @@ class ClassType(abc.ABC):
 
     @property
     @abc.abstractmethod
-    def any_element(self) -> Type:
+    def any_element(self) ->Type:
         """Return the AnyElement used to bind wildcard element nodes."""
+        pass
 
     @property
     @abc.abstractmethod
-    def derived_element(self) -> Type:
+    def derived_element(self) ->Type:
         """Return the DerivedElement used to bind ambiguous element nodes."""
+        pass
 
     @property
-    def any_keys(self) -> Set[str]:
+    def any_keys(self) ->Set[str]:
         """Return the field names of the AnyElement class."""
-        return {field.name for field in self.get_fields(self.any_element)}
+        return {field.name for field in fields(self.any_element)}
 
     @property
-    def derived_keys(self) -> Set[str]:
+    def derived_keys(self) ->Set[str]:
         """Return the field names of the DerivedElement class."""
-        return {field.name for field in self.get_fields(self.derived_element)}
+        return {field.name for field in fields(self.derived_element)}
 
     @abc.abstractmethod
-    def is_model(self, obj: Any) -> bool:
+    def is_model(self, obj: Any) ->bool:
         """Return whether the given value is binding model."""
+        pass
 
     @abc.abstractmethod
     def verify_model(self, obj: Any):
@@ -60,21 +63,26 @@ class ClassType(abc.ABC):
 
         :raises xsdata.exceptions.XmlContextError: if not supported
         """
+        pass
 
     @abc.abstractmethod
-    def get_fields(self, obj: Any) -> Iterator[FieldInfo]:
+    def get_fields(self, obj: Any) ->Iterator[FieldInfo]:
         """Return the models fields in the correct mro ordering."""
+        pass
 
     @abc.abstractmethod
-    def default_value(self, field: FieldInfo, default: Optional[Any] = None) -> Any:
+    def default_value(self, field: FieldInfo, default: Optional[Any]=None
+        ) ->Any:
         """Return the default value or factory of the given model field."""
+        pass
 
     @abc.abstractmethod
-    def default_choice_value(self, choice: Dict) -> Any:
+    def default_choice_value(self, choice: Dict) ->Any:
         """Return the default value or factory of the given model field
         choice."""
+        pass
 
-    def score_object(self, obj: Any) -> float:
+    def score_object(self, obj: Any) ->float:
         """
         Score a binding model instance by its field values types.
 
@@ -83,22 +91,16 @@ class ClassType(abc.ABC):
             2. str: 1
             3. *: 1.5
         """
-        if not obj:
-            return -1.0
-
-        def score(value: Any) -> float:
-            if isinstance(value, str):
-                return 1.0
-
-            if value is not None:
-                return 1.5
-
-            return 0.0
-
-        if self.is_model(obj):
-            return sum(score(getattr(obj, var.name)) for var in self.get_fields(obj))
-
-        return score(obj)
+        score = 0.0
+        for field in self.get_fields(obj):
+            value = getattr(obj, field.name)
+            if value is None:
+                continue
+            elif isinstance(value, str):
+                score += 1
+            else:
+                score += 1.5
+        return score
 
 
 class ClassTypes:
