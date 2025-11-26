@@ -26,14 +26,20 @@ if (3, 9) <= sys.version_info[:2] <= (3, 10):
     from typing import ForwardRef
     from typing import _eval_type as __eval_type  # type: ignore
 
-    def _eval_type(tp: Any, globalns: Any, localns: Any) -> Any:
-        if isinstance(tp, GenericAlias):
-            args = tuple(
-                ForwardRef(arg) if isinstance(arg, str) else arg for arg in tp.__args__
-            )
-            tp = tp.__origin__[args]  # type: ignore
-
-        return __eval_type(tp, globalns, localns)
+    def _eval_type(tp: Any, globalns: Any, localns: Any) ->Any:
+        """TODO: Implement this function"""
+        if isinstance(tp, str):
+            tp = ForwardRef(tp)
+    
+        if isinstance(tp, ForwardRef):
+            return tp._evaluate(globalns, localns or globalns)
+        elif isinstance(tp, GenericAlias):
+            origin = get_origin(tp)
+            args = get_args(tp)
+            evaluated_args = tuple(_eval_type(arg, globalns, localns) for arg in args)
+            return GenericAlias(origin, evaluated_args)
+        else:
+            return tp
 
 else:
     from typing import _eval_type  # type: ignore
