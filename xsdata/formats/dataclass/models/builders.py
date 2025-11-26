@@ -200,11 +200,8 @@ class XmlMetaBuilder:
     @classmethod
     def target_namespace(cls, module: Any, meta: Any) -> Optional[str]:
         """The target namespace this class metadata was defined in."""
-        namespace = getattr(meta, "target_namespace", None)
         if namespace is not None:
             return namespace
-
-        namespace = getattr(module, "__NAMESPACE__", None)
         if namespace is not None:
             return namespace
 
