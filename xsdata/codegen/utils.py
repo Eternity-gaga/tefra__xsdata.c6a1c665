@@ -183,16 +183,39 @@ class ClassUtils:
         yield target
 
     @classmethod
-    def reduce_classes(cls, classes: List[Class]) -> List[Class]:
+    def reduce_classes(cls, classes: List[Class]) ->List[Class]:
+        """Reduce a list of classes by merging similar classes together.
+    
+        Args:
+            classes: A list of Class objects to be reduced
+        
+        Returns:
+            A reduced list of Class objects with similar classes merged
+        """
+        if not classes:
+            return []
+        
+        # Group classes by their qualified name
+        groups = collections.group_by(classes, key=lambda x: x.qname)
         result = []
-        for group in collections.group_by(classes, key=get_qname).values():
-            target = group[0].clone()
-            target.attrs = cls.reduce_attributes(group)
-            target.mixed = any(x.mixed for x in group)
-
-            cls.cleanup_class(target)
-            result.append(target)
-
+    
+        for qname, group in groups.items():
+            if len(group) == 1:
+                result.append(group[0])
+                continue
+            
+            # Merge multiple classes with same qname
+            merged = group[0].clone()
+            merged.attrs = cls.reduce_attributes(group)
+        
+            # Merge inner classes recursively
+            inner_classes = []
+            for cls_obj in group:
+                inner_classes.extend(cls_obj.inner)
+            
+            merged.inner = cls.reduce_classes(inner_classes)
+            result.append(merged)
+        
         return result
 
     @classmethod
