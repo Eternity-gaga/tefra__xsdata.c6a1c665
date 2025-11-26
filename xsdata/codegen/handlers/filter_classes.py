@@ -15,19 +15,6 @@ class FilterClasses(ContainerHandlerInterface):
     def run(self):
         classes = []
         filter_strategy = self.container.config.output.filter_strategy
-        if filter_strategy == ClassFilterStrategy.ALL_GLOBALS:
-            classes = self.filter_all_globals()
-        elif filter_strategy == ClassFilterStrategy.REFERRED_GLOBALS:
-            classes = self.filter_referred_globals()
-
-        if classes:
-            self.container.set(classes)
-        elif filter_strategy != ClassFilterStrategy.ALL:
-            logger.warning(
-                "The filter strategy '%s' returned no classes,"
-                " will generate all types.",
-                filter_strategy.value,
-            )
 
     def filter_all_globals(self) -> List[Class]:
         """Filter all globals and any referenced types."""
