@@ -162,15 +162,8 @@ class RecordParser(NodeParser):
 
     events: List = field(init=False, default_factory=list)
 
-    def start(
-        self,
-        clazz: Optional[Type],
-        queue: List[XmlNode],
-        objects: List[Parsed],
-        qname: str,
-        attrs: Dict,
-        ns_map: Dict,
-    ):
+    def start(self, clazz: Optional[Type], queue: List[XmlNode], objects: List[
+        Parsed], qname: str, attrs: Dict, ns_map: Dict):
         """
         Start element notification receiver.
 
@@ -185,7 +178,7 @@ class RecordParser(NodeParser):
         :param attrs: Attributes key-value map
         :param ns_map: Namespace prefix-URI map
         """
-        self.events.append((EventType.START, qname, copy.deepcopy(attrs), ns_map))
+        self.events.append((EventType.START, qname, copy.deepcopy(attrs), copy.deepcopy(ns_map)))
         super().start(clazz, queue, objects, qname, attrs, ns_map)
 
     def end(
