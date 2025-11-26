@@ -392,18 +392,16 @@ class XmlVarBuilder:
 
             yield var
 
-    def build_local_name(
-        self, xml_type: str, local_name: Optional[str], name: str
-    ) -> str:
+    def build_local_name(self, xml_type: str, local_name: Optional[str], name: str
+        ) -> str:
         """Build a local name based on the field name and xml type if it's not
         set."""
-        if not local_name:
-            if xml_type == XmlType.ATTRIBUTE:
-                return self.attribute_name_generator(name)
-
-            return self.element_name_generator(name)
-
-        return local_name
+        if local_name is not None:
+            return local_name
+        
+        if xml_type == XmlType.ATTRIBUTE:
+            return self.attribute_name_generator(name)
+        return self.element_name_generator(name)
 
     @classmethod
     def resolve_namespaces(
@@ -489,12 +487,6 @@ class XmlVarBuilder:
             sub_origin = None
 
             while types[0] in (tuple, list, dict):
-                if origin is None:
-                    origin = types[0]
-                elif sub_origin is None:
-                    sub_origin = types[0]
-                else:
-                    raise TypeError()
 
                 types = types[1:]
 

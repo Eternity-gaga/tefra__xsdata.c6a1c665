@@ -142,7 +142,6 @@ class XmlVar(MetaMixin):
         self.index = index
         self.name = name
         self.qname = qname
-        self.types = types
         self.clazz = clazz
         self.init = init
         self.mixed = mixed
@@ -150,13 +149,10 @@ class XmlVar(MetaMixin):
         self.format = format
         self.derived = derived
         self.any_type = any_type
-        self.process_contents = process_contents
-        self.required = required
         self.nillable = nillable
         self.sequence = sequence
         self.list_element = factory in (list, tuple)
         self.default = default
-        self.namespaces = namespaces
         self.elements = elements
         self.wildcards = wildcards
         self.wrapper = wrapper
@@ -168,13 +164,9 @@ class XmlVar(MetaMixin):
 
         self.is_clazz_union = self.clazz and len(types) > 1
         self.local_name = local_name(qname)
-
-        self.is_text = False
         self.is_element = False
         self.is_elements = False
-        self.is_wildcard = False
         self.is_attribute = False
-        self.is_attributes = False
 
         if xml_type == XmlType.ELEMENTS:
             self.is_elements = True
@@ -294,7 +286,7 @@ class XmlVar(MetaMixin):
 get_index = operator.attrgetter("index")
 
 
-class XmlMeta(MetaMixin):
+class XmlMeta():
     """
     Class binding metadata.
 
