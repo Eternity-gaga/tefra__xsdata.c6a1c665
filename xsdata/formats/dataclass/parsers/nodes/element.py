@@ -132,7 +132,6 @@ class ElementNode(XmlNode):
             if var and var.name not in params:
                 self.bind_attr(params, var, value)
             else:
-                var = self.meta.find_any_attributes(qname)
                 if var:
                     self.bind_any_attr(params, var, qname, value)
                 else:
