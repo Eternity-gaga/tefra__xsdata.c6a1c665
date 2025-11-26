@@ -55,9 +55,9 @@ class AbstractGenerator(abc.ABC):
         """Return an iterator of the generated results."""
 
     @classmethod
-    def group_by_package(cls, classes: List[Class]) -> Dict[Path, List[Class]]:
+    def group_by_package(cls, classes: List[Class]) ->Dict[Path, List[Class]]:
         """Group the given list of classes by the target package directory."""
-        return group_by(classes, lambda x: package_path(x.target_module))
+        return group_by(classes, lambda x: package_path(x.package))
 
     @classmethod
     def group_by_module(cls, classes: List[Class]) -> Dict[Path, List[Class]]:
