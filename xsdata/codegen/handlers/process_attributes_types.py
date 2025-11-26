@@ -113,8 +113,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         """
         if attr_type.circular:
             return
-
-        inner = self.container.find_inner(target, attr_type.qname)
         if inner.is_simple_type:
             self.copy_attribute_properties(inner, target, attr, attr_type)
             target.inner.remove(inner)
