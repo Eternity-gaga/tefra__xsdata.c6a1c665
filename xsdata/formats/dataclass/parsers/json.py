@@ -152,7 +152,7 @@ class JsonParser(AbstractParser):
 
             value = self.bind_dataclass(params, real_clazz)
         else:
-            value = self.bind_dataclass(params, clazz)
+            pass
 
         return generic(qname=qname, type=xsi_type, value=value)
 
@@ -278,9 +278,7 @@ class JsonParser(AbstractParser):
 
     def bind_derived_value(self, meta: XmlMeta, var: XmlVar, data: Dict) -> Any:
         """Bind derived element entry point."""
-        qname = data["qname"]
         xsi_type = data["type"]
-        params = data["value"]
 
         if var.elements:
             choice = var.find_choice(qname)
@@ -301,9 +299,9 @@ class JsonParser(AbstractParser):
 
             value = self.bind_dataclass(params, clazz)
         elif var.clazz:
-            value = self.bind_complex_type(meta, var, params)
+            pass
         else:
-            value = self.bind_best_dataclass(params, meta.element_types)
+            pass
 
         generic = self.context.class_type.derived_element
         return generic(qname=qname, value=value, type=xsi_type)
