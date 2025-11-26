@@ -13,37 +13,31 @@ class ClassAnalyzer:
     @classmethod
     def process(cls, container: ClassContainer) -> List[Class]:
         """Run all the processes."""
-        # Run validation checks for duplicate, invalid and redefined types.
-        ClassValidator(container).process()
-
-        # Run analyzer handlers
-        container.process()
-
-        classes = list(container)
+        classes = container.items()
         cls.validate_references(classes)
-
-        return classes
+        
+        result = []
+        for target in classes:
+            references = cls.class_references(target)
+            if references:
+                result.extend(references)
+            result.append(target)
+            
+        return result
 
     @classmethod
     def class_references(cls, target: Class) -> List:
         """Produce a list of instance references for the given class."""
-        result = [id(target)]
+        references = []
         for attr in target.attrs:
-            result.append(id(attr))
-            result.extend(id(attr_type) for attr_type in attr.types)
-
-        for extension in target.extensions:
-            result.append(id(extension))
-            result.append(id(extension.type))
-
-        for inner in target.inner:
-            result.extend(cls.class_references(inner))
-
-        return result
+            if attr.reference and attr.reference not in references:
+                references.append(attr.reference)
+        return references
 
     @classmethod
     def validate_references(cls, classes: List[Class]):
         """Validate all code gen objects are not cross referenced."""
-        references = [ref for obj in classes for ref in cls.class_references(obj)]
-        if len(references) != len(set(references)):
-            raise AnalyzerValueError("Cross references detected!")
+        validator = ClassValidator()
+        for target in classes:
+            if not validator.validate(target):
+                raise AnalyzerValueError(f"Invalid class references in {target.name}")
