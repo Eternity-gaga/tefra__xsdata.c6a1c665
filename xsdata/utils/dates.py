@@ -159,20 +159,6 @@ class DateTimeParser:
             yield self.parse_digits(2)
         elif var == "m":
             yield self.parse_digits(2)
-        elif var == "Y":
-            yield self.parse_year()
-        elif var == "H":
-            yield self.parse_digits(2)
-        elif var == "M":
-            yield self.parse_digits(2)
-        elif var == "S":
-            yield self.parse_digits(2)
-
-            yield self.parse_fractional_second()
-        elif var == "z":
-            yield self.parse_offset()
-        else:
-            raise ValueError()
 
     def parse_year(self) -> int:
         negative = False
