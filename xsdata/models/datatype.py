@@ -609,11 +609,6 @@ class XmlPeriod(UserString):
         return self._period.year
 
     @property
-    def month(self) -> Optional[int]:
-        """Period month."""
-        return self._period.month
-
-    @property
     def day(self) -> Optional[int]:
         """Period day."""
         return self._period.day
