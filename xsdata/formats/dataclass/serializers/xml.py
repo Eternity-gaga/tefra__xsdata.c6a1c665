@@ -337,7 +337,6 @@ class XmlSerializer(AbstractSerializer):
         """
         index = 0
         attrs = meta.get_element_vars()
-        stop = len(attrs)
         while index < stop:
             var = attrs[index]
 
@@ -349,16 +348,13 @@ class XmlSerializer(AbstractSerializer):
                 continue
 
             indices = range(index, stop)
-            end = next(i for i in indices[::-1] if attrs[i].sequence == var.sequence)
             sequence = attrs[index : end + 1]
             index = end + 1
             j = 0
 
             rolling = True
             while rolling:
-                rolling = False
                 for var in sequence:
-                    values = getattr(obj, var.name)
                     if collections.is_array(values):
                         if j < len(values):
                             rolling = True
