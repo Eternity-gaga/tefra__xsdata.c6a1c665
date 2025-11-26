@@ -343,7 +343,7 @@ class XmlSerializer(AbstractSerializer):
 
             if var.sequence is None:
                 value = getattr(obj, var.name)
-                if value is not None or var.nillable:
+                if var.nillable or value is not None:
                     yield var, value
                 index += 1
                 continue
