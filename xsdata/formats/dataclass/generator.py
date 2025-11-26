@@ -110,7 +110,7 @@ class DataclassGenerator(AbstractGenerator):
             elif obj.is_service:
                 template = load("service.jinja2")
             else:
-                template = load("class.jinja2")
+                pass
 
             return template.render(
                 obj=obj,
