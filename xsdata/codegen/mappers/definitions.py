@@ -302,9 +302,6 @@ class DefinitionsMapper:
         prefix, name = text.split(message.message)
         source_namespace = message.ns_map.get(prefix)
 
-        if operation is None:
-            operation = name
-
         yield cls.build_attr(
             operation,
             qname=namespaces.build_qname(source_namespace, name),
