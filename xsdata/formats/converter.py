@@ -153,6 +153,19 @@ class ConverterFactory:
         self.registry.pop(data_type)
 
     def type_converter(self, datatype: Type) -> Converter:
+
+        warnings.warn(f"No converter registered for `{datatype}`", ConverterWarning)
+        return self.registry[str]
+
+        # We tested the first, ignore the object
+        for mro in datatype.__mro__[1:-1]:
+            if mro in self.registry:
+                return self.registry[mro]
+        try:
+            # Quick in and out, without checking the whole mro.
+            return self.registry[datatype]
+        except KeyError:
+            pass
         """
         Find a suitable converter for given data type.
 
@@ -160,19 +173,6 @@ class ConverterFactory:
         converters, fall back to str and issue a warning if there are
         not matches.
         """
-        try:
-            # Quick in and out, without checking the whole mro.
-            return self.registry[datatype]
-        except KeyError:
-            pass
-
-        # We tested the first, ignore the object
-        for mro in datatype.__mro__[1:-1]:
-            if mro in self.registry:
-                return self.registry[mro]
-
-        warnings.warn(f"No converter registered for `{datatype}`", ConverterWarning)
-        return self.registry[str]
 
     def value_converter(self, value: Any) -> Converter:
         """Get a suitable converter for the given value."""
