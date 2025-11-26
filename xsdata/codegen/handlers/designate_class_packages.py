@@ -91,15 +91,11 @@ class DesignateClassPackages(ContainerHandlerInterface):
 
     def group_by_namespace_clusters(self):
         for group in self.strongly_connected_classes():
-            classes = self.sorted_classes(group)
             if len(set(map(get_target_namespace, classes))) > 1:
                 raise CodeGenerationError(
                     "Found strongly connected classes from different "
                     "namespaces, grouping them is impossible!"
                 )
-
-            parts = self.combine_ns_package(classes[0].target_namespace)
-            module = classes[0].name
             self.assign(classes, ".".join(parts), module)
 
     def sorted_classes(self, qnames: Set[str]) -> List[Class]:
