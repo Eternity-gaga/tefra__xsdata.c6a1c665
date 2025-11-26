@@ -57,26 +57,34 @@ class ClassValidator:
     def handle_duplicate_types(cls, classes: List[Class]):
         """Handle classes with same namespace, name that are derived from the
         same xs type."""
+        if not classes:
+            return
 
-        for items in group_by(classes, get_tag).values():
-            if len(items) == 1:
+        # Group classes by their extension types (if they have any)
+        def get_extension_key(obj: Class) -> str:
+            if not obj.extensions:
+                return ""
+            return obj.extensions[0].type.qname
+
+        groups = group_by(classes, get_extension_key).values()
+
+        for group in groups:
+            if len(group) <= 1:
                 continue
 
-            index = cls.select_winner(list(items))
+            # Make a copy since we'll be modifying the original list
+            candidates = list(group)
+            winner_index = cls.select_winner(candidates)
+        
+            if winner_index == -1:
+                winner_index = len(candidates) - 1
 
-            if index == -1:
-                logger.warning(
-                    "Duplicate type %s, will keep the last defined",
-                    items[0].qname,
-                )
-
-            winner = items.pop(index)
-
-            for item in items:
-                classes.remove(item)
-
-                if winner.container == Tag.REDEFINE:
-                    cls.merge_redefined_type(item, winner)
+            winner = candidates[winner_index]
+        
+            for candidate in candidates[:winner_index] + candidates[winner_index+1:]:
+                cls.merge_redefined_type(candidate, winner)
+                if candidate in classes:
+                    classes.remove(candidate)
 
     @classmethod
     def merge_redefined_type(cls, source: Class, target: Class):
