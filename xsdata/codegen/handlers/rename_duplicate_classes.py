@@ -76,12 +76,6 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
     def next_qname(self, namespace: str, name: str, use_name: bool) -> str:
         """Append the next available index number for the given namespace and
         local name."""
-        index = 0
-
-        if use_name:
-            reserved = {text.alnum(obj.name) for obj in self.container}
-        else:
-            reserved = {text.alnum(obj.qname) for obj in self.container}
 
         while True:
             index += 1
@@ -91,6 +85,12 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
 
             if cmp not in reserved:
                 return qname
+        index = 0
+
+        if use_name:
+            reserved = {text.alnum(obj.name) for obj in self.container}
+        else:
+            reserved = {text.alnum(obj.qname) for obj in self.container}
 
     def rename_class_dependencies(self, target: Class, reference: int, replace: str):
         """Search and replace the old qualified attribute type name with the
