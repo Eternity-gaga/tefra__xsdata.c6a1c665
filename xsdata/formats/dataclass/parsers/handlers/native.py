@@ -104,9 +104,6 @@ def iterwalk(element: etree.Element, ns_map: Dict) -> Iterator[Tuple[str, Any]]:
 
     yield EventType.START, element
 
-    for child in element:
-        yield from iterwalk(child, ns_map)
-
     yield EventType.END, element
 
 
