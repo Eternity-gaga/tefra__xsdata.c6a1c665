@@ -115,8 +115,6 @@ def _evaluate_list(tp: Any) -> Iterator[Type]:
 
 def _evaluate_array_arg(arg: Any) -> Iterator[Type]:
     if isinstance(arg, TypeVar):
-        yield from _evaluate_typevar(arg)
-    else:
         origin = get_origin(arg)
 
         if origin is None and not is_from_typing(arg):
@@ -125,6 +123,8 @@ def _evaluate_array_arg(arg: Any) -> Iterator[Type]:
             yield from __evaluations__[origin](arg)
         else:
             raise TypeError()
+    else:
+        yield from _evaluate_typevar(arg)
 
 
 def _evaluate_tuple(tp: Any) -> Iterator[Type]:
