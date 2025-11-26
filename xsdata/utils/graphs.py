@@ -36,7 +36,3 @@ def strongly_connected_components(edges: Dict[str, List[str]]) -> Iterator[Set[s
             del stack[index[v] :]
             identified.update(scc)
             yield scc
-
-    for vertex in set(edges):
-        if vertex not in index:
-            yield from dfs(vertex)
