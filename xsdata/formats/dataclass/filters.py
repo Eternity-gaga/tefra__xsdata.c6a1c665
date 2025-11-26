@@ -483,7 +483,7 @@ class Filters:
         wrap = "(\n{}\n{})" if isinstance(data, tuple) else "[\n{}\n{}]"
         return wrap.format("\n".join(lines), ind)
 
-    def format_string(self, data: str, indent: int, key: str = "", pad: int = 0) -> str:
+    def format_string(self, data: str, indent: int, key: str='', pad: int=0) ->str:
         """
         Return a pretty string representation of a string.
 
@@ -491,44 +491,36 @@ class Filters:
         length and the additional pad is more than the max line length,
         wrap the text into multiple lines, avoiding breaking long words
         """
-        if data.startswith("Type[") and data.endswith("]"):
-            return data if data[5] == '"' else data[5:-1]
-
-        if data.startswith("Literal[") and data.endswith("]"):
-            return data[8:-1]
-
-        if key in (self.FACTORY_KEY, self.DEFAULT_KEY):
-            return data
-
-        if key == "pattern":
-            # escape double quotes because double quotes surround the regex string
-            # in the rendered output
-            value = re.sub(self.UNESCAPED_DBL_QUOTE_REGEX, r'\1\\"', data)
-            return f'r"{value}"'
-
-        if data == "":
+        if not data:
             return '""'
 
-        start = indent + 2  # plus quotes
-        start += len(key) + pad if key else 0
-
-        value = text.escape_string(data)
-        length = len(value) + start
-        if length < self.max_line_length or " " not in value:
-            return f'"{value}"'
-
-        next_indent = indent + 4
-        value = "\n".join(
-            f'{" " * next_indent}"{line}"'
-            for line in textwrap.wrap(
-                value,
-                width=self.max_line_length - next_indent - 2,  # plus quotes
-                drop_whitespace=False,
-                replace_whitespace=False,
-                break_long_words=True,
-            )
+        # Calculate available width
+        key_len = len(key) if key else 0
+        available_width = self.max_line_length - indent - key_len - pad - 2  # 2 for quotes
+    
+        # If string fits in one line, return as simple quoted string
+        if len(data) <= available_width:
+            return f'"{data}"'
+    
+        # For multi-line strings, use triple quotes and proper indentation
+        ind = " " * (indent + key_len + pad)
+        wrapper = textwrap.TextWrapper(
+            width=self.max_line_length - indent - key_len - pad,
+            initial_indent=ind,
+            subsequent_indent=ind,
+            break_long_words=False,
+            replace_whitespace=True
         )
-        return f"(\n{value}\n{' ' * indent})"
+    
+        # Escape any existing triple quotes in the string
+        data = data.replace('"""', r'\"\"\"')
+    
+        # Wrap the text and join with newlines
+        wrapped = wrapper.wrap(data)
+        if len(wrapped) == 1:
+            return f'"{wrapped[0].strip()}"'
+    
+        return f'"""{wrapped[0].strip()}\n' + "\n".join(wrapped[1:]) + '"""'
 
     def text_wrap(
         self, string: str, offset: int = 0, subsequent_indent: str = "    "
