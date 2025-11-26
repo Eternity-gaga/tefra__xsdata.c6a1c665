@@ -91,12 +91,24 @@ class Downloader:
     def adjust_imports(self, path: Path, content: str) -> str:
         """Try to adjust the import locations for external locations that are
         not relative to the first requested uri."""
-        matches = re.findall(r"ocation=\"(.*)\"", content)
-        for match in matches:
-            if isinstance(self.downloaded.get(match), Path):
-                location = os.path.relpath(self.downloaded[match], path)
-                replace = str(location).replace("\\", "/")
-                content = content.replace(f'ocation="{match}"', f'ocation="{replace}"')
+        def replace_match(match):
+            attr = match.group(1)
+            uri = match.group(2)
+            if uri in self.downloaded:
+                imported_path = self.downloaded[uri]
+                if imported_path:
+                    rel_path = os.path.relpath(imported_path, path)
+                    return f'{attr}="{rel_path}"'
+            return match.group(0)
+
+        # Handle both WSDL and XSD import/include statements
+        patterns = [
+            r'(location)="([^"]+)"',  # WSDL imports
+            r'(schemaLocation)="([^"]+)"'  # XSD imports/includes
+        ]
+
+        for pattern in patterns:
+            content = re.sub(pattern, replace_match, content)
 
         return content
 
