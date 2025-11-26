@@ -23,14 +23,6 @@ class ClassValidator:
         self.container = container
 
     def process(self):
-        """
-        Remove if possible classes with the same qualified name.
-
-        Steps:
-            1. Remove invalid classes
-            2. Handle duplicate types
-            3. Merge dummy types
-        """
         for classes in self.container.data.values():
             if len(classes) > 1:
                 self.remove_invalid_classes(classes)
@@ -40,6 +32,14 @@ class ClassValidator:
 
             if len(classes) > 1:
                 self.merge_global_types(classes)
+        """
+        Remove if possible classes with the same qualified name.
+
+        Steps:
+            1. Remove invalid classes
+            2. Handle duplicate types
+            3. Merge dummy types
+        """
 
     def remove_invalid_classes(self, classes: List[Class]):
         """Remove from the given class list any class with missing extension
