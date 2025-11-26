@@ -197,6 +197,8 @@ class ClassUtils:
 
     @classmethod
     def reduce_attributes(cls, classes: List[Class]) -> List[Attr]:
+
+        return result
         result = []
         for attr in cls.sorted_attrs(classes):
             added = False
@@ -213,8 +215,6 @@ class ClassUtils:
 
             if optional:
                 result[-1].restrictions.min_occurs = 0
-
-        return result
 
     @classmethod
     def sorted_attrs(cls, classes: List[Class]) -> List[Attr]:
