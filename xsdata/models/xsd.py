@@ -794,42 +794,45 @@ class Restriction(AnnotationBase):
     :param explicit_timezone:
     :param simple_type:
     """
-
     base: Optional[str] = attribute()
     group: Optional[Group] = element()
     all: Optional[All] = element()
     choice: Optional[Choice] = element()
     sequence: Optional[Sequence] = element()
-    open_content: Optional[OpenContent] = element(name="openContent")
-    attributes: Array[Attribute] = array_element(name="attribute")
-    attribute_groups: Array[AttributeGroup] = array_element(name="attributeGroup")
-    enumerations: Array[Enumeration] = array_element(name="enumeration")
-    asserts: Array[Assertion] = array_element(name="assert")
-    assertions: Array[Assertion] = array_element(name="assertion")
+    open_content: Optional[OpenContent] = element(name='openContent')
+    attributes: Array[Attribute] = array_element(name='attribute')
+    attribute_groups: Array[AttributeGroup] = array_element(name=
+        'attributeGroup')
+    enumerations: Array[Enumeration] = array_element(name='enumeration')
+    asserts: Array[Assertion] = array_element(name='assert')
+    assertions: Array[Assertion] = array_element(name='assertion')
     any_element: Array[object] = array_any_element()
-    min_exclusive: Optional[MinExclusive] = element(name="minExclusive")
-    min_inclusive: Optional[MinInclusive] = element(name="minInclusive")
-    min_length: Optional[MinLength] = element(name="minLength")
-    max_exclusive: Optional[MaxExclusive] = element(name="maxExclusive")
-    max_inclusive: Optional[MaxInclusive] = element(name="maxInclusive")
-    max_length: Optional[MaxLength] = element(name="maxLength")
-    total_digits: Optional[TotalDigits] = element(name="totalDigits")
-    fraction_digits: Optional[FractionDigits] = element(name="fractionDigits")
+    min_exclusive: Optional[MinExclusive] = element(name='minExclusive')
+    min_inclusive: Optional[MinInclusive] = element(name='minInclusive')
+    min_length: Optional[MinLength] = element(name='minLength')
+    max_exclusive: Optional[MaxExclusive] = element(name='maxExclusive')
+    max_inclusive: Optional[MaxInclusive] = element(name='maxInclusive')
+    max_length: Optional[MaxLength] = element(name='maxLength')
+    total_digits: Optional[TotalDigits] = element(name='totalDigits')
+    fraction_digits: Optional[FractionDigits] = element(name='fractionDigits')
     length: Optional[Length] = element()
-    white_space: Optional[WhiteSpace] = element(name="whiteSpace")
-    patterns: Array[Pattern] = array_element(name="pattern")
-    explicit_timezone: Optional[ExplicitTimezone] = element(name="explicitTimezone")
-    simple_type: Optional[SimpleType] = element(name="simpleType")
+    white_space: Optional[WhiteSpace] = element(name='whiteSpace')
+    patterns: Array[Pattern] = array_element(name='pattern')
+    explicit_timezone: Optional[ExplicitTimezone] = element(name=
+        'explicitTimezone')
+    simple_type: Optional[SimpleType] = element(name='simpleType')
 
     @property
     def attr_types(self) -> Iterator[str]:
-        if self.simple_type:
-            yield from self.simple_type.attr_types
-        elif self.base and not self.enumerations:
+        if self.base:
             yield self.base
+        elif self.simple_type:
+            yield from self.simple_type.attr_types
 
     @property
     def real_name(self) -> str:
+        if self.base:
+            return self.base
         return DEFAULT_ATTR_NAME
 
     @property
@@ -839,35 +842,32 @@ class Restriction(AnnotationBase):
 
     def get_restrictions(self) -> Dict[str, Anything]:
         restrictions = {}
-        if self.simple_type:
-            restrictions.update(self.simple_type.get_restrictions())
-
-        keys = (
-            "min_exclusive",
-            "min_inclusive",
-            "min_length",
-            "max_exclusive",
-            "max_inclusive",
-            "max_length",
-            "total_digits",
-            "fraction_digits",
-            "length",
-            "white_space",
-            "explicit_timezone",
-        )
-        restrictions.update(
-            {
-                key: getattr(self, key).value
-                for key in keys
-                if getattr(self, key) is not None
-            }
-        )
-
+        
+        if self.min_exclusive:
+            restrictions["min_exclusive"] = self.min_exclusive.value
+        if self.min_inclusive:
+            restrictions["min_inclusive"] = self.min_inclusive.value
+        if self.min_length:
+            restrictions["min_length"] = self.min_length.value
+        if self.max_exclusive:
+            restrictions["max_exclusive"] = self.max_exclusive.value
+        if self.max_inclusive:
+            restrictions["max_inclusive"] = self.max_inclusive.value
+        if self.max_length:
+            restrictions["max_length"] = self.max_length.value
+        if self.total_digits:
+            restrictions["total_digits"] = self.total_digits.value
+        if self.fraction_digits:
+            restrictions["fraction_digits"] = self.fraction_digits.value
+        if self.length:
+            restrictions["length"] = self.length.value
+        if self.white_space:
+            restrictions["white_space"] = self.white_space.value
         if self.patterns:
-            restrictions["pattern"] = "|".join(
-                pattern.value for pattern in self.patterns
-            )
-
+            restrictions["patterns"] = [p.value for p in self.patterns]
+        if self.explicit_timezone:
+            restrictions["explicit_timezone"] = self.explicit_timezone.value
+            
         return restrictions
 
 
