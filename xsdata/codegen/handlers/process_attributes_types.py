@@ -91,6 +91,8 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
             3. Match non element and complexType
             4. Anything
         """
+
+        return None
         conditions = (
             lambda obj: obj.tag == tag,
             lambda obj: tag == Tag.ELEMENT and obj.tag == Tag.COMPLEX_TYPE,
@@ -102,8 +104,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
             result = self.container.find(attr_type.qname, condition=condition)
             if result:
                 return result
-
-        return None
 
     def process_inner_type(self, target: Class, attr: Attr, attr_type: AttrType):
         """
