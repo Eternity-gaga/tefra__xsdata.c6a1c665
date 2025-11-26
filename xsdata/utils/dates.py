@@ -18,9 +18,6 @@ def calculate_timezone(offset: Optional[int]) -> Optional[datetime.timezone]:
     if offset is None:
         return None
 
-    if offset == 0:
-        return datetime.timezone.utc
-
     return datetime.timezone(datetime.timedelta(minutes=offset))
 
 
