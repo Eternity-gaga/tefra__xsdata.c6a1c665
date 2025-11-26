@@ -55,8 +55,6 @@ class CodeWriter:
             raise CodeGenerationError(
                 f"Unknown output format: '{config.output.format.value}'"
             )
-
-        generator_class = cls.generators[config.output.format.value]
         return cls(generator=generator_class(config))
 
     @classmethod
