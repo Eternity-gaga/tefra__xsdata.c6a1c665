@@ -235,22 +235,10 @@ class XmlVar(MetaMixin):
 
         return derived
 
-    def find_primitive_choice(self, value: Any, is_tokens: bool) -> Optional["XmlVar"]:
-        tp = type(value) if not is_tokens else type(value[0])
-        for element in self.elements.values():
-            if (element.any_type or element.clazz) or element.tokens != is_tokens:
-                continue
-
-            if tp in element.types:
-                return element
-
-            if is_tokens and all(converter.test(val, element.types) for val in value):
-                return element
-
-            if converter.test(value, element.types):
-                return element
-
-        return None
+    def find_primitive_choice(self, value: Any, is_tokens: bool) ->Optional[
+        'XmlVar']:
+        """TODO: Implement this function"""
+        pass
 
     def is_optional(self, value: Any) -> bool:
         """Return whether this var instance is not required and the given value
