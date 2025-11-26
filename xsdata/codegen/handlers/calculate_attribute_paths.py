@@ -16,16 +16,6 @@ class CalculateAttributePaths(HandlerInterface):
     __slots__ = ()
 
     @classmethod
-    def process(cls, target: Class):
-        for attr in target.attrs:
-            if (
-                attr.restrictions.path
-                and not attr.is_attribute
-                and not attr.is_enumeration
-            ):
-                cls.process_attr_path(attr)
-
-    @classmethod
     def process_attr_path(cls, attr: Attr):
         min_occurs = 1
         max_occurs = 1
