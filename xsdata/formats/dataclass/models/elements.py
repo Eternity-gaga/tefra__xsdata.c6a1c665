@@ -230,9 +230,6 @@ class XmlVar(MetaMixin):
                 if tp in element.types:
                     return element
 
-                if derived is None and any(issubclass(tp, t) for t in element.types):
-                    derived = element
-
         return derived
 
     def find_primitive_choice(self, value: Any, is_tokens: bool) -> Optional["XmlVar"]:
