@@ -59,55 +59,28 @@ class XmlMetaBuilder:
         self.attribute_name_generator = attribute_name_generator
         self.globalns = globalns
 
-    def build(self, clazz: Type, parent_namespace: Optional[str]) -> XmlMeta:
-        """Build the binding metadata for a dataclass and its fields."""
-        self.class_type.verify_model(clazz)
+    @classmethod
+    def is_inner_class(cls, clazz: Type) -> bool:
+        """Return whether the given type is nested inside another type."""
+        return "." in clazz.__qualname__
 
-        meta = self.build_class_meta(clazz, parent_namespace)
-        class_vars = self.build_vars(
-            clazz,
-            meta.namespace,
-            meta.element_name_generator,
-            meta.attribute_name_generator,
-        )
+    def default_xml_type(self, clazz: Type) -> str:
+        """Return the default xml type for the fields of the given dataclass
+        with an undefined type."""
+        counters: Dict[str, int] = defaultdict(int)
+        for var in self.class_type.get_fields(clazz):
+            xml_type = var.metadata.get("type")
+            counters[xml_type or "undefined"] += 1
 
-        attributes = {}
-        elements: Dict[str, List[XmlVar]] = defaultdict(list)
-        choices = []
-        any_attributes = []
-        wildcards = []
-        wrappers: Dict[str, List[XmlVar]] = defaultdict(list)
-        text = None
+        if counters[XmlType.TEXT] > 1:
+            raise XmlContextError(
+                f"Dataclass `{clazz.__name__}` includes more than one text node!"
+            )
 
-        for var in class_vars:
-            if var.wrapper is not None:
-                wrappers[var.wrapper].append(var)
-            if var.is_attribute:
-                attributes[var.qname] = var
-            elif var.is_element:
-                elements[var.qname].append(var)
-            elif var.is_elements:
-                choices.append(var)
-            elif var.is_attributes:
-                any_attributes.append(var)
-            elif var.is_wildcard:
-                wildcards.append(var)
-            else:  # var.is_text
-                text = var
+        if counters["undefined"] == 1 and counters[XmlType.TEXT] == 0:
+            return XmlType.TEXT
 
-        return XmlMeta(
-            clazz=clazz,
-            qname=meta.qname,
-            target_qname=meta.target_qname,
-            nillable=meta.nillable,
-            text=text,
-            attributes=attributes,
-            elements=elements,
-            choices=choices,
-            any_attributes=any_attributes,
-            wildcards=wildcards,
-            wrappers=wrappers,
-        )
+        return XmlType.ELEMENT
 
     def build_vars(
         self,
@@ -184,20 +157,6 @@ class XmlMetaBuilder:
         )
 
     @classmethod
-    def find_declared_class(cls, clazz: Type, name: str) -> Type:
-        for base in clazz.__mro__:
-            ann = base.__dict__.get("__annotations__")
-            if ann and name in ann:
-                return base
-
-        raise XmlContextError(f"Failed to detect the declared class for field {name}")
-
-    @classmethod
-    def is_inner_class(cls, clazz: Type) -> bool:
-        """Return whether the given type is nested inside another type."""
-        return "." in clazz.__qualname__
-
-    @classmethod
     def target_namespace(cls, module: Any, meta: Any) -> Optional[str]:
         """The target namespace this class metadata was defined in."""
         namespace = getattr(meta, "target_namespace", None)
@@ -210,23 +169,64 @@ class XmlMetaBuilder:
 
         return getattr(meta, "namespace", None)
 
-    def default_xml_type(self, clazz: Type) -> str:
-        """Return the default xml type for the fields of the given dataclass
-        with an undefined type."""
-        counters: Dict[str, int] = defaultdict(int)
-        for var in self.class_type.get_fields(clazz):
-            xml_type = var.metadata.get("type")
-            counters[xml_type or "undefined"] += 1
+    @classmethod
+    def find_declared_class(cls, clazz: Type, name: str) -> Type:
+        for base in clazz.__mro__:
+            ann = base.__dict__.get("__annotations__")
+            if ann and name in ann:
+                return base
 
-        if counters[XmlType.TEXT] > 1:
-            raise XmlContextError(
-                f"Dataclass `{clazz.__name__}` includes more than one text node!"
-            )
+        raise XmlContextError(f"Failed to detect the declared class for field {name}")
 
-        if counters["undefined"] == 1 and counters[XmlType.TEXT] == 0:
-            return XmlType.TEXT
+    def build(self, clazz: Type, parent_namespace: Optional[str]) -> XmlMeta:
+        """Build the binding metadata for a dataclass and its fields."""
+        self.class_type.verify_model(clazz)
 
-        return XmlType.ELEMENT
+        meta = self.build_class_meta(clazz, parent_namespace)
+        class_vars = self.build_vars(
+            clazz,
+            meta.namespace,
+            meta.element_name_generator,
+            meta.attribute_name_generator,
+        )
+
+        attributes = {}
+        elements: Dict[str, List[XmlVar]] = defaultdict(list)
+        choices = []
+        any_attributes = []
+        wildcards = []
+        wrappers: Dict[str, List[XmlVar]] = defaultdict(list)
+        text = None
+
+        for var in class_vars:
+            if var.wrapper is not None:
+                wrappers[var.wrapper].append(var)
+            if var.is_attribute:
+                attributes[var.qname] = var
+            elif var.is_element:
+                elements[var.qname].append(var)
+            elif var.is_elements:
+                choices.append(var)
+            elif var.is_attributes:
+                any_attributes.append(var)
+            elif var.is_wildcard:
+                wildcards.append(var)
+            else:  # var.is_text
+                text = var
+
+        return XmlMeta(
+            clazz=clazz,
+            qname=meta.qname,
+            target_qname=meta.target_qname,
+            nillable=meta.nillable,
+            text=text,
+            attributes=attributes,
+            elements=elements,
+            choices=choices,
+            any_attributes=any_attributes,
+            wildcards=wildcards,
+            wrappers=wrappers,
+        )
 
 
 class XmlVarBuilder:
