@@ -473,15 +473,28 @@ class Filters:
 
         return "{{\n{}\n{}}}".format("\n".join(lines), ind)
 
-    def format_iterable(self, data: Iterable, indent: int) -> str:
+    def format_iterable(self, data: Iterable, indent: int) ->str:
         """Return a pretty string representation of an iterable."""
+        items = list(data)
+        if not items:
+            if isinstance(data, tuple):
+                return "()"
+            if isinstance(data, set):
+                return "set()"
+            return "[]"
+
         ind = " " * indent
         fmt = "    {}{},"
         lines = [
-            fmt.format(ind, self.format_metadata(value, indent + 4)) for value in data
+            fmt.format(ind, self.format_metadata(item, indent + 4))
+            for item in items
         ]
-        wrap = "(\n{}\n{})" if isinstance(data, tuple) else "[\n{}\n{}]"
-        return wrap.format("\n".join(lines), ind)
+
+        if isinstance(data, tuple):
+            return "(\n{}\n{})".format("\n".join(lines), ind)
+        if isinstance(data, set):
+            return "{{\n{}\n{}}}".format("\n".join(lines), ind)
+        return "[\n{}\n{}]".format("\n".join(lines), ind)
 
     def format_string(self, data: str, indent: int, key: str = "", pad: int = 0) -> str:
         """
