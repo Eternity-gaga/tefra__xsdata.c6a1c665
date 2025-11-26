@@ -148,7 +148,6 @@ class ElementBase:
         :raises SchemaValueError: when instance has no name/ref
             attribute.
         """
-        name = getattr(self, "name", None) or getattr(self, "ref", None)
         if name:
             return text.suffix(name)
 
