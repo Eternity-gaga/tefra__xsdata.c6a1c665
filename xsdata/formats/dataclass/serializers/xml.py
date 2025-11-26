@@ -287,9 +287,6 @@ class XmlSerializer(AbstractSerializer):
                 func = self.write_element
 
         elif isinstance(value, self.context.class_type.any_element) and value.qname:
-            choice = var.find_choice(value.qname)
-            func = self.write_any_type
-        else:
             check_subclass = self.context.class_type.is_model(value)
             choice = var.find_value_choice(value, check_subclass)
             func = self.write_value
@@ -297,6 +294,9 @@ class XmlSerializer(AbstractSerializer):
             if not choice and check_subclass:
                 func = self.write_xsi_type
                 choice = var
+        else:
+            choice = var.find_choice(value.qname)
+            func = self.write_any_type
 
         if not choice:
             raise SerializerError(
