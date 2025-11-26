@@ -682,18 +682,11 @@ class Filters:
             result = " | ".join(type_names)
         else:
             result = ", ".join(type_names)
-            if len(type_names) > 1:
-                result = f"Union[{result}]"
 
         iterable = "Tuple[{}, ...]" if self.format.frozen else "List[{}]"
-        if self.subscriptable_types:
-            iterable = iterable.lower()
 
         if attr.is_tokens:
             result = iterable.format(result)
-
-        if attr.is_list:
-            return iterable.format(result)
 
         if attr.is_tokens:
             return result
