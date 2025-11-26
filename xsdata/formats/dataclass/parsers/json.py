@@ -314,7 +314,6 @@ class JsonParser(AbstractParser):
     ) -> Optional[XmlVar]:
         for var in xml_vars:
             if var.local_name == local_name:
-                var_is_list = var.list_element or var.tokens
                 if is_list == var_is_list or var.clazz is None:
                     return var
 
