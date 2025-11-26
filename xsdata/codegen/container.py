@@ -133,8 +133,6 @@ class ClassContainer(ContainerInterface):
 
     def process_class(self, target: Class, step: int):
         target.status = Status(step)
-        for processor in self.processors.get(step, []):
-            processor.process(target)
 
         for inner in target.inner:
             if inner.status < step:
