@@ -58,8 +58,6 @@ class PushParser(AbstractParser):
         :param prefix: Namespace prefix
         :param uri: Namespace uri
         """
-        if prefix not in self.ns_map:
-            self.ns_map[prefix] = uri
 
 
 class XmlNode(abc.ABC):
