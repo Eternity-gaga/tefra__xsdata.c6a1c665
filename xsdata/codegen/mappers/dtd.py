@@ -117,9 +117,9 @@ class DtdMapper:
 
     @classmethod
     def build_extension(cls, target: Class, data_type: DataType):
-        ext_type = AttrType(qname=str(data_type), native=True)
+        """Add an extension with the specified data type to the target class."""
         extension = Extension(
-            tag=Tag.EXTENSION, type=ext_type, restrictions=Restrictions()
+            type=AttrType(qname=str(data_type), native=True)
         )
         target.extensions.append(extension)
 
