@@ -63,27 +63,6 @@ class XmlDate(NamedTuple):
     day: int
     offset: Optional[int] = None
 
-    def replace(
-        self,
-        year: Optional[int] = None,
-        month: Optional[int] = None,
-        day: Optional[int] = None,
-        offset: Optional[int] = True,
-    ) -> "XmlDate":
-        """Return a new instance replacing the specified fields with new
-        values."""
-
-        if year is None:
-            year = self.year
-        if month is None:
-            month = self.month
-        if day is None:
-            day = self.day
-        if offset is True:
-            offset = self.offset
-
-        return type(self)(year, month, day, offset)
-
     @classmethod
     def from_string(cls, string: str) -> "XmlDate":
         """Initialize from string with format ``%Y-%m-%dT%z``"""
