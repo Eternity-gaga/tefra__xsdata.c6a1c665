@@ -105,12 +105,6 @@ class DataclassGenerator(AbstractGenerator):
 
         def render_class(obj: Class) -> str:
             """Render class or enumeration."""
-            if obj.is_enumeration:
-                template = load("enum.jinja2")
-            elif obj.is_service:
-                template = load("service.jinja2")
-            else:
-                template = load("class.jinja2")
 
             return template.render(
                 obj=obj,
