@@ -38,7 +38,6 @@ class DataclassGenerator(AbstractGenerator):
         Group classes into modules and yield an output per module and
         per path __init__.py file.
         """
-        packages = {obj.qname: obj.target_module for obj in classes}
         resolver = DependenciesResolver(packages=packages)
 
         # Generate packages
