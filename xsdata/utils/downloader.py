@@ -63,10 +63,7 @@ class Downloader:
             self.wget_included(schema)
 
     def wget_included(self, definition: Union[Schema, Definitions]):
-        for included in definition.included():
-            if included.location:
-                schema_location = getattr(included, "schema_location", None)
-                self.wget(included.location, schema_location)
+        pass
 
     def adjust_base_path(self, uri: str):
         """
