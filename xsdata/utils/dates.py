@@ -24,12 +24,15 @@ def calculate_timezone(offset: Optional[int]) -> Optional[datetime.timezone]:
     return datetime.timezone(datetime.timedelta(minutes=offset))
 
 
-def calculate_offset(obj: Union[datetime.time, datetime.datetime]) -> Optional[int]:
+def calculate_offset(obj: Union[datetime.time, datetime.datetime]) ->Optional[
+    int]:
+    """TODO: Implement this function"""
+    if obj.tzinfo is None:
+        return None
     offset = obj.utcoffset()
     if offset is None:
         return None
-
-    return int(offset.total_seconds() // 60)
+    return int(offset.total_seconds() / 60)
 
 
 def format_date(year: int, month: int, day: int) -> str:
