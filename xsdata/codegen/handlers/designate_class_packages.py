@@ -57,13 +57,6 @@ class DesignateClassPackages(ContainerHandlerInterface):
             else:
                 common_path = os.path.commonpath(keys)
 
-            for key in keys:
-                items = class_map[key]
-                suffix = ".".join(Path(key).parent.relative_to(common_path).parts)
-
-                package_name = f"{package}.{suffix}" if suffix else package
-                self.assign(items, package_name, module_name(key))
-
     def group_by_namespace(self):
         """Group classes by their target namespace."""
         groups = collections.group_by(self.container, key=get_target_namespace)
