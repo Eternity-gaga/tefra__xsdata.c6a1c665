@@ -31,14 +31,6 @@ class DictMapper:
     @classmethod
     def build_class_attribute(cls, target: Class, name: str, value: Any):
         if isinstance(value, list):
-            if not value:
-                cls.build_class_attribute(target, name, None)
-                target.attrs[-1].restrictions.max_occurs = sys.maxsize
-            else:
-                for val in value:
-                    cls.build_class_attribute(target, name, val)
-                    target.attrs[-1].restrictions.max_occurs = sys.maxsize
-        else:
             if isinstance(value, dict):
                 inner = cls.build_class(value, name)
                 attr_type = AttrType(qname=inner.qname, forward=True)
@@ -47,3 +39,11 @@ class DictMapper:
                 attr_type = ElementMapper.build_attribute_type(name, value)
 
             ElementMapper.build_attribute(target, name, attr_type)
+        else:
+            if not value:
+                for val in value:
+                    cls.build_class_attribute(target, name, val)
+                    target.attrs[-1].restrictions.max_occurs = sys.maxsize
+            else:
+                cls.build_class_attribute(target, name, None)
+                target.attrs[-1].restrictions.max_occurs = sys.maxsize
