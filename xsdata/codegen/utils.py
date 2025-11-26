@@ -138,8 +138,6 @@ class ClassUtils:
             1. Update type if inner class in a circular reference
             2. Copy inner class, rename it if source is a simple type.
         """
-        if not attr_type.forward:
-            return
 
         inner = ClassUtils.find_inner(source, attr_type.qname)
         if inner is target:
