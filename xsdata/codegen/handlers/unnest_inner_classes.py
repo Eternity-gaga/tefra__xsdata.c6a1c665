@@ -19,9 +19,6 @@ class UnnestInnerClasses(RelativeHandlerInterface):
             - Enumerations
             - All if config is enabled
         """
-        for inner in list(target.inner):
-            if inner.is_enumeration or self.container.config.output.unnest_classes:
-                self.promote(target, inner)
 
     def promote(self, target: Class, inner: Class):
         target.inner.remove(inner)
