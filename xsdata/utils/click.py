@@ -119,25 +119,25 @@ class LogFormatter(logging.Formatter):
 
 
 class LogHandler(logging.Handler):
-    def __init__(self, level: Union[int, str] = logging.NOTSET):
+
+    def __init__(self, level: Union[int, str]=logging.NOTSET):
+        """Initialize the handler with the specified logging level."""
         super().__init__(level)
-        self.warnings: List[str] = []
+        self.setFormatter(LogFormatter())
+        self._warnings: List[str] = []
 
     def emit(self, record: logging.LogRecord):
+        """Emit a log record formatted with colors using click."""
         try:
             msg = self.format(record)
-            if record.levelno > logging.INFO:
-                self.warnings.append(msg)
-            else:
-                click.echo(msg, err=True)
+            if record.levelname.lower() == "warning":
+                self._warnings.append(msg)
+            click.echo(msg, err=(record.levelno >= logging.ERROR))
         except Exception:  # pragma: no cover
             self.handleError(record)
 
     def emit_warnings(self):
-        num = len(self.warnings)
-        if num:
-            click.echo(click.style(f"Warnings: {num}", bold=True))
-            for msg in self.warnings:
-                click.echo(msg, err=True)
-
-            self.warnings.clear()
+        """Emit all captured warning messages."""
+        for warning in self._warnings:
+            click.echo(warning, err=True)
+        self._warnings.clear()
