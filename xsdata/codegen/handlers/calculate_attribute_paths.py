@@ -9,7 +9,7 @@ SEQUENCE = "s"
 CHOICE = "c"
 
 
-class CalculateAttributePaths(HandlerInterface):
+class CalculateAttributePaths():
     """Calculate min/max occurs and sequence/choice/group from the schema
     path."""
 
