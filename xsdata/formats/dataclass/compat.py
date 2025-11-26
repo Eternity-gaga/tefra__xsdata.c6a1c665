@@ -119,37 +119,54 @@ class Dataclasses(ClassType):
 
     @property
     def any_element(self) -> Type:
+        """Return the AnyElement used to bind wildcard element nodes."""
         return AnyElement
 
     @property
     def derived_element(self) -> Type:
+        """Return the DerivedElement used to bind ambiguous element nodes."""
         return DerivedElement
 
     def is_model(self, obj: Any) -> bool:
+        """Return whether the given value is binding model."""
         return is_dataclass(obj)
 
     def verify_model(self, obj: Any):
+        """
+        Verify the given value is a binding model.
+
+        :raises xsdata.exceptions.XmlContextError: if not supported
+        """
         if not self.is_model(obj):
-            raise XmlContextError(f"Type '{obj}' is not a dataclass.")
+            raise XmlContextError(f"Type is not a dataclass: {type(obj)}")
 
     def get_fields(self, obj: Any) -> Iterator[FieldInfo]:
-        yield from cast(List[FieldInfo], fields(obj))
+        """Return the models fields in the correct mro ordering."""
+        self.verify_model(obj)
+        for field in fields(obj):
+            yield FieldInfo(
+                name=field.name,
+                init=field.init,
+                metadata=field.metadata,
+                default=field.default,
+                default_factory=field.default_factory,
+            )
 
     def default_value(self, field: FieldInfo, default: Optional[Any] = None) -> Any:
-        if field.default_factory is not MISSING:
-            return field.default_factory
-
+        """Return the default value or factory of the given model field."""
         if field.default is not MISSING:
             return field.default
-
+        if field.default_factory is not MISSING:
+            return field.default_factory()
         return default
 
     def default_choice_value(self, choice: Dict) -> Any:
-        factory = choice.get("default_factory")
-        if callable(factory):
-            return factory
-
-        return choice.get("default")
+        """Return the default value or factory of the given model field choice."""
+        if "default" in choice:
+            return choice["default"]
+        if "default_factory" in choice:
+            return choice["default_factory"]()
+        return None
 
 
 class_types = ClassTypes()
