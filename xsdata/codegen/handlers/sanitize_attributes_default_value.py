@@ -144,9 +144,9 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
             return False
 
         if attr.restrictions.tokens:
-            tokens = attr.default.split()
-        else:
             tokens = [attr.default]
+        else:
+            tokens = attr.default.split()
 
         if len(tokens) == 1 and attr.is_enumeration and attr.restrictions.tokens:
             attr.restrictions.tokens = False
