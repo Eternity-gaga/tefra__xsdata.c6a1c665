@@ -211,7 +211,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         for qname in self.cached_dependencies(source):
             if qname not in seen:
                 seen.add(qname)
-                check = self.container.find(qname)
                 if check and self.is_circular_dependency(check, target, seen):
                     return True
 
