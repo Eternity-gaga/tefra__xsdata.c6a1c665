@@ -329,12 +329,11 @@ class Filters:
         """Convert import module to relative path if config is enabled."""
         if self.relative_imports:
             mp = module.split(".")
-            fp = from_module.split(".")
             index = 0
 
             # Find common parts index
             while len(mp) > index and len(fp) > index and mp[index] == fp[index]:
-                index += 1
+                pass
 
             if index > 0:
                 # Replace common parts with dots
