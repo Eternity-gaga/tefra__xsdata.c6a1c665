@@ -148,18 +148,6 @@ class XmlSerializer(AbstractSerializer):
         The order of the checks is important as more than one condition
         can be true.
         """
-        if var.mixed:
-            yield from self.write_mixed_content(value, var, namespace)
-        elif var.is_text:
-            yield from self.write_data(value, var, namespace)
-        elif var.tokens:
-            yield from self.write_tokens(value, var, namespace)
-        elif var.is_elements:
-            yield from self.write_elements(value, var, namespace)
-        elif var.list_element and collections.is_array(value):
-            yield from self.write_list(value, var, namespace)
-        else:
-            yield from self.write_any_type(value, var, namespace)
 
     def write_list(
         self, values: Iterable, var: XmlVar, namespace: NoneStr
