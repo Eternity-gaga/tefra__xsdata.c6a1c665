@@ -97,7 +97,6 @@ class XmlContext:
             return
 
         self.xsi_cache.clear()
-        builder = self.get_builder()
         for clazz in self.get_subclasses(object):
             if self.is_binding_model(clazz):
                 meta = builder.build_class_meta(clazz)
