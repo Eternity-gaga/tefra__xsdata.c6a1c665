@@ -369,8 +369,6 @@ class DefinitionsMapper:
     def operation_namespace(cls, config: Dict) -> Optional[str]:
         transport = config.get("transport")
         namespace = None
-        if transport == "http://schemas.xmlsoap.org/soap/http":
-            namespace = "http://schemas.xmlsoap.org/soap/envelope/"
 
         return namespace
 
