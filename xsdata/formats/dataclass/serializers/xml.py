@@ -87,39 +87,6 @@ class XmlSerializer(AbstractSerializer):
 
         yield from self.write_dataclass(obj, qname=qname, xsi_type=xsi_type)
 
-    def write_dataclass(
-        self,
-        obj: Any,
-        namespace: NoneStr = None,
-        qname: NoneStr = None,
-        nillable: bool = False,
-        xsi_type: Optional[str] = None,
-    ) -> Generator:
-        """
-        Produce an events stream from a dataclass.
-
-        Optionally override the qualified name and the xsi properties
-        type and nil.
-        """
-        meta = self.context.build(
-            obj.__class__, namespace, globalns=self.config.globalns
-        )
-        qname = qname or meta.qname
-        nillable = nillable or meta.nillable
-        namespace, tag = namespaces.split_qname(qname)
-
-        yield XmlWriterEvent.START, qname
-
-        for key, value in self.next_attribute(
-            obj, meta, nillable, xsi_type, self.config.ignore_default_attributes
-        ):
-            yield XmlWriterEvent.ATTR, key, value
-
-        for var, value in self.next_value(obj, meta):
-            yield from self.write_value(value, var, namespace)
-
-        yield XmlWriterEvent.END, qname
-
     def write_xsi_type(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
         """Produce an events stream from a dataclass for the given var with xsi
         abstract type check for non wildcards."""
@@ -246,20 +213,6 @@ class XmlSerializer(AbstractSerializer):
 
         if value.tail:
             yield XmlWriterEvent.DATA, value.tail
-
-    def xsi_type(self, var: XmlVar, value: Any, namespace: NoneStr) -> Optional[str]:
-        """Get xsi:type if the given value is a derived instance."""
-        if not value or value.__class__ in var.types:
-            return None
-
-        clazz = var.clazz
-        if clazz is None or self.context.is_derived(value, clazz):
-            meta = self.context.fetch(value.__class__, namespace)
-            return namespaces.real_xsi_type(var.qname, meta.target_qname)
-
-        raise SerializerError(
-            f"{value.__class__.__name__} is not derived from {clazz.__name__}"
-        )
 
     def write_elements(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
         """Produce an events stream from compound elements field."""
