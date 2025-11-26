@@ -74,11 +74,6 @@ class ElementBase:
         return next(self.children(), None) is not None
 
     @property
-    def has_form(self) -> bool:
-        """Return whether or not this element has the form attribute."""
-        return hasattr(self, "form")
-
-    @property
     def is_abstract(self) -> bool:
         """Return whether or not this element is defined as abstract."""
         return getattr(self, "abstract", False)
@@ -129,12 +124,6 @@ class ElementBase:
         return False
 
     @property
-    def prefix(self) -> Optional[str]:
-        """Return the namespace prefix for this element's type."""
-        ref = getattr(self, "ref", None)
-        return None if ref is None else text.prefix(ref)
-
-    @property
     def raw_namespace(self) -> Optional[str]:
         """Return if present the target namespace attribute value."""
         return getattr(self, "target_namespace", None)
@@ -176,16 +165,6 @@ class ElementBase:
     def get_restrictions(self) -> Dict[str, Any]:
         """Return the restrictions dictionary of this element."""
         return {}
-
-    def children(self, condition: Callable = return_true) -> Iterator["ElementBase"]:
-        """Iterate over all the ElementBase children of this element that match
-        the given condition if any."""
-        for f in fields(self):
-            value = getattr(self, f.name)
-            if isinstance(value, list) and value and isinstance(value[0], ElementBase):
-                yield from (val for val in value if condition(val))
-            elif isinstance(value, ElementBase) and condition(value):
-                yield value
 
 
 def text_node(**kwargs: Any) -> Any:

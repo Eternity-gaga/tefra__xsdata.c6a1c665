@@ -294,7 +294,7 @@ class XmlVar(MetaMixin):
 get_index = operator.attrgetter("index")
 
 
-class XmlMeta(MetaMixin):
+class XmlMeta():
     """
     Class binding metadata.
 
