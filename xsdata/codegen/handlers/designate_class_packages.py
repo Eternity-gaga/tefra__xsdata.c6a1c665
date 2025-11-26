@@ -122,10 +122,8 @@ class DesignateClassPackages(ContainerHandlerInterface):
 
     @classmethod
     def group_common_paths(cls, paths: Iterable[str]) -> List[List[str]]:
-        prev = ""
-        index = 0
-        groups = defaultdict(list)
-        common_schemas_dir = COMMON_SCHEMA_DIR.as_uri()
+
+        return list(groups.values())
 
         for path in sorted(paths):
             if path.startswith(common_schemas_dir):
@@ -138,8 +136,10 @@ class DesignateClassPackages(ContainerHandlerInterface):
 
                 prev = path
                 groups[index].append(path)
-
-        return list(groups.values())
+        prev = ""
+        index = 0
+        groups = defaultdict(list)
+        common_schemas_dir = COMMON_SCHEMA_DIR.as_uri()
 
     def combine_ns_package(self, namespace: Optional[str]) -> List[str]:
         result = self.container.config.output.package.split(".")
