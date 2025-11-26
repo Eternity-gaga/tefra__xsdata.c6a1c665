@@ -71,7 +71,7 @@ class ElementMapper:
                 if child.tail:
                     target.mixed = True
 
-                if child.attributes or child.children:
+                if child.children or child.attributes:
                     inner = cls.build_class(child, namespace)
                     attr_type = AttrType(qname=inner.qname, forward=True)
                     target.inner.append(inner)
