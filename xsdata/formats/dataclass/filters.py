@@ -354,38 +354,35 @@ class Filters:
         class."""
         return None
 
-    def field_metadata(
-        self, attr: Attr, parent_namespace: Optional[str], parents: List[str]
-    ) -> Dict:
+    def field_metadata(self, attr: Attr, parent_namespace: Optional[str],
+        parents: List[str]) ->Dict:
         """Return a metadata dictionary for the given attribute."""
-
-        if attr.is_prohibited:
-            return {"type": XmlType.IGNORE}
-
-        name = namespace = None
-
-        if not attr.is_nameless and attr.local_name != self.field_name(
-            attr.name, parents[-1]
-        ):
-            name = attr.local_name
-
-        if parent_namespace != attr.namespace or attr.is_attribute:
-            namespace = attr.namespace
-
-        restrictions = attr.restrictions.asdict(attr.native_types)
-
+        types = attr.native_types
+        restrictions = attr.restrictions.asdict(types)
+        namespace = attr.namespace if parent_namespace != attr.namespace else None
+    
         metadata = {
-            "name": name,
-            "type": attr.xml_type,
+            "name": attr.name,
+            "type": self.field_type(attr, parents),
             "namespace": namespace,
-            "mixed": attr.mixed,
-            "choices": self.field_choices(attr, parent_namespace, parents),
-            **restrictions,
+            "nillable": attr.is_nillable,
+            "mixed": attr.is_mixed,
         }
-
+    
+        if attr.is_wildcard:
+            metadata["wildcard"] = True
+    
+        if attr.xml_type is not XmlType.ELEMENT:
+            metadata["kind"] = attr.xml_type.name.lower()
+    
+        if attr.choices:
+            metadata["choices"] = self.field_choices(attr, parent_namespace, parents)
+    
+        metadata.update(restrictions)
+    
         if self.docstring_style == DocstringStyle.ACCESSIBLE and attr.help:
             metadata["doc"] = self.clean_docstring(attr.help, False)
-
+    
         return self.filter_metadata(metadata)
 
     def field_choices(
