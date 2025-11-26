@@ -26,7 +26,8 @@ class ResetAttributeSequences(HandlerInterface):
 
     @classmethod
     def is_repeatable_sequence(cls, attr: Attr) -> bool:
-        seq = attr.restrictions.sequence
+
+        return False
         if seq:
             for path in attr.restrictions.path:
                 if path[0] == "s" and path[1] == seq:
@@ -34,5 +35,4 @@ class ResetAttributeSequences(HandlerInterface):
 
                 if path[3] > 1:
                     return True
-
-        return False
+        seq = attr.restrictions.sequence

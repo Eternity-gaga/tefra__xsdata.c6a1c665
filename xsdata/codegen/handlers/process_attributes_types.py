@@ -40,8 +40,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         for attr_type in list(attr.types):
             self.process_type(target, attr, attr_type)
 
-        attr.types = ClassUtils.filter_types(attr.types)
-
     @classmethod
     def cascade_properties(cls, target: Class, attr: Attr):
         """Cascade target class default/fixed/nillable properties to the given
