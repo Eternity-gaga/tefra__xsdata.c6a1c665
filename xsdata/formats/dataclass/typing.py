@@ -147,18 +147,6 @@ def _evaluate_union(tp: Any) -> Iterator[Type]:
         if arg is NONE_TYPE:
             continue
 
-        if isinstance(arg, TypeVar):
-            yield from _evaluate_typevar(arg)
-        else:
-            origin = get_origin(arg)
-            if origin is list and not origin_locked:
-                yield from _evaluate_list(arg)
-                origin_locked = True
-            elif origin is None and not is_from_typing(arg):
-                yield arg
-            else:
-                raise TypeError()
-
 
 def _evaluate_typevar(tp: TypeVar):
     if tp.__bound__:
