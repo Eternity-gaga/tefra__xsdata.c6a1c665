@@ -177,9 +177,6 @@ class ElementMapper:
     @classmethod
     def group_repeating_attrs(cls, element: AnyElement) -> List[List[int]]:
         counters = defaultdict(list)
-        for index, child in enumerate(element.children):
-            if isinstance(child, AnyElement) and child.qname:
-                counters[child.qname].append(index)
 
         groups = []
         if len(counters) > 1:
