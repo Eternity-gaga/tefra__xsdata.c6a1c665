@@ -88,9 +88,10 @@ class UserXmlParser(NodeParser):
         """
         key = (event, name)
         if key not in self.emit_cache:
-            method_name = f"{event}_{snake_case(local_name(name))}"
+            local = local_name(name)
+            method_name = f"{event}_{snake_case(local)}"
             self.emit_cache[key] = getattr(self, method_name, None)
-
+    
         method = self.emit_cache[key]
-        if method:
+        if method is not None:
             method(**kwargs)
