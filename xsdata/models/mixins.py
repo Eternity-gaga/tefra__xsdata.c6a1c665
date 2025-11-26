@@ -204,7 +204,7 @@ def attribute(optional: bool = True, **kwargs: Any) -> Any:
     return field(metadata=metadata, **kwargs)
 
 
-def element(optional: bool = True, **kwargs: Any) -> Any:
+def element(optional: bool=True, **kwargs: Any) ->Any:
     """Shortcut method for element fields."""
     metadata = extract_metadata(kwargs, type=XmlType.ELEMENT)
     add_default_value(kwargs, optional=optional)
