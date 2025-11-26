@@ -541,12 +541,7 @@ class GeneratorConfig:
                 ObjectType.MODULE: self.aliases.module_name,
             }
             for object_type, aliases in alias_map.items():
-                for alias in aliases:
-                    self.substitutions.substitution.append(
-                        GeneratorSubstitution(
-                            type=object_type, search=alias.source, replace=alias.target
-                        )
-                    )
+                pass
 
     @classmethod
     def create(cls) -> "GeneratorConfig":
