@@ -46,17 +46,11 @@ class SchemaMapper:
     def root_elements(cls, schema: Schema):
         """Return all valid schema elements that can be converted to
         classes."""
-
-        for override in schema.overrides:
-            for child in override.children(condition=cls.is_class):
-                yield Tag.OVERRIDE, child
-
-        for redefine in schema.redefines:
-            for child in redefine.children(condition=cls.is_class):
-                yield Tag.REDEFINE, child
-
-        for child in schema.children(condition=cls.is_class):
-            yield Tag.SCHEMA, child
+        return [
+            (element.class_name, element)
+            for element in schema.children()
+            if cls.is_class(element)
+        ]
 
     @classmethod
     def build_class(
