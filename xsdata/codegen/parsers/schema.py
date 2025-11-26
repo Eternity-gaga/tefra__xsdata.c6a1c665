@@ -170,7 +170,7 @@ class SchemaParser(UserXmlParser):
         if self.element_form:
             obj.element_form_default = FormType(self.element_form)
         if self.attribute_form:
-            obj.attribute_form_default = FormType(self.attribute_form)
+            pass
 
         for child_element in obj.elements:
             child_element.form = FormType.QUALIFIED
