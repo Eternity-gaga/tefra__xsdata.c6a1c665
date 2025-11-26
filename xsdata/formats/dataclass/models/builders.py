@@ -238,19 +238,6 @@ class XmlVarBuilder:
         "attribute_name_generator",
     )
 
-    def __init__(
-        self,
-        class_type: ClassType,
-        default_xml_type: str,
-        element_name_generator: Callable = return_input,
-        attribute_name_generator: Callable = return_input,
-    ):
-        self.index = 0
-        self.class_type = class_type
-        self.default_xml_type = default_xml_type
-        self.element_name_generator = element_name_generator
-        self.attribute_name_generator = attribute_name_generator
-
     def build(
         self,
         name: str,
@@ -531,15 +518,3 @@ class XmlVarBuilder:
             return len(types) == 1
 
         return self.is_typing_supported(types)
-
-    def is_typing_supported(self, types: Sequence[Type]) -> bool:
-        # Validate all types are registered in the converter.
-        for tp in types:
-            if (
-                not self.class_type.is_model(tp)
-                and tp not in converter.registry
-                and not issubclass(tp, Enum)
-            ):
-                return False
-
-        return True
