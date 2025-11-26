@@ -138,9 +138,6 @@ class XmlHandler:
         if self.queue:
             parent_ns_map = self.queue[-1].ns_map
 
-            if not ns_map:
-                return parent_ns_map
-
             result = parent_ns_map.copy() if parent_ns_map else {}
         else:
             result = {}
