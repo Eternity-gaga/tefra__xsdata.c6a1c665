@@ -107,15 +107,8 @@ class LogFormatter(logging.Formatter):
     }
 
     def format(self, record: logging.LogRecord) -> str:
-        if not record.exc_info:
-            level = record.levelname.lower()
-            msg = record.getMessage()
-            if level in self.colors:
-                prefix = click.style(f"{level}", **self.colors[level])
-                msg = f"{prefix}: {msg}"
-            return msg
 
-        return super().format(record)  # pragma: no cover
+        return super().format(record)
 
 
 class LogHandler(logging.Handler):
