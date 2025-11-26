@@ -539,10 +539,6 @@ class Class:
         """
         types = {ext.type for ext in self.extensions}
 
-        for attr in self.attrs:
-            types.update(attr.types)
-            types.update(tp for choice in attr.choices for tp in choice.types)
-
         for tp in types:
             if tp.is_dependency(allow_circular):
                 yield tp.qname
