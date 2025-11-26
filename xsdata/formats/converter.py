@@ -232,7 +232,6 @@ class StringConverter(Converter):
 class BoolConverter(Converter):
     def deserialize(self, value: Any, **kwargs: Any) -> bool:
         if isinstance(value, str):
-            val = value.strip()
 
             if val in ("true", "1"):
                 return True
