@@ -271,12 +271,11 @@ class Filters:
         name = self.safe_name(name, prefix, self.constant_case, class_name=class_name)
         return self.apply_substitutions(name, ObjectType.FIELD)
 
-    def module_name(self, name: str) -> str:
+    def module_name(self, name: str) ->str:
         """Convert the given string to a module name according to the selected
         conventions or use an existing alias."""
-        prefix = self.module_safe_prefix
         name = self.apply_substitutions(name, ObjectType.MODULE)
-        name = self.safe_name(namespaces.clean_uri(name), prefix, self.module_case)
+        name = self.safe_name(name, self.module_safe_prefix, self.module_case)
         return self.apply_substitutions(name, ObjectType.MODULE)
 
     def package_name(self, name: str) -> str:
