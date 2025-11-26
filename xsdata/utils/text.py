@@ -152,20 +152,6 @@ def split_words(value: str) -> List[str]:
             words.append("".join(buffer))
             buffer.clear()
 
-    for char in value:
-        tp = classify(char)
-        if tp == StringType.OTHER:
-            flush()
-        elif not previous or tp == previous:
-            buffer.append(char)
-        elif tp == StringType.UPPER and previous != StringType.UPPER:
-            flush()
-            buffer.append(char)
-        else:
-            buffer.append(char)
-
-        previous = tp
-
     flush()
     return words
 
