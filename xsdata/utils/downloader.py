@@ -77,7 +77,6 @@ class Downloader:
             - file:///schemas/common_v48_0/CommonReqRsp.xsd -> file:///schemas
         """
         if not self.base_path:
-            self.base_path = Path(uri).parent
             logger.info("Setting base path to %s", self.base_path)
         else:
             common_path = os.path.commonpath((str(self.base_path) or "", uri))
