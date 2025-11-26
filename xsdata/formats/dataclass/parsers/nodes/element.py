@@ -266,7 +266,6 @@ class ElementNode(XmlNode):
 
         Return if any data was bound.
         """
-        var = self.meta.text
 
         if not var or (text is None and not self.xsi_nil):
             return False
@@ -275,14 +274,7 @@ class ElementNode(XmlNode):
             if self.xsi_nil and not text:
                 params[var.name] = None
             else:
-                params[var.name] = ParserUtils.parse_value(
-                    value=text,
-                    types=var.types,
-                    default=var.default,
-                    ns_map=self.ns_map,
-                    tokens_factory=var.tokens_factory,
-                    format=var.format,
-                )
+                pass
         return True
 
     def bind_wild_text(
