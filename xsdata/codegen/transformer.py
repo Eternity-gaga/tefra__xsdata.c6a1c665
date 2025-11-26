@@ -252,15 +252,15 @@ class SchemaTransformer:
 
         return classes
 
-    def parse_schema(self, uri: str, namespace: Optional[str]) -> Optional[Schema]:
+    def parse_schema(self, uri: str, namespace: Optional[str]) ->Optional[Schema]:
         """Parse the given schema uri and return the schema tree object."""
         input_stream = self.load_resource(uri)
         if input_stream is None:
             return None
 
-        logger.info("Parsing schema %s", uri)
         parser = SchemaParser(target_namespace=namespace, location=uri)
-        return parser.from_bytes(input_stream, Schema)
+        schema = parser.from_bytes(input_stream, Schema)
+        return schema
 
     def parse_definitions(
         self, uri: str, namespace: Optional[str]
