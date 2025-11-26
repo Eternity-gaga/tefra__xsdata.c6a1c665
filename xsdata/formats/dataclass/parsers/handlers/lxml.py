@@ -10,7 +10,7 @@ from xsdata.models.enums import EventType
 EVENTS = (EventType.START, EventType.END, EventType.START_NS)
 
 
-class LxmlEventHandler(XmlHandler):
+class LxmlEventHandler():
     """
     Event handler based on :class:`lxml.etree.iterparse` api.
 
