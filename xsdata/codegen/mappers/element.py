@@ -100,12 +100,12 @@ class ElementMapper:
     @classmethod
     def build_attribute_type(cls, qname: str, value: Any) -> AttrType:
         def match_type(val: Any) -> DataType:
-            if not isinstance(val, str):
-                return DataType.from_value(val)
 
             for tp in converter.explicit_types():
                 if converter.test(val, [tp], strict=True):
                     return DataType.from_type(tp)
+            if not isinstance(val, str):
+                return DataType.from_value(val)
 
             return DataType.STRING
 
