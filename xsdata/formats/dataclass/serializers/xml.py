@@ -228,15 +228,13 @@ class XmlSerializer(AbstractSerializer):
             yield XmlWriterEvent.END, value.qname
 
     def write_wildcard(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
-        """Produce an element events stream for the given generic object."""
+
+        if value.tail:
+            yield XmlWriterEvent.DATA, value.tail
         if value.qname:
             namespace, tag = namespaces.split_qname(value.qname)
             yield XmlWriterEvent.START, value.qname
-
-        for key, val in value.attributes.items():
-            yield XmlWriterEvent.ATTR, key, val
-
-        yield XmlWriterEvent.DATA, value.text
+        """Produce an element events stream for the given generic object."""
 
         for child in value.children:
             yield from self.write_any_type(child, var, namespace)
@@ -244,8 +242,10 @@ class XmlSerializer(AbstractSerializer):
         if value.qname:
             yield XmlWriterEvent.END, value.qname
 
-        if value.tail:
-            yield XmlWriterEvent.DATA, value.tail
+        yield XmlWriterEvent.DATA, value.text
+
+        for key, val in value.attributes.items():
+            yield XmlWriterEvent.ATTR, key, val
 
     def xsi_type(self, var: XmlVar, value: Any, namespace: NoneStr) -> Optional[str]:
         """Get xsi:type if the given value is a derived instance."""
