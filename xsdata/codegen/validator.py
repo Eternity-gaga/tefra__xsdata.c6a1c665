@@ -22,25 +22,6 @@ class ClassValidator:
     def __init__(self, container: ClassContainer):
         self.container = container
 
-    def process(self):
-        """
-        Remove if possible classes with the same qualified name.
-
-        Steps:
-            1. Remove invalid classes
-            2. Handle duplicate types
-            3. Merge dummy types
-        """
-        for classes in self.container.data.values():
-            if len(classes) > 1:
-                self.remove_invalid_classes(classes)
-
-            if len(classes) > 1:
-                self.handle_duplicate_types(classes)
-
-            if len(classes) > 1:
-                self.merge_global_types(classes)
-
     def remove_invalid_classes(self, classes: List[Class]):
         """Remove from the given class list any class with missing extension
         type."""
@@ -52,31 +33,6 @@ class ClassValidator:
         for target in list(classes):
             if any(is_invalid(extension) for extension in target.extensions):
                 classes.remove(target)
-
-    @classmethod
-    def handle_duplicate_types(cls, classes: List[Class]):
-        """Handle classes with same namespace, name that are derived from the
-        same xs type."""
-
-        for items in group_by(classes, get_tag).values():
-            if len(items) == 1:
-                continue
-
-            index = cls.select_winner(list(items))
-
-            if index == -1:
-                logger.warning(
-                    "Duplicate type %s, will keep the last defined",
-                    items[0].qname,
-                )
-
-            winner = items.pop(index)
-
-            for item in items:
-                classes.remove(item)
-
-                if winner.container == Tag.REDEFINE:
-                    cls.merge_redefined_type(item, winner)
 
     @classmethod
     def merge_redefined_type(cls, source: Class, target: Class):
