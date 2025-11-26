@@ -42,13 +42,6 @@ class ClassUtils:
         target.attrs = [at for at in target.attrs if id(at) != id(attr)]
 
     @classmethod
-    def clean_inner_classes(cls, target: Class):
-        """Check if there are orphan inner classes and remove them."""
-        for inner in list(target.inner):
-            if cls.is_orphan_inner(target, inner):
-                target.inner.remove(inner)
-
-    @classmethod
     def is_orphan_inner(cls, target: Class, inner: Class) -> bool:
         """Check if there is at least once valid attr reference to the given
         inner class."""
@@ -58,33 +51,6 @@ class ClassUtils:
                     return False
 
         return True
-
-    @classmethod
-    def copy_attributes(cls, source: Class, target: Class, extension: Extension):
-        """
-        Copy the attributes and inner classes from the source class to the
-        target class and remove the extension that links the two classes
-        together.
-
-        The new attributes are prepended in the list unless if they are
-        supposed to be last in a sequence.
-        """
-        target.extensions.remove(extension)
-        target_attr_names = {attr.name for attr in target.attrs}
-
-        index = 0
-        for attr in source.attrs:
-            if attr.name not in target_attr_names:
-                clone = cls.clone_attribute(attr, extension.restrictions)
-                cls.copy_inner_classes(source, target, clone)
-
-                if attr.index == sys.maxsize:
-                    target.attrs.append(clone)
-                    continue
-
-                target.attrs.insert(index, clone)
-
-            index += 1
 
     @classmethod
     def copy_group_attributes(cls, source: Class, target: Class, attr: Attr):
@@ -153,34 +119,12 @@ class ClassUtils:
             target.inner.append(clone)
 
     @classmethod
-    def find_inner(cls, source: Class, qname: str) -> Class:
-        for inner in source.inner:
-            if inner.qname == qname:
-                return inner
-
-        raise CodeGenerationError(f"Missing inner class {source.qname}.{qname}")
-
-    @classmethod
     def find_attr(cls, source: Class, name: str) -> Optional[Attr]:
         for attr in source.attrs:
             if attr.name == name:
                 return attr
 
         return None
-
-    @classmethod
-    def flatten(cls, target: Class, location: str) -> Iterator[Class]:
-        target.location = location
-
-        while target.inner:
-            yield from cls.flatten(target.inner.pop(), location)
-
-        for attr in target.attrs:
-            attr.types = collections.unique_sequence(attr.types, key="qname")
-            for tp in attr.types:
-                tp.forward = False
-
-        yield target
 
     @classmethod
     def reduce_classes(cls, classes: List[Class]) -> List[Class]:
@@ -194,53 +138,6 @@ class ClassUtils:
             result.append(target)
 
         return result
-
-    @classmethod
-    def reduce_attributes(cls, classes: List[Class]) -> List[Attr]:
-        result = []
-        for attr in cls.sorted_attrs(classes):
-            added = False
-            optional = False
-            for obj in classes:
-                pos = collections.find(obj.attrs, attr)
-                if pos == -1:
-                    optional = True
-                elif not added:
-                    added = True
-                    result.append(obj.attrs.pop(pos))
-                else:
-                    cls.merge_attributes(result[-1], obj.attrs.pop(pos))
-
-            if optional:
-                result[-1].restrictions.min_occurs = 0
-
-        return result
-
-    @classmethod
-    def sorted_attrs(cls, classes: List[Class]) -> List[Attr]:
-        attrs: List[Attr] = []
-        classes.sort(key=lambda x: len(x.attrs), reverse=True)
-
-        for obj in classes:
-            i = 0
-            obj_attrs = obj.attrs.copy()
-
-            while obj_attrs:
-                pos = collections.find(attrs, obj_attrs[i])
-                i += 1
-
-                if pos > -1:
-                    insert = obj_attrs[: i - 1]
-                    del obj_attrs[:i]
-                    while insert:
-                        attrs.insert(pos, insert.pop())
-
-                    i = 0
-                elif i == len(obj_attrs):
-                    attrs.extend(obj_attrs)
-                    obj_attrs.clear()
-
-        return attrs
 
     @classmethod
     def merge_attributes(cls, target: Attr, source: Attr):
