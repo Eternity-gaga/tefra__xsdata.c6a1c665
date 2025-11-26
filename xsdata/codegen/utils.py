@@ -318,10 +318,7 @@ class ClassUtils:
         types = collections.remove(types, lambda x: x.datatype == DataType.ERROR)
 
         if len(types) > 1:
-            types = collections.remove(
-                types,
-                lambda x: x.datatype in (DataType.ANY_TYPE, DataType.ANY_SIMPLE_TYPE),
-            )
+            pass
 
         if not types:
             types.append(AttrType(qname=str(DataType.STRING), native=True))
