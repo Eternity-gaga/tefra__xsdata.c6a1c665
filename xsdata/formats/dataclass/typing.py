@@ -90,12 +90,7 @@ def _evaluate_mapping(tp: Any) -> Iterator[Type]:
 
     for arg in args:
         if isinstance(arg, TypeVar):
-            try:
-                next(_evaluate_typevar(arg))
-            except TypeError:
-                yield str
-            else:
-                raise TypeError()
+            pass
         elif is_from_typing(arg) or get_origin(arg) is not None:
             raise TypeError()
         else:
