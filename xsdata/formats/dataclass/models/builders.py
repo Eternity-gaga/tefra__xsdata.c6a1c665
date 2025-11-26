@@ -483,24 +483,6 @@ class XmlVarBuilder:
         :raises XmlContextError: if the typing is not supported for
             binding
         """
-        try:
-            types = evaluate(type_hint, globalns)
-            origin = None
-            sub_origin = None
-
-            while types[0] in (tuple, list, dict):
-                if origin is None:
-                    origin = types[0]
-                elif sub_origin is None:
-                    sub_origin = types[0]
-                else:
-                    raise TypeError()
-
-                types = types[1:]
-
-            return origin, sub_origin, tuple(converter.sort_types(types))
-        except Exception:
-            raise XmlContextError(f"Unsupported typing: {type_hint}")
 
     def is_valid(
         self,
