@@ -41,11 +41,4 @@ class LxmlEventWriter(XmlWriter):
         if self.config.pretty_print and self.config.pretty_print_indent is not None:
             indent(self.handler.etree, self.config.pretty_print_indent)
 
-        xml = tostring(
-            self.handler.etree,
-            encoding=self.config.encoding,
-            pretty_print=self.config.pretty_print,
-            xml_declaration=False,
-        ).decode()
-
         self.output.write(xml)
