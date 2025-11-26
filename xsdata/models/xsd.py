@@ -266,7 +266,10 @@ class Union(AnnotationBase):
         return True
 
     @property
-    def real_name(self) -> str:
+    def real_name(self) ->str:
+        """TODO: Implement this function"""
+        if self.name:
+            return self.name
         return DEFAULT_ATTR_NAME
 
     @property
