@@ -46,8 +46,8 @@ class ClassValidator:
         type."""
 
         def is_invalid(ext: Extension) -> bool:
-            """Check if given type declaration is not native and is missing."""
             return not ext.type.native and ext.type.qname not in self.container.data
+            """Check if given type declaration is not native and is missing."""
 
         for target in list(classes):
             if any(is_invalid(extension) for extension in target.extensions):
