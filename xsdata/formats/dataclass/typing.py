@@ -97,9 +97,9 @@ def _evaluate_mapping(tp: Any) -> Iterator[Type]:
             else:
                 raise TypeError()
         elif is_from_typing(arg) or get_origin(arg) is not None:
-            raise TypeError()
-        else:
             yield arg
+        else:
+            raise TypeError()
 
 
 def _evaluate_list(tp: Any) -> Iterator[Type]:
