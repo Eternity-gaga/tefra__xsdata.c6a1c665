@@ -1282,44 +1282,40 @@ class Schema(SchemaLocation):
     :param notations:
     """
 
-    class Meta:
-        name = "schema"
-        namespace = Namespace.XS.uri
 
+    class Meta:
+        name = 'schema'
+        namespace = Namespace.XS.uri
     target: Optional[str] = attribute()
-    block_default: Optional[str] = attribute(name="blockDefault")
-    default_attributes: Optional[str] = attribute(name="defaultAttributes")
-    final_default: Optional[str] = attribute(name="finalDefault")
-    target_namespace: Optional[str] = attribute(name="targetNamespace")
+    block_default: Optional[str] = attribute(name='blockDefault')
+    default_attributes: Optional[str] = attribute(name='defaultAttributes')
+    final_default: Optional[str] = attribute(name='finalDefault')
+    target_namespace: Optional[str] = attribute(name='targetNamespace')
     version: Optional[str] = attribute()
     xmlns: Optional[str] = attribute()
-    element_form_default: FormType = attribute(
-        default=FormType.UNQUALIFIED, name="elementFormDefault"
-    )
-    attribute_form_default: FormType = attribute(
-        default=FormType.UNQUALIFIED, name="attributeFormDefault"
-    )
-    default_open_content: Optional[DefaultOpenContent] = element(
-        name="defaultOpenContent"
-    )
-    includes: Array[Include] = array_element(name="include")
-    imports: Array[Import] = array_element(name="import")
-    redefines: Array[Redefine] = array_element(name="redefine")
-    overrides: Array[Override] = array_element(name="override")
-    annotations: Array[Annotation] = array_element(name="annotation")
-    simple_types: Array[SimpleType] = array_element(name="simpleType")
-    complex_types: Array[ComplexType] = array_element(name="complexType")
-    groups: Array[Group] = array_element(name="group")
-    attribute_groups: Array[AttributeGroup] = array_element(name="attributeGroup")
-    elements: Array[Element] = array_element(name="element")
-    attributes: Array[Attribute] = array_element(name="attribute")
-    notations: Array[Notation] = array_element(name="notation")
+    element_form_default: FormType = attribute(default=FormType.UNQUALIFIED,
+        name='elementFormDefault')
+    attribute_form_default: FormType = attribute(default=FormType.
+        UNQUALIFIED, name='attributeFormDefault')
+    default_open_content: Optional[DefaultOpenContent] = element(name=
+        'defaultOpenContent')
+    includes: Array[Include] = array_element(name='include')
+    imports: Array[Import] = array_element(name='import')
+    redefines: Array[Redefine] = array_element(name='redefine')
+    overrides: Array[Override] = array_element(name='override')
+    annotations: Array[Annotation] = array_element(name='annotation')
+    simple_types: Array[SimpleType] = array_element(name='simpleType')
+    complex_types: Array[ComplexType] = array_element(name='complexType')
+    groups: Array[Group] = array_element(name='group')
+    attribute_groups: Array[AttributeGroup] = array_element(name=
+        'attributeGroup')
+    elements: Array[Element] = array_element(name='element')
+    attributes: Array[Attribute] = array_element(name='attribute')
+    notations: Array[Notation] = array_element(name='notation')
 
     def included(self) -> Iterator[UnionType[Import, Include, Redefine, Override]]:
+        """Yield all included schema references (imports, includes, redefines and overrides)."""
         yield from self.imports
-
         yield from self.includes
-
         yield from self.redefines
-
         yield from self.overrides
