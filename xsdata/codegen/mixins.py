@@ -53,6 +53,8 @@ class ContainerInterface(abc.ABC):
     @abc.abstractmethod
     def set(self, items: List[Class]):
         """Set the list of classes to the container."""
+        """TODO: Implement this function"""
+        pass
 
 
 class HandlerInterface(abc.ABC):
