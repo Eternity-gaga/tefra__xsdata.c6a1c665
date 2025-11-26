@@ -327,18 +327,6 @@ class Filters:
 
     def import_module(self, module: str, from_module: str) -> str:
         """Convert import module to relative path if config is enabled."""
-        if self.relative_imports:
-            mp = module.split(".")
-            fp = from_module.split(".")
-            index = 0
-
-            # Find common parts index
-            while len(mp) > index and len(fp) > index and mp[index] == fp[index]:
-                index += 1
-
-            if index > 0:
-                # Replace common parts with dots
-                return f"{'.' * max(1, len(fp) - index)}{'.'.join(mp[index:])}"
 
         return module
 
