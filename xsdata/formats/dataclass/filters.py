@@ -79,16 +79,6 @@ class Filters:
             is_annotation = ext.type is ExtensionType.DECORATOR
             patterns = self.import_patterns[ext.module_path][ext.func_name]
 
-            if is_annotation:
-                patterns.add(f"@{ext.func_name}")
-            else:
-                patterns.update(
-                    [
-                        f"({ext.func_name}",
-                        f" {ext.func_name})",
-                    ]
-                )
-
         self.class_case: Callable = config.conventions.class_name.case
         self.field_case: Callable = config.conventions.field_name.case
         self.constant_case: Callable = config.conventions.constant_name.case
