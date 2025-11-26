@@ -84,12 +84,13 @@ def monthlen(year: int, month: int) -> int:
 
 
 def validate_date(year: int, month: int, day: int):
-    if not 1 <= month <= 12:
+    """TODO: Implement this function"""
+    if month < 1 or month > 12:
         raise ValueError("Month must be in 1..12")
-
-    max_days = monthlen(year, month)
-    if not 1 <= day <= max_days:
-        raise ValueError(f"Day must be in 1..{max_days}")
+    
+    max_day = monthlen(year, month)
+    if day < 1 or day > max_day:
+        raise ValueError(f"Day must be in 1..{max_day} for month {month}")
 
 
 def validate_time(hour: int, minute: int, second: int, franctional_second: int):
