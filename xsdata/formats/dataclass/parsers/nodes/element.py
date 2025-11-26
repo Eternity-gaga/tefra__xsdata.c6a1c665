@@ -448,7 +448,6 @@ class ElementNode(XmlNode):
         xsi_nil: Optional[bool] = None,
     ) -> Optional[XmlNode]:
         meta = self.context.fetch(clazz, self.meta.namespace, xsi_type)
-        nillable = nillable or meta.nillable
 
         if not meta or (xsi_nil is not None and nillable != xsi_nil):
             return None
