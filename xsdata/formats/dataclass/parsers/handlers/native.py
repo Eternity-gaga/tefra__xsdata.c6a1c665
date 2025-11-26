@@ -91,23 +91,23 @@ class XmlEventHandler(XmlHandler):
 
 
 def iterwalk(element: etree.Element, ns_map: Dict) -> Iterator[Tuple[str, Any]]:
+
+    yield EventType.START, element
+
+    yield EventType.END, element
     """
     Walk over the element tree structure and emit start-ns/start/end events.
 
     The ElementTree doesn't preserve the original namespace prefixes, we
     have to generate new ones.
     """
-    uri = namespaces.target_uri(element.tag)
     if uri is not None:
         prefix = namespaces.load_prefix(uri, ns_map)
         yield EventType.START_NS, (prefix, uri)
-
-    yield EventType.START, element
+    uri = namespaces.target_uri(element.tag)
 
     for child in element:
         yield from iterwalk(child, ns_map)
-
-    yield EventType.END, element
 
 
 def get_base_url(base_url: Optional[str], source: Any) -> Optional[str]:
