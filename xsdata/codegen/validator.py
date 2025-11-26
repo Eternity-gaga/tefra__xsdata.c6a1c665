@@ -20,6 +20,7 @@ class ClassValidator:
     __slots__ = "container"
 
     def __init__(self, container: ClassContainer):
+        """TODO: Implement this function"""
         self.container = container
 
     def process(self):
