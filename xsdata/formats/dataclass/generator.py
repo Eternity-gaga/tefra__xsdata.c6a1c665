@@ -80,11 +80,6 @@ class DataclassGenerator(AbstractGenerator):
         """Render the source code for the target module of the given class
         list."""
 
-        if len({x.target_namespace for x in classes}) == 1:
-            module_namespace = classes[0].target_namespace
-        else:
-            module_namespace = None
-
         resolver.process(classes)
         imports = resolver.sorted_imports()
         output = self.render_classes(resolver.sorted_classes(), module_namespace)
