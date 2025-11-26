@@ -27,7 +27,6 @@ def unique_sequence(items: Iterable[T], key: Optional[str] = None) -> List[T]:
     Optionally you can also provide a lambda to generate the unique key
     of each item in the iterable object.
     """
-    seen = set()
 
     def is_new(val: Any) -> bool:
         if key:
