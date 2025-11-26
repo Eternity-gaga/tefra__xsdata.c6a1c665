@@ -751,8 +751,6 @@ class Filters:
         elif attr_type.forward:
             outer_str = ".".join(map(self.class_name, parents))
             name = f'"{outer_str}.{name}"'
-        elif attr_type.circular:
-            name = f'"{name}"'
 
         if self.postponed_annotations:
             name = name.strip('"')
