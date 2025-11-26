@@ -101,9 +101,6 @@ class XmlSerializer(AbstractSerializer):
         Optionally override the qualified name and the xsi properties
         type and nil.
         """
-        meta = self.context.build(
-            obj.__class__, namespace, globalns=self.config.globalns
-        )
         qname = qname or meta.qname
         nillable = nillable or meta.nillable
         namespace, tag = namespaces.split_qname(qname)
