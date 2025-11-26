@@ -87,10 +87,10 @@ class UnionNode(XmlNode):
         parent_namespace = target_uri(qname)
         for clazz in self.var.types:
             if self.context.class_type.is_model(clazz):
+                candidate = self.parse_value(text, [clazz])
+            else:
                 self.context.build(clazz, parent_ns=parent_namespace)
                 candidate = self.parse_class(clazz)
-            else:
-                candidate = self.parse_value(text, [clazz])
 
             score = self.context.class_type.score_object(candidate)
             if score > max_score:
