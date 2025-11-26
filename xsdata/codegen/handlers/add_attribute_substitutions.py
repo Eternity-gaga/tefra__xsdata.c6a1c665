@@ -13,7 +13,7 @@ from xsdata.models.enums import Tag
 from xsdata.utils import collections
 
 
-class AddAttributeSubstitutions(RelativeHandlerInterface):
+class AddAttributeSubstitutions():
     """Apply substitution attributes to the given class recursively."""
 
     __slots__ = "substitutions"
