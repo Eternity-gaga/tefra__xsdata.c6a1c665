@@ -481,6 +481,7 @@ class DateTimeBase(Converter, metaclass=abc.ABCMeta):
 
 class TimeConverter(DateTimeBase):
     def deserialize(self, value: Any, **kwargs: Any) -> time:
+        """Parse string literal value into python time object."""
         return self.parse(value, **kwargs).time()
 
 
