@@ -28,28 +28,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
 
     __slots__ = "config"
 
-    def __init__(self, container: ContainerInterface):
-        super().__init__(container)
-
-        self.config = container.config.output.compound_fields
-
-    def process(self, target: Class):
-        groups = group_by(target.attrs, get_restriction_choice)
-        for choice, attrs in groups.items():
-            if choice and len(attrs) > 1:
-                if self.config.enabled:
-                    self.group_fields(target, attrs)
-                else:
-                    self.calculate_choice_min_occurs(attrs)
-
-    @classmethod
-    def calculate_choice_min_occurs(cls, attrs: List[Attr]):
-        for attr in attrs:
-            for path in attr.restrictions.path:
-                name, index, mi, ma = path
-                if name == CHOICE and mi <= 1:
-                    attr.restrictions.min_occurs = 0
-
     @classmethod
     def update_counters(cls, attr: Attr, counters: Dict):
         started = False
@@ -69,6 +47,22 @@ class CreateCompoundFields(RelativeHandlerInterface):
 
         counters["min"].append(attr.restrictions.min_occurs)
         counters["max"].append(attr.restrictions.max_occurs)
+
+    def sum_counters(self, counters: Dict) -> Tuple[List[int], List[int]]:
+        min_occurs = counters.pop("min", [])
+        max_occurs = counters.pop("max", [])
+
+        for path, counter in counters.items():
+            mi, ma = self.sum_counters(counter)
+
+            if path[0] == "c":
+                min_occurs.append(min(mi))
+                max_occurs.append(max(ma))
+            else:
+                min_occurs.append(sum(mi))
+                max_occurs.append(sum(ma))
+
+        return min_occurs, max_occurs
 
     def group_fields(self, target: Class, attrs: List[Attr]):
         """Group attributes into a new compound field."""
@@ -106,22 +100,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
             ),
         )
 
-    def sum_counters(self, counters: Dict) -> Tuple[List[int], List[int]]:
-        min_occurs = counters.pop("min", [])
-        max_occurs = counters.pop("max", [])
-
-        for path, counter in counters.items():
-            mi, ma = self.sum_counters(counter)
-
-            if path[0] == "c":
-                min_occurs.append(min(mi))
-                max_occurs.append(max(ma))
-            else:
-                min_occurs.append(sum(mi))
-                max_occurs.append(sum(ma))
-
-        return min_occurs, max_occurs
-
     def choose_name(self, target: Class, names: List[str]) -> str:
         if (
             self.config.force_default_name
@@ -135,17 +113,14 @@ class CreateCompoundFields(RelativeHandlerInterface):
         reserved = self.build_reserved_names(target, names)
         return ClassUtils.unique_name(name, reserved)
 
-    def build_reserved_names(self, target: Class, names: List[str]) -> Set[str]:
-        names_counter = Counter(names)
-        all_attrs = self.base_attrs(target)
-        all_attrs.extend(target.attrs)
-
-        return {
-            attr.slug
-            for attr in all_attrs
-            if attr.xml_type != XmlType.ELEMENTS
-            or Counter([x.local_name for x in attr.choices]) != names_counter
-        }
+    def process(self, target: Class):
+        groups = group_by(target.attrs, get_restriction_choice)
+        for choice, attrs in groups.items():
+            if choice and len(attrs) > 1:
+                if self.config.enabled:
+                    self.group_fields(target, attrs)
+                else:
+                    self.calculate_choice_min_occurs(attrs)
 
     @classmethod
     def build_attr_choice(cls, attr: Attr) -> Attr:
@@ -168,3 +143,28 @@ class CreateCompoundFields(RelativeHandlerInterface):
             help=attr.help,
             restrictions=restrictions,
         )
+
+    @classmethod
+    def calculate_choice_min_occurs(cls, attrs: List[Attr]):
+        for attr in attrs:
+            for path in attr.restrictions.path:
+                name, index, mi, ma = path
+                if name == CHOICE and mi <= 1:
+                    attr.restrictions.min_occurs = 0
+
+    def __init__(self, container: ContainerInterface):
+        super().__init__(container)
+
+        self.config = container.config.output.compound_fields
+
+    def build_reserved_names(self, target: Class, names: List[str]) -> Set[str]:
+        names_counter = Counter(names)
+        all_attrs = self.base_attrs(target)
+        all_attrs.extend(target.attrs)
+
+        return {
+            attr.slug
+            for attr in all_attrs
+            if attr.xml_type != XmlType.ELEMENTS
+            or Counter([x.local_name for x in attr.choices]) != names_counter
+        }
