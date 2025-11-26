@@ -55,9 +55,6 @@ class SchemaMapper:
             for child in redefine.children(condition=cls.is_class):
                 yield Tag.REDEFINE, child
 
-        for child in schema.children(condition=cls.is_class):
-            yield Tag.SCHEMA, child
-
     @classmethod
     def build_class(
         cls,

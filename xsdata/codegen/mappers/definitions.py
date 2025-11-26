@@ -133,17 +133,12 @@ class DefinitionsMapper:
     ) -> Iterator[Class]:
         """Step 5: Map the BindingOperation messages to classes."""
 
-        messages: List[Tuple[str, BindingMessage, PortTypeMessage, Optional[str]]] = []
-
         if operation.input:
             messages.append(
                 ("input", operation.input, port_type_operation.input, operation.name)
             )
 
-        if operation.output:
-            messages.append(
-                ("output", operation.output, port_type_operation.output, None)
-            )
+        messages: List[Tuple[str, BindingMessage, PortTypeMessage, Optional[str]]] = []
 
         for suffix, binding_message, port_type_message, operation_name in messages:
             if style == "rpc":
@@ -163,6 +158,11 @@ class DefinitionsMapper:
                 cls.build_envelope_fault(definitions, port_type_operation, target)
 
             yield target
+
+        if operation.output:
+            messages.append(
+                ("output", operation.output, port_type_operation.output, None)
+            )
 
     @classmethod
     def build_envelope_fault(
