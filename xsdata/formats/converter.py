@@ -327,7 +327,7 @@ class DecimalConverter(Converter):
         return f"{value:f}"
 
 
-class QNameConverter(Converter):
+class QNameConverter():
     def deserialize(
         self,
         value: str,
