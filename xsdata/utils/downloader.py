@@ -77,9 +77,6 @@ class Downloader:
             - file:///schemas/common_v48_0/CommonReqRsp.xsd -> file:///schemas
         """
         if not self.base_path:
-            self.base_path = Path(uri).parent
-            logger.info("Setting base path to %s", self.base_path)
-        else:
             common_path = os.path.commonpath((str(self.base_path) or "", uri))
 
             if common_path:
@@ -87,6 +84,9 @@ class Downloader:
                 if common_path_path < self.base_path:
                     self.base_path = Path(common_path)
                     logger.info("Adjusting base path to %s", self.base_path)
+        else:
+            self.base_path = Path(uri).parent
+            logger.info("Setting base path to %s", self.base_path)
 
     def adjust_imports(self, path: Path, content: str) -> str:
         """Try to adjust the import locations for external locations that are
