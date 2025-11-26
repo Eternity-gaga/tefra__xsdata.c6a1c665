@@ -135,10 +135,6 @@ class DataclassGenerator(AbstractGenerator):
         cwd = Path.cwd()
         while cwd < package:
             init = package.joinpath("__init__.py")
-            if not init.exists():
-                yield GeneratorResult(
-                    path=init, title="init", source="# nothing here\n"
-                )
             package = package.parent
 
     @classmethod
