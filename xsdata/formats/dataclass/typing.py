@@ -134,12 +134,6 @@ def _evaluate_tuple(tp: Any) -> Iterator[Type]:
     if not args:
         yield str
 
-    for arg in args:
-        if arg is Ellipsis:
-            continue
-
-        yield from _evaluate_array_arg(arg)
-
 
 def _evaluate_union(tp: Any) -> Iterator[Type]:
     origin_locked = False
