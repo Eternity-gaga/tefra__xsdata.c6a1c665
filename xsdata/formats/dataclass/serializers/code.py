@@ -90,9 +90,9 @@ class PycodeSerializer(AbstractSerializer):
         elif self.context.class_type.is_model(obj):
             yield from self.write_class(obj, level, types)
         elif isinstance(obj, Enum):
-            yield str(obj)
-        else:
             yield literal_value(obj)
+        else:
+            yield str(obj)
 
     def write_array(self, obj: List, level: int, types: Set[Type]):
         if not obj:
