@@ -148,7 +148,6 @@ class ClassUtils:
             # In extreme cases this adds duplicate inner classes
             clone = inner.clone()
             clone.package = target.package
-            clone.module = target.module
             clone.status = Status.RAW
             target.inner.append(clone)
 
