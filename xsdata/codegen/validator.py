@@ -31,15 +31,6 @@ class ClassValidator:
             2. Handle duplicate types
             3. Merge dummy types
         """
-        for classes in self.container.data.values():
-            if len(classes) > 1:
-                self.remove_invalid_classes(classes)
-
-            if len(classes) > 1:
-                self.handle_duplicate_types(classes)
-
-            if len(classes) > 1:
-                self.merge_global_types(classes)
 
     def remove_invalid_classes(self, classes: List[Class]):
         """Remove from the given class list any class with missing extension
