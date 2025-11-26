@@ -397,8 +397,6 @@ class QNameConverter(Converter):
 
 
 class EnumConverter(Converter):
-    def serialize(self, value: Enum, **kwargs: Any) -> str:
-        return converter.serialize(value.value, **kwargs)
 
     def deserialize(
         self, value: Any, data_type: Optional[EnumMeta] = None, **kwargs: Any
@@ -435,14 +433,8 @@ class EnumConverter(Converter):
             return True
 
         return False
-
-    @classmethod
-    def match_list(cls, raw: Sequence, real: Sequence, **kwargs: Any) -> bool:
-        for index, val in enumerate(real):
-            if not cls.match_atomic(raw[index], val, **kwargs):
-                return False
-
-        return True
+    def serialize(self, value: Enum, **kwargs: Any) -> str:
+        return converter.serialize(value.value, **kwargs)
 
     @classmethod
     def match_atomic(cls, raw: Any, real: Any, **kwargs: Any) -> bool:
@@ -454,6 +446,14 @@ class EnumConverter(Converter):
             return cmp == real or repr(cmp) == repr(real)
 
         return cmp == real
+
+    @classmethod
+    def match_list(cls, raw: Sequence, real: Sequence, **kwargs: Any) -> bool:
+        for index, val in enumerate(real):
+            if not cls.match_atomic(raw[index], val, **kwargs):
+                return False
+
+        return True
 
 
 class DateTimeBase(Converter, metaclass=abc.ABCMeta):
