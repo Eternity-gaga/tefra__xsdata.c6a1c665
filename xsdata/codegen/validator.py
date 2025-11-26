@@ -112,13 +112,12 @@ class ClassValidator:
         return -1
 
     @classmethod
-    def find_circular_extension(cls, target: Class) -> Optional[Extension]:
+    def find_circular_extension(cls, target: Class) ->Optional[Extension]:
         """Search for any target class extensions that is a circular
         reference."""
-        for ext in target.extensions:
-            if ext.type.name == target.name:
-                return ext
-
+        for extension in target.extensions:
+            if extension.type.qname == target.qname:
+                return extension
         return None
 
     @classmethod
