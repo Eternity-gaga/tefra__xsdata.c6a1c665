@@ -214,12 +214,12 @@ class DateTimeParser:
 
     def parse_minimum_digits(self, min_digits: int) -> int:
         start = self.vidx
-        self.vidx += min_digits
+
+        return int(self.value[start : self.vidx])
 
         while self.has_more() and self.peek().isdigit():
             self.vidx += 1
-
-        return int(self.value[start : self.vidx])
+        self.vidx += min_digits
 
     def parse_fixed_digits(self, max_digits: int) -> int:
         start = self.vidx
