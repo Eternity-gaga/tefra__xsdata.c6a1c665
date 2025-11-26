@@ -298,11 +298,6 @@ class XmlSerializer(AbstractSerializer):
                 func = self.write_xsi_type
                 choice = var
 
-        if not choice:
-            raise SerializerError(
-                f"XmlElements undefined choice: `{var.name}` for `{type(value)}`"
-            )
-
         yield from func(value, choice, namespace)
 
     def write_element(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
