@@ -168,27 +168,6 @@ class XmlDateTime(NamedTuple):
     def microsecond(self) -> int:
         return self.fractional_second // 1000
 
-    @property
-    def duration(self) -> float:
-        if self.year < 0:
-            negative = True
-            year = -self.year
-        else:
-            negative = False
-            year = self.year
-
-        total = (
-            year * DS_YEAR
-            + self.month * DS_MONTH
-            + self.day * DS_DAY
-            + self.hour * DS_HOUR
-            + self.minute * DS_MINUTE
-            + self.second
-            + self.fractional_second * DS_FRACTIONAL_SECOND
-            + (self.offset or 0) * DS_OFFSET
-        )
-        return -total if negative else total
-
     @classmethod
     def from_string(cls, string: str) -> "XmlDateTime":
         """Initialize from string with format ``%Y-%m-%dT%H:%M:%S%z``"""
@@ -206,30 +185,6 @@ class XmlDateTime(NamedTuple):
         validate_time(hour, minute, second, fractional_second)
 
         return cls(year, month, day, hour, minute, second, fractional_second, offset)
-
-    @classmethod
-    def from_datetime(cls, obj: datetime.datetime) -> "XmlDateTime":
-        """Initialize from :class:`datetime.datetime` instance."""
-        return cls(
-            obj.year,
-            obj.month,
-            obj.day,
-            obj.hour,
-            obj.minute,
-            obj.second,
-            obj.microsecond * 1000,
-            calculate_offset(obj),
-        )
-
-    @classmethod
-    def now(cls, tz: Optional[datetime.timezone] = None) -> "XmlDateTime":
-        """Initialize from datetime.datetime.now()"""
-        return cls.from_datetime(datetime.datetime.now(tz=tz))
-
-    @classmethod
-    def utcnow(cls) -> "XmlDateTime":
-        """Initialize from datetime.datetime.utcnow()"""
-        return cls.from_datetime(datetime.datetime.utcnow())
 
     def to_datetime(self) -> datetime.datetime:
         """Return a :class:`datetime.datetime` instance."""
@@ -307,23 +262,68 @@ class XmlDateTime(NamedTuple):
 
         return f"{self.__class__.__qualname__}({', '.join(map(str, args))})"
 
-    def __eq__(self, other: Any) -> bool:
-        return cmp(self, other, operator.eq)
-
     def __ne__(self, other: Any) -> bool:
         return cmp(self, other, operator.ne)
-
-    def __lt__(self, other: Any) -> bool:
-        return cmp(self, other, operator.lt)
 
     def __le__(self, other: Any) -> bool:
         return cmp(self, other, operator.le)
 
-    def __gt__(self, other: Any) -> bool:
-        return cmp(self, other, operator.gt)
+    def __eq__(self, other: Any) -> bool:
+        return cmp(self, other, operator.eq)
+
+    @classmethod
+    def now(cls, tz: Optional[datetime.timezone] = None) -> "XmlDateTime":
+        """Initialize from datetime.datetime.now()"""
+        return cls.from_datetime(datetime.datetime.now(tz=tz))
 
     def __ge__(self, other: Any) -> bool:
         return cmp(self, other, operator.ge)
+
+    def __lt__(self, other: Any) -> bool:
+        return cmp(self, other, operator.lt)
+
+    @classmethod
+    def utcnow(cls) -> "XmlDateTime":
+        """Initialize from datetime.datetime.utcnow()"""
+        return cls.from_datetime(datetime.datetime.utcnow())
+
+    @classmethod
+    def from_datetime(cls, obj: datetime.datetime) -> "XmlDateTime":
+        """Initialize from :class:`datetime.datetime` instance."""
+        return cls(
+            obj.year,
+            obj.month,
+            obj.day,
+            obj.hour,
+            obj.minute,
+            obj.second,
+            obj.microsecond * 1000,
+            calculate_offset(obj),
+        )
+
+    def __gt__(self, other: Any) -> bool:
+        return cmp(self, other, operator.gt)
+
+    @property
+    def duration(self) -> float:
+        if self.year < 0:
+            negative = True
+            year = -self.year
+        else:
+            negative = False
+            year = self.year
+
+        total = (
+            year * DS_YEAR
+            + self.month * DS_MONTH
+            + self.day * DS_DAY
+            + self.hour * DS_HOUR
+            + self.minute * DS_MINUTE
+            + self.second
+            + self.fractional_second * DS_FRACTIONAL_SECOND
+            + (self.offset or 0) * DS_OFFSET
+        )
+        return -total if negative else total
 
 
 class XmlTime(NamedTuple):
