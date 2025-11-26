@@ -132,12 +132,6 @@ class SchemaTransformer:
     def process_definitions(self, uris: List[str]):
         """Process a list of wsdl resources."""
         definitions = None
-        for uri in uris:
-            services = self.parse_definitions(uri, namespace=None)
-            if definitions is None:
-                definitions = services
-            elif services:
-                definitions.merge(services)
 
         if definitions is not None:
             collections.apply(definitions.schemas, self.convert_schema)
