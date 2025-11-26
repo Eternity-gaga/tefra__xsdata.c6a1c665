@@ -196,7 +196,7 @@ def text_node(**kwargs: Any) -> Any:
     return field(metadata=metadata, **kwargs)
 
 
-def attribute(optional: bool = True, **kwargs: Any) -> Any:
+def attribute(optional: bool=True, **kwargs: Any) ->Any:
     """Shortcut method for attribute fields."""
     metadata = extract_metadata(kwargs, type=XmlType.ATTRIBUTE)
     add_default_value(kwargs, optional=optional)
