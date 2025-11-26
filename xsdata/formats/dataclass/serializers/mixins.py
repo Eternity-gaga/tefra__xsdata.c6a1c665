@@ -58,23 +58,18 @@ class XmlWriter:
         "pending_prefixes",
     )
 
-    def __init__(
-        self,
-        config: SerializerConfig,
-        output: TextIO,
-        ns_map: Dict,
-    ):
+    def __init__(self, config: SerializerConfig, output: TextIO, ns_map: Dict):
+        """TODO: Implement this function"""
         self.config = config
         self.output = output
         self.ns_map = ns_map
-
+        self.handler = ContentHandler()
         self.in_tail = False
-        self.tail: Optional[str] = None
-        self.attrs: Dict = {}
-        self.ns_context: List[Dict] = []
-        self.pending_tag: Optional[Tuple] = None
-        self.pending_prefixes: List[List] = []
-        self.handler: ContentHandler
+        self.tail = None
+        self.attrs = {}
+        self.ns_context = []
+        self.pending_tag = None
+        self.pending_prefixes = []
 
     def write(self, events: Generator):
         """
