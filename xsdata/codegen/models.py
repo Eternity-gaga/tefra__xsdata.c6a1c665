@@ -288,10 +288,10 @@ class Attr:
         return self.index == sys.maxsize
 
     @property
-    def is_xsi_type(self) -> bool:
+    def is_xsi_type(self) ->bool:
         """Return whether this attribute qualified name is equal to
         xsi:type."""
-        return self.namespace == Namespace.XSI.uri and self.name == "type"
+        return self.qname == f"{{{Namespace.XSI.uri}}}type"
 
     @property
     def is_tokens(self) -> bool:
