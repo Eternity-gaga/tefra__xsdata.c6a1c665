@@ -263,25 +263,28 @@ class IntConverter(Converter):
 
 
 class FloatConverter(Converter):
-    INF = float("inf")
+    INF = float('inf')
 
     def deserialize(self, value: Any, **kwargs: Any) -> float:
         try:
+            if isinstance(value, str):
+                val = value.strip().lower()
+                if val == "inf" or val == "+inf":
+                    return self.INF
+                if val == "-inf":
+                    return -self.INF
+                if val == "nan":
+                    return float('nan')
             return float(value)
-        except ValueError as e:
+        except (ValueError, TypeError) as e:
             raise ConverterError(e)
 
     def serialize(self, value: float, **kwargs: Any) -> str:
+        if math.isinf(value):
+            return "INF" if value > 0 else "-INF"
         if math.isnan(value):
             return "NaN"
-
-        if value == self.INF:
-            return "INF"
-
-        if value == -self.INF:
-            return "-INF"
-
-        return repr(value).upper().replace("E+", "E")
+        return str(value)
 
 
 class BytesConverter(Converter):
