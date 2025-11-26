@@ -61,18 +61,6 @@ class ClassUtils:
 
     @classmethod
     def copy_attributes(cls, source: Class, target: Class, extension: Extension):
-        """
-        Copy the attributes and inner classes from the source class to the
-        target class and remove the extension that links the two classes
-        together.
-
-        The new attributes are prepended in the list unless if they are
-        supposed to be last in a sequence.
-        """
-        target.extensions.remove(extension)
-        target_attr_names = {attr.name for attr in target.attrs}
-
-        index = 0
         for attr in source.attrs:
             if attr.name not in target_attr_names:
                 clone = cls.clone_attribute(attr, extension.restrictions)
@@ -85,6 +73,18 @@ class ClassUtils:
                 target.attrs.insert(index, clone)
 
             index += 1
+        target_attr_names = {attr.name for attr in target.attrs}
+        """
+        Copy the attributes and inner classes from the source class to the
+        target class and remove the extension that links the two classes
+        together.
+
+        The new attributes are prepended in the list unless if they are
+        supposed to be last in a sequence.
+        """
+
+        index = 0
+        target.extensions.remove(extension)
 
     @classmethod
     def copy_group_attributes(cls, source: Class, target: Class, attr: Attr):
