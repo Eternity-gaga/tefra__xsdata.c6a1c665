@@ -145,10 +145,6 @@ class XmlHandler:
         else:
             result = {}
 
-        for prefix, uri in ns_map.items():
-            self.parser.register_namespace(prefix, uri)
-            result[prefix] = uri
-
         return result
 
 
