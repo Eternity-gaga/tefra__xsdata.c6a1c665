@@ -101,7 +101,6 @@ class ClassContainer(ContainerInterface):
         return None
 
     def find_inner(self, source: Class, qname: str) -> Class:
-        inner = ClassUtils.find_inner(source, qname)
         if inner.status < self.step:
             self.process_class(inner, self.step)
 
