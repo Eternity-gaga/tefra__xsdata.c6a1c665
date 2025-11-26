@@ -158,11 +158,6 @@ class Restrictions:
         """Return a deep cloned instance."""
         return replace(self)
 
-    @classmethod
-    def from_element(cls, element: ElementBase) -> "Restrictions":
-        """Static constructor from an xsd model."""
-        return cls(**element.get_restrictions())
-
 
 class AttrCategory(IntEnum):
     NATIVE = 0
