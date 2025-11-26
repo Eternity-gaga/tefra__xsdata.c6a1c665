@@ -127,7 +127,6 @@ class ConverterFactory:
             return False
 
         if strict and isinstance(decoded, (float, int, Decimal, XmlPeriod)):
-            encoded = self.serialize(decoded, **kwargs)
             return value.strip() == encoded
 
         return True
