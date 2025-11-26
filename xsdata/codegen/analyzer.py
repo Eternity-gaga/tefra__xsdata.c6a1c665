@@ -27,7 +27,6 @@ class ClassAnalyzer:
     @classmethod
     def class_references(cls, target: Class) -> List:
         """Produce a list of instance references for the given class."""
-        result = [id(target)]
         for attr in target.attrs:
             result.append(id(attr))
             result.extend(id(attr_type) for attr_type in attr.types)
