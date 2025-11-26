@@ -158,15 +158,16 @@ class Binding(ExtensibleElement):
     :param operations:
     :param extended:
     """
-
     type: str = attribute()
-    operations: List[BindingOperation] = array_element(name="operation")
+    operations: List[BindingOperation] = array_element(name='operation')
 
-    def unique_operations(self) -> Iterator[BindingOperation]:
-        grouped_operations = collections.group_by(self.operations, key=get_name)
-
-        for operations in grouped_operations.values():
-            yield operations[-1]
+    def unique_operations(self) ->Iterator[BindingOperation]:
+        """TODO: Implement this function"""
+        seen = set()
+        for operation in self.operations:
+            if operation.name not in seen:
+                seen.add(operation.name)
+                yield operation
 
 
 @dataclass
