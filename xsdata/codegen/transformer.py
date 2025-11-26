@@ -130,7 +130,6 @@ class SchemaTransformer:
         self.process_json_documents(sources[TYPE_JSON])
 
     def process_definitions(self, uris: List[str]):
-        """Process a list of wsdl resources."""
         definitions = None
         for uri in uris:
             services = self.parse_definitions(uri, namespace=None)
@@ -142,6 +141,7 @@ class SchemaTransformer:
         if definitions is not None:
             collections.apply(definitions.schemas, self.convert_schema)
             self.convert_definitions(definitions)
+        """Process a list of wsdl resources."""
 
     def process_schemas(self, uris: List[str]):
         """Process a list of xsd resources."""
