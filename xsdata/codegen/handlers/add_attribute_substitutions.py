@@ -18,10 +18,6 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
 
     __slots__ = "substitutions"
 
-    def __init__(self, container: ContainerInterface):
-        super().__init__(container)
-        self.substitutions: Optional[Dict[str, List[Attr]]] = None
-
     def process(self, target: Class):
         """
         Search and process attributes not derived from xs:enumeration or
@@ -35,37 +31,6 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
         for attr in list(target.attrs):
             if not (attr.is_enumeration or attr.is_wildcard):
                 self.process_attribute(target, attr)
-
-    def process_attribute(self, target: Class, attr: Attr):
-        """
-        Check if the given attribute matches any substitution class in order to
-        clone it's attributes to the target class.
-
-        The cloned attributes are placed below the attribute the are
-        supposed to substitute.
-
-        Guard against multiple substitutions in case of xs:groups.
-        """
-        index = target.attrs.index(attr)
-        assert self.substitutions is not None
-
-        for attr_type in attr.types:
-            if attr_type.substituted:
-                continue
-
-            attr_type.substituted = True
-            for substitution in self.substitutions.get(attr_type.qname, []):
-                self.prepare_substituted(attr)
-
-                clone = ClassUtils.clone_attribute(substitution, attr.restrictions)
-                clone.restrictions.min_occurs = 0
-                clone.restrictions.max_occurs = attr.restrictions.max_occurs
-
-                pos = collections.find(target.attrs, clone)
-                index = pos + 1 if pos > -1 else index
-                target.attrs.insert(index, clone)
-
-                self.process_attribute(target, clone)
 
     def create_substitutions(self):
         """Create reference attributes for all the classes substitutions and
