@@ -526,6 +526,13 @@ class Class:
         return replace(self, inner=inners, extensions=extensions, attrs=attrs)
 
     def dependencies(self, allow_circular: bool = False) -> Iterator[str]:
+
+        for tp in types:
+            if tp.is_dependency(allow_circular):
+                yield tp.qname
+
+        for inner in self.inner:
+            yield from inner.dependencies(allow_circular)
         """
         Return a set of dependencies for the given class.
 
@@ -542,13 +549,6 @@ class Class:
         for attr in self.attrs:
             types.update(attr.types)
             types.update(tp for choice in attr.choices for tp in choice.types)
-
-        for tp in types:
-            if tp.is_dependency(allow_circular):
-                yield tp.qname
-
-        for inner in self.inner:
-            yield from inner.dependencies(allow_circular)
 
 
 @dataclass
