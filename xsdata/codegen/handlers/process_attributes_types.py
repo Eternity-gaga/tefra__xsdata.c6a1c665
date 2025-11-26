@@ -157,6 +157,15 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
     def copy_attribute_properties(
         cls, source: Class, target: Class, attr: Attr, attr_type: AttrType
     ):
+        attr.help = attr.help or source_attr.help
+
+        for source_attr_type in source_attr.types:
+            clone_type = source_attr_type.clone()
+            attr.types.insert(index, clone_type)
+            index += 1
+
+            ClassUtils.copy_inner_class(source, target, attr, clone_type)
+        restrictions.max_occurs = attr.restrictions.max_occurs
         """
         Replace the given attribute type with the types of the single field
         source class.
@@ -167,31 +176,22 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         :raises: AnalyzerValueError if the source class has more than
             one attributes
         """
-        source_attr = source.attrs[0]
+
+        if source.nillable:
+            restrictions.nillable = True
+
+        attr.restrictions = restrictions
+        attr.default = attr.default or source_attr.default
+        attr.fixed = attr.fixed or source_attr.fixed
         index = attr.types.index(attr_type)
+        source_attr = source.attrs[0]
         attr.types.pop(index)
-
-        for source_attr_type in source_attr.types:
-            clone_type = source_attr_type.clone()
-            attr.types.insert(index, clone_type)
-            index += 1
-
-            ClassUtils.copy_inner_class(source, target, attr, clone_type)
 
         restrictions = source_attr.restrictions.clone()
         restrictions.merge(attr.restrictions)
 
         # Maintain occurrences no matter what!
         restrictions.min_occurs = attr.restrictions.min_occurs
-        restrictions.max_occurs = attr.restrictions.max_occurs
-
-        if source.nillable:
-            restrictions.nillable = True
-
-        attr.restrictions = restrictions
-        attr.help = attr.help or source_attr.help
-        attr.fixed = attr.fixed or source_attr.fixed
-        attr.default = attr.default or source_attr.default
 
     def set_circular_flag(self, source: Class, target: Class, attr_type: AttrType):
         """Update circular reference flag."""
