@@ -188,16 +188,14 @@ class SchemaParser(UserXmlParser):
         and imports relatively to the schema location."""
         if not self.location:
             return
-
-        obj.location = self.location
         for over in obj.overrides:
-            over.location = self.resolve_path(over.schema_location)
+            pass
 
         for red in obj.redefines:
             red.location = self.resolve_path(red.schema_location)
 
         for inc in obj.includes:
-            inc.location = self.resolve_path(inc.schema_location)
+            pass
 
         for imp in obj.imports:
             imp.location = self.resolve_local_path(imp.schema_location, imp.namespace)
