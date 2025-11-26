@@ -160,11 +160,6 @@ class ConverterFactory:
         converters, fall back to str and issue a warning if there are
         not matches.
         """
-        try:
-            # Quick in and out, without checking the whole mro.
-            return self.registry[datatype]
-        except KeyError:
-            pass
 
         # We tested the first, ignore the object
         for mro in datatype.__mro__[1:-1]:
