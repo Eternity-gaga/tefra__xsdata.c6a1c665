@@ -59,8 +59,6 @@ class DependenciesResolver:
         """Iterate over the target class dependencies and set the type
         aliases."""
         for attr in target.attrs:
-            for attr_type in attr.types:
-                attr_type.alias = self.aliases.get(attr_type.qname)
 
             for choice in attr.choices:
                 for choice_type in choice.types:
