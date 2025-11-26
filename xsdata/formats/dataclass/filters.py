@@ -114,38 +114,6 @@ class Filters:
 
         self.default_class_annotation = self.build_class_annotation(self.format)
 
-    def register(self, env: Environment):
-        env.globals.update(
-            {
-                "docstring_name": self.docstring_style.name.lower(),
-            }
-        )
-        env.filters.update(
-            {
-                "field_name": self.field_name,
-                "field_type": self.field_type,
-                "field_default": self.field_default_value,
-                "field_metadata": self.field_metadata,
-                "field_definition": self.field_definition,
-                "class_name": self.class_name,
-                "class_bases": self.class_bases,
-                "class_annotations": self.class_annotations,
-                "class_params": self.class_params,
-                "format_string": self.format_string,
-                "format_docstring": self.format_docstring,
-                "constant_name": self.constant_name,
-                "constant_value": self.constant_value,
-                "default_imports": self.default_imports,
-                "format_metadata": self.format_metadata,
-                "type_name": self.type_name,
-                "text_wrap": self.text_wrap,
-                "clean_docstring": self.clean_docstring,
-                "import_module": self.import_module,
-                "import_class": self.import_class,
-                "post_meta_hook": self.post_meta_hook,
-            }
-        )
-
     @classmethod
     def build_class_annotation(cls, fmt: OutputFormat) -> str:
         args = []
@@ -530,21 +498,6 @@ class Filters:
         )
         return f"(\n{value}\n{' ' * indent})"
 
-    def text_wrap(
-        self, string: str, offset: int = 0, subsequent_indent: str = "    "
-    ) -> str:
-        """Wrap text in respect to the max line length and the given offset."""
-        return "\n".join(
-            textwrap.wrap(
-                string,
-                width=self.max_line_length - offset,
-                drop_whitespace=True,
-                replace_whitespace=True,
-                break_long_words=False,
-                subsequent_indent=subsequent_indent,
-            )
-        )
-
     @classmethod
     def clean_docstring(cls, string: Optional[str], escape: bool = True) -> str:
         """
@@ -707,40 +660,6 @@ class Filters:
             return f"None | {result}" if self.union_type else f"Optional[{result}]"
 
         return result
-
-    def choice_type(self, choice: Attr, parents: List[str]) -> str:
-        """
-        Generate type hints for the given choice.
-
-        Choices support a subset of features from normal attributes.
-        First of all we don't have a proper type hint but a type
-        metadata key. That's why we always need to wrap as Type[xxx].
-        The second big difference is that our choice belongs to a
-        compound field that might be a list, that's why list restriction
-        is also ignored.
-        """
-        type_names = collections.unique_sequence(
-            self.field_type_name(x, parents) for x in choice.types
-        )
-
-        if self.union_type:
-            result = " | ".join(type_names)
-        else:
-            result = ", ".join(type_names)
-            if len(type_names) > 1:
-                result = f"Union[{result}]"
-
-        if choice.is_tokens:
-            iterable = "Tuple[{}, ...]" if self.format.frozen else "List[{}]"
-            if self.subscriptable_types:
-                iterable = iterable.lower()
-
-            result = iterable.format(result)
-
-        if self.subscriptable_types:
-            return f"type[{result}]"
-
-        return f"Type[{result}]"
 
     def field_type_name(self, attr_type: AttrType, parents: List[str]) -> str:
         name = self.type_name(attr_type)
