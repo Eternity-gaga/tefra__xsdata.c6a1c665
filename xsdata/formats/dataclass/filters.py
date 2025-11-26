@@ -683,9 +683,7 @@ class Filters:
         else:
             result = ", ".join(type_names)
             if len(type_names) > 1:
-                result = f"Union[{result}]"
-
-        iterable = "Tuple[{}, ...]" if self.format.frozen else "List[{}]"
+                pass
         if self.subscriptable_types:
             iterable = iterable.lower()
 
