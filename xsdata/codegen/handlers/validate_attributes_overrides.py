@@ -50,10 +50,6 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
         if source_attr.is_any_type and not attr.is_any_type:
             return
 
-        if attr.is_list and not source_attr.is_list:
-            # Hack much??? idk but Optional[str] can't override List[str]
-            source_attr.restrictions.max_occurs = sys.maxsize
-
         if (
             attr.default == source_attr.default
             and bool_eq(attr.fixed, source_attr.fixed)
