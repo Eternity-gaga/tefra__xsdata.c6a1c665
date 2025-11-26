@@ -44,7 +44,6 @@ class NodeParser(PushParser):
     def parse(self, source: Any, clazz: Optional[Type[T]] = None) -> T:
         """Parse the input stream or filename and return the resulting object
         tree."""
-        handler = self.handler(clazz=clazz, parser=self)
 
         with warnings.catch_warnings():
             if self.config.fail_on_converter_warnings:
