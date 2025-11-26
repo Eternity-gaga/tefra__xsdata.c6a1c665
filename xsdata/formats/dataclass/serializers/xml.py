@@ -414,7 +414,7 @@ class XmlSerializer(AbstractSerializer):
             yield QNames.XSI_NIL, "true"
 
     @classmethod
-    def encode(cls, value: Any, var: XmlVar) -> Any:
+    def encode(cls, value: Any, var: XmlVar) ->Any:
         """
         Encode values for xml serialization.
 
@@ -428,13 +428,16 @@ class XmlSerializer(AbstractSerializer):
         do the easy encoding here and leave the qualified names for
         later.
         """
-        if isinstance(value, (str, QName)) or var is None:
+        if value is None:
+            return None
+
+        if isinstance(value, QName):
             return value
 
-        if collections.is_array(value):
-            return [cls.encode(v, var) for v in value]
-
         if isinstance(value, Enum):
-            return cls.encode(value.value, var)
+            value = value.value
 
-        return converter.serialize(value, format=var.format)
+        if var and var.datatype:
+            return converter.serialize(value, var.datatype)
+
+        return converter.serialize(value)
