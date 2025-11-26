@@ -169,8 +169,6 @@ class SchemaMapper:
         raw_namespace = obj.raw_namespace
         if raw_namespace:
             return raw_namespace
-
-        prefix = obj.prefix
         if prefix:
             return obj.ns_map.get(prefix)
 
