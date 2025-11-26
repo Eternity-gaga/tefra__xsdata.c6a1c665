@@ -113,7 +113,6 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
         value_members = {x.default: x.name for x in source.attrs}
         name = value_members.get(attr.default)
         if name:
-            attr.default = f"@enum@{source.qname}::{name}"
             return True
 
         names = [
