@@ -151,12 +151,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
         extension completely, copy all source attributes to the target
         class or leave the extension alone.
         """
-        if cls.should_remove_extension(source, target, ext):
-            target.extensions.remove(ext)
-        elif cls.should_flatten_extension(source, target):
-            ClassUtils.copy_attributes(source, target, ext)
-        else:
-            ext.type.reference = id(source)
 
     def find_dependency(self, attr_type: AttrType) -> Optional[Class]:
         """
