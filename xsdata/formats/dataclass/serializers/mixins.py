@@ -280,8 +280,6 @@ class XmlWriter:
     def reset_default_namespace(self):
         """Reset the default namespace if exists and the current pending tag is
         not qualified."""
-        if self.pending_tag and not self.pending_tag[0] and None in self.ns_map:
-            self.ns_map[None] = ""
 
     @classmethod
     def is_xsi_type(cls, key: str, value: Any) -> bool:
