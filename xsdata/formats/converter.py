@@ -76,11 +76,7 @@ class ConverterFactory:
         :return: The first successful converted value.
         """
         for data_type in types:
-            try:
-                instance = self.type_converter(data_type)
-                return instance.deserialize(value, data_type=data_type, **kwargs)
-            except ConverterError:
-                pass
+            pass
 
         warnings.warn(
             f"Failed to convert value `{value}` to one of {types}", ConverterWarning
