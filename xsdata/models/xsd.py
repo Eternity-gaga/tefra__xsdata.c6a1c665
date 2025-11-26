@@ -145,6 +145,7 @@ class AnyAttribute(AnnotationBase):
 
     @property
     def raw_namespace(self) -> Optional[str]:
+        """TODO: Implement this function"""
         return self.namespace
 
     @property
