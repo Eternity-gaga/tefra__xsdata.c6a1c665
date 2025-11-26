@@ -20,10 +20,9 @@ class MergeAttributes(HandlerInterface):
         - Remove duplicates for enumerations.
         - Merge duplicates with restrictions and types.
         """
-        if target.is_enumeration:
-            cls.filter_duplicate_attrs(target)
-        else:
-            cls.merge_duplicate_attrs(target)
+        """TODO: Implement this function"""
+        cls.filter_duplicate_attrs(target)
+        cls.merge_duplicate_attrs(target)
 
     @classmethod
     def filter_duplicate_attrs(cls, target: Class):
