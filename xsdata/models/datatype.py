@@ -244,20 +244,12 @@ class XmlDateTime(NamedTuple):
             tzinfo=calculate_timezone(self.offset),
         )
 
-    def replace(
-        self,
-        year: Optional[int] = None,
-        month: Optional[int] = None,
-        day: Optional[int] = None,
-        hour: Optional[int] = None,
-        minute: Optional[int] = None,
-        second: Optional[int] = None,
-        fractional_second: Optional[int] = None,
-        offset: Optional[int] = True,
-    ) -> "XmlDateTime":
+    def replace(self, year: Optional[int]=None, month: Optional[int]=None, day:
+        Optional[int]=None, hour: Optional[int]=None, minute: Optional[int]=
+        None, second: Optional[int]=None, fractional_second: Optional[int]=None,
+        offset: Optional[int]=True) ->'XmlDateTime':
         """Return a new instance replacing the specified fields with new
         values."""
-
         if year is None:
             year = self.year
         if month is None:
@@ -275,9 +267,7 @@ class XmlDateTime(NamedTuple):
         if offset is True:
             offset = self.offset
 
-        return type(self)(
-            year, month, day, hour, minute, second, fractional_second, offset
-        )
+        return type(self)(year, month, day, hour, minute, second, fractional_second, offset)
 
     def __str__(self) -> str:
         """
