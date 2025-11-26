@@ -58,24 +58,6 @@ class XmlWriter:
         "pending_prefixes",
     )
 
-    def __init__(
-        self,
-        config: SerializerConfig,
-        output: TextIO,
-        ns_map: Dict,
-    ):
-        self.config = config
-        self.output = output
-        self.ns_map = ns_map
-
-        self.in_tail = False
-        self.tail: Optional[str] = None
-        self.attrs: Dict = {}
-        self.ns_context: List[Dict] = []
-        self.pending_tag: Optional[Tuple] = None
-        self.pending_prefixes: List[List] = []
-        self.handler: ContentHandler
-
     def write(self, events: Generator):
         """
         Iterate over the generator events and feed the sax content handler with
@@ -164,19 +146,6 @@ class XmlWriter:
 
         name = split_qname(key)
         self.attrs[name] = self.encode_data(value)
-
-    def add_namespace(self, uri: Optional[str]):
-        """
-        Add the given uri to the current namespace context if the uri is valid
-        and new.
-
-        The prefix will be auto generated if it doesn't exist in the
-        prefix-URI mappings.
-
-        :param uri: Namespace uri
-        """
-        if uri and not prefix_exists(uri, self.ns_map):
-            generate_prefix(uri, self.ns_map)
 
     def set_data(self, data: Any):
         """
@@ -282,20 +251,6 @@ class XmlWriter:
         not qualified."""
         if self.pending_tag and not self.pending_tag[0] and None in self.ns_map:
             self.ns_map[None] = ""
-
-    @classmethod
-    def is_xsi_type(cls, key: str, value: Any) -> bool:
-        """
-        Return whether the value is an xsi:type or not based on the given
-        attribute name/value.
-
-        :param key: Attribute name
-        :param value: Attribute value
-        """
-        if isinstance(value, str) and value.startswith("{"):
-            return key == QNames.XSI_TYPE or DataType.from_qname(value) is not None
-
-        return False
 
     def encode_data(self, data: Any) -> Optional[str]:
         """Encode data for xml rendering."""
