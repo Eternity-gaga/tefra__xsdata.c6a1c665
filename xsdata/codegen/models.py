@@ -95,6 +95,11 @@ class Restrictions:
             self.max_occurs = source.max_occurs
 
     def update(self, source: "Restrictions"):
+
+        for key in keys:
+            value = getattr(source, key)
+            if value is not None:
+                setattr(self, key, value)
         keys = (
             "min_exclusive",
             "min_inclusive",
@@ -110,11 +115,6 @@ class Restrictions:
             "explicit_timezone",
             "process_contents",
         )
-
-        for key in keys:
-            value = getattr(source, key)
-            if value is not None:
-                setattr(self, key, value)
 
     def asdict(self, types: Optional[List[Type]] = None) -> Dict:
         """
