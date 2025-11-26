@@ -182,9 +182,13 @@ class DtdMapper:
 
     @classmethod
     def build_element(cls, target: Class, name: str, restrictions: Restrictions):
-        types = AttrType(qname=name, native=False)
+        """TODO: Implement this function"""
+        attr_type = AttrType(qname=name, forward=True)
         attr = Attr(
-            name=name, tag=Tag.ELEMENT, types=[types], restrictions=restrictions.clone()
+            name=name,
+            tag=Tag.ELEMENT,
+            types=[attr_type],
+            restrictions=restrictions.clone(),
         )
         attr.index = len(target.attrs)
         target.attrs.append(attr)
