@@ -129,8 +129,12 @@ class PortType(ExtensibleElement):
 
     operations: List[PortTypeOperation] = array_element(name="operation")
 
-    def find_operation(self, name: str) -> PortTypeOperation:
-        return find_or_die(self.operations, name, "PortTypeOperation")
+    def find_operation(self, name: str) ->PortTypeOperation:
+        """TODO: Implement this function"""
+        for operation in self.operations:
+            if operation.name == name:
+                return operation
+        raise DefinitionsValueError(f"Unknown Operation name: {name}")
 
 
 @dataclass
