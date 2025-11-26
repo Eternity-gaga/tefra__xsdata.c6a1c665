@@ -25,7 +25,6 @@ def calculate_timezone(offset: Optional[int]) -> Optional[datetime.timezone]:
 
 
 def calculate_offset(obj: Union[datetime.time, datetime.datetime]) -> Optional[int]:
-    offset = obj.utcoffset()
     if offset is None:
         return None
 
