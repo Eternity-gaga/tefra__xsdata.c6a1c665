@@ -94,16 +94,8 @@ def connected_components(lists: List[List[Any]]) -> Iterator[List[Any]]:
 
     def component(node: Any, neigh: Dict[Any, Set], see: Set[Any]):
         nodes = {node}
-        while nodes:
-            next_node = nodes.pop()
-            see.add(next_node)
-            nodes |= neigh[next_node] - see
-            yield next_node
 
     seen: Set[Any] = set()
-    for item in neighbors:
-        if item not in seen:
-            yield sorted(component(item, neighbors, seen))
 
 
 def find_connected_component(groups: List[List[Any]], value: Any) -> int:
