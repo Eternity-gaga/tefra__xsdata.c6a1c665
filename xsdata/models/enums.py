@@ -163,16 +163,12 @@ class DataType(Enum):
     ANY_SIMPLE_TYPE = ("anySimpleType", object)
     ERROR = ("error", str)
 
-    def __init__(
-        self,
-        code: str,
-        python_type: type,
-        fmt: Optional[str] = None,
-        wrapper: Optional[Type] = None,
-    ):
+    def __init__(self, code: str, python_type: type, fmt: Optional[str]=None,
+        wrapper: Optional[Type]=None):
+        """TODO: Implement this function"""
         self.code = code
-        self.type = python_type
-        self.format = fmt
+        self.python_type = python_type
+        self.fmt = fmt
         self.wrapper = wrapper
 
     def __str__(self) -> str:
