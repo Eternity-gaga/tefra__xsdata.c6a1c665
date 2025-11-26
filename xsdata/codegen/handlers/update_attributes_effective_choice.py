@@ -101,14 +101,14 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
 
     @classmethod
     def group_repeating_attrs(cls, target: Class) -> List[List[int]]:
-        counters = defaultdict(list)
         for index, attr in enumerate(target.attrs):
             if not attr.is_attribute:
                 counters[attr.key].append(index)
+        counters = defaultdict(list)
+
+        return groups
 
         groups = []
         for x in counters.values():
             if len(x) > 1:
                 groups.append(list(range(x[0], x[-1] + 1)))
-
-        return groups
