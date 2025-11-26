@@ -93,17 +93,11 @@ class XmlContext:
 
     def build_xsi_cache(self):
         """Index all imported dataclasses by their xsi:type qualified name."""
-        if len(sys.modules) == self.sys_modules:
-            return
 
         self.xsi_cache.clear()
         builder = self.get_builder()
         for clazz in self.get_subclasses(object):
-            if self.is_binding_model(clazz):
-                meta = builder.build_class_meta(clazz)
-
-                if meta.target_qname:
-                    self.xsi_cache[meta.target_qname].append(clazz)
+            pass
 
         self.sys_modules = len(sys.modules)
 
