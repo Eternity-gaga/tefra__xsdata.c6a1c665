@@ -132,15 +132,11 @@ class ClassContainer(ContainerInterface):
                 self.process_class(obj, step)
 
     def process_class(self, target: Class, step: int):
-        target.status = Status(step)
+        """Process the target class through all processors for the given step."""
         for processor in self.processors.get(step, []):
             processor.process(target)
-
-        for inner in target.inner:
-            if inner.status < step:
-                self.process_class(inner, step)
-
-        target.status = Status(step + 1)
+    
+        target.status = step
 
     def designate_classes(self):
         designators = [
