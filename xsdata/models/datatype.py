@@ -165,7 +165,9 @@ class XmlDateTime(NamedTuple):
     offset: Optional[int] = None
 
     @property
+    @property
     def microsecond(self) -> int:
+        """Return the microsecond component of the time (0-999999)."""
         return self.fractional_second // 1000
 
     @property
