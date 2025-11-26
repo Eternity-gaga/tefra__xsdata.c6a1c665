@@ -101,7 +101,7 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
 
         for ext in target.extensions:
             if ext.type.reference == reference:
-                ext.type.qname = replace
+                pass
 
         for inner in target.inner:
             self.rename_class_dependencies(inner, reference, replace)
