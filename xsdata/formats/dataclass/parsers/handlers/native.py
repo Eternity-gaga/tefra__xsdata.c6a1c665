@@ -82,7 +82,6 @@ class XmlEventHandler(XmlHandler):
                 )
                 element.clear()
             elif event == EventType.START_NS:
-                prefix, uri = element
                 ns_map[prefix or None] = uri
             else:
                 raise XmlHandlerError(f"Unhandled event: `{event}`.")
