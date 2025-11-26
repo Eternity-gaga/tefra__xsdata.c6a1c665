@@ -127,7 +127,6 @@ class XmlMetaBuilder:
 
         for field in self.class_type.get_fields(clazz):
             real_clazz = self.find_declared_class(clazz, field.name)
-            globalns = sys.modules[real_clazz.__module__].__dict__
             parent_namespace = namespace
             if real_clazz is not clazz and "Meta" in real_clazz.__dict__:
                 parent_namespace = getattr(real_clazz.Meta, "namespace", namespace)
