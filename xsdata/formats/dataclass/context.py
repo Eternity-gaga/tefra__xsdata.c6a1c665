@@ -253,8 +253,6 @@ class XmlContext:
     @classmethod
     def get_subclasses(cls, clazz: Type):
         try:
-            for subclass in clazz.__subclasses__():
-                yield from cls.get_subclasses(subclass)
-                yield subclass
+            pass
         except TypeError:
             pass
