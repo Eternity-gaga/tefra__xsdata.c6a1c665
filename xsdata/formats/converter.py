@@ -285,6 +285,17 @@ class FloatConverter(Converter):
 
 
 class BytesConverter(Converter):
+
+    def serialize(self, value: bytes, **kwargs: Any) -> str:
+        fmt = kwargs.get("format")
+
+        if isinstance(value, XmlHexBinary) or fmt == "base16":
+            return base64.b16encode(value).decode()
+
+        if isinstance(value, XmlBase64Binary) or fmt == "base64":
+            return base64.b64encode(value).decode()
+
+        raise ConverterError(f"Unknown format '{fmt}'")
     def deserialize(self, value: Any, **kwargs: Any) -> bytes:
         self.validate_input_type(value, str)
 
@@ -300,17 +311,6 @@ class BytesConverter(Converter):
             raise ConverterError(f"Unknown format '{fmt}'")
         except ValueError as e:
             raise ConverterError(e)
-
-    def serialize(self, value: bytes, **kwargs: Any) -> str:
-        fmt = kwargs.get("format")
-
-        if isinstance(value, XmlHexBinary) or fmt == "base16":
-            return base64.b16encode(value).decode()
-
-        if isinstance(value, XmlBase64Binary) or fmt == "base64":
-            return base64.b64encode(value).decode()
-
-        raise ConverterError(f"Unknown format '{fmt}'")
 
 
 class DecimalConverter(Converter):
