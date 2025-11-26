@@ -11,7 +11,7 @@ from xsdata.codegen.utils import ClassUtils
 from xsdata.utils import collections
 
 
-class ValidateAttributesOverrides(RelativeHandlerInterface):
+class ValidateAttributesOverrides():
     """
     Check override attributes are valid.
 
