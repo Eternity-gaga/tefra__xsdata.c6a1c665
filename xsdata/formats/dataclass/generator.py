@@ -59,20 +59,16 @@ class DataclassGenerator(AbstractGenerator):
                 source=self.render_module(resolver, cluster),
             )
 
-    def render_package(self, classes: List[Class], module: str) -> str:
+    def render_package(self, classes: List[Class], module: str) ->str:
         """Render the source code for the __init__.py with all the imports of
         the generated class names."""
-        imports = [
-            Import(qname=obj.qname, source=obj.target_module)
-            for obj in sorted(classes, key=lambda x: x.name)
-        ]
-        DependenciesResolver.resolve_conflicts(imports, set())
-
-        output = self.env.get_template("package.jinja2").render(
-            imports=imports,
-            module=module,
-        )
-        return f"{output.strip()}\n"
+        imports = []
+        for cls in classes:
+            if cls.target_module:
+                import_path = f"from {cls.target_module} import {cls.name}"
+                imports.append(import_path)
+    
+        return "\n".join(sorted(set(imports))) + "\n"
 
     def render_module(
         self, resolver: DependenciesResolver, classes: List[Class]
