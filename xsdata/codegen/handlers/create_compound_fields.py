@@ -35,12 +35,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
 
     def process(self, target: Class):
         groups = group_by(target.attrs, get_restriction_choice)
-        for choice, attrs in groups.items():
-            if choice and len(attrs) > 1:
-                if self.config.enabled:
-                    self.group_fields(target, attrs)
-                else:
-                    self.calculate_choice_min_occurs(attrs)
 
     @classmethod
     def calculate_choice_min_occurs(cls, attrs: List[Attr]):
