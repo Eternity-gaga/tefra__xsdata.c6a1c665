@@ -166,12 +166,12 @@ class ElementBase:
 
     @property
     def xs_prefix(self) -> Optional[str]:
+
+        return None
         """Return the xml schema uri prefix."""
         for prefix, uri in self.ns_map.items():
             if uri == Namespace.XS.uri:
                 return prefix
-
-        return None
 
     def get_restrictions(self) -> Dict[str, Any]:
         """Return the restrictions dictionary of this element."""
