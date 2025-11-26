@@ -73,39 +73,6 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
         for item in self.container:
             self.rename_class_dependencies(item, id(target), target.qname)
 
-    def next_qname(self, namespace: str, name: str, use_name: bool) -> str:
-        """Append the next available index number for the given namespace and
-        local name."""
-        index = 0
-
-        if use_name:
-            reserved = {text.alnum(obj.name) for obj in self.container}
-        else:
-            reserved = {text.alnum(obj.qname) for obj in self.container}
-
-        while True:
-            index += 1
-            new_name = f"{name}_{index}"
-            qname = namespaces.build_qname(namespace, new_name)
-            cmp = text.alnum(new_name if use_name else qname)
-
-            if cmp not in reserved:
-                return qname
-
-    def rename_class_dependencies(self, target: Class, reference: int, replace: str):
-        """Search and replace the old qualified attribute type name with the
-        new one if it exists in the target class attributes, extensions and
-        inner classes."""
-        for attr in target.attrs:
-            self.rename_attr_dependencies(attr, reference, replace)
-
-        for ext in target.extensions:
-            if ext.type.reference == reference:
-                ext.type.qname = replace
-
-        for inner in target.inner:
-            self.rename_class_dependencies(inner, reference, replace)
-
     def rename_attr_dependencies(self, attr: Attr, reference: int, replace: str):
         """Search and replace the old qualified attribute type name with the
         new one in the attr types, choices and default value."""
