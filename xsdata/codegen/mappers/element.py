@@ -62,31 +62,20 @@ class ElementMapper:
                 cls.build_attribute(target, key, attr_type, namespace, Tag.ATTRIBUTE)
 
     @classmethod
-    def build_elements(
-        cls, target: Class, element: AnyElement, namespace: Optional[str]
-    ):
-        sequences = cls.sequential_groups(element)
-        for index, child in enumerate(element.children):
-            if isinstance(child, AnyElement) and child.qname:
-                if child.tail:
-                    target.mixed = True
-
-                if child.attributes or child.children:
-                    inner = cls.build_class(child, namespace)
-                    attr_type = AttrType(qname=inner.qname, forward=True)
-                    target.inner.append(inner)
-                else:
-                    attr_type = cls.build_attribute_type(child.qname, child.text)
-
-                sequence = collections.find_connected_component(sequences, index)
-                cls.build_attribute(
-                    target,
-                    child.qname,
-                    attr_type,
-                    namespace,
-                    Tag.ELEMENT,
-                    sequence + 1,
-                )
+    def build_elements(cls, target: Class, element: AnyElement, namespace:
+        Optional[str]):
+        """Process child elements and add them as attributes to the target class."""
+        groups = cls.sequential_groups(element)
+        sequence = 0
+    
+        for group in groups:
+            sequence += 1
+            for index in group:
+                child = element.children[index]
+                if isinstance(child, AnyElement) and child.qname:
+                    child_namespace = cls.select_namespace(*split_qname(child.qname), namespace)
+                    attr_type = AttrType(qname=build_qname(child_namespace, child.qname.split("}")[-1]), native=False)
+                    cls.build_attribute(target, child.qname, attr_type, namespace, Tag.ELEMENT, sequence)
 
     @classmethod
     def build_text(cls, target: Class, element: AnyElement):
