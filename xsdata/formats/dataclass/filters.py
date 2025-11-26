@@ -359,9 +359,6 @@ class Filters:
     ) -> Dict:
         """Return a metadata dictionary for the given attribute."""
 
-        if attr.is_prohibited:
-            return {"type": XmlType.IGNORE}
-
         name = namespace = None
 
         if not attr.is_nameless and attr.local_name != self.field_name(
