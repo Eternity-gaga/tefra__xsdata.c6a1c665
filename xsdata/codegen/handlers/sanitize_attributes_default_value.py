@@ -21,13 +21,6 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
 
     __slots__ = ()
 
-    def process(self, target: Class):
-        for attr in target.attrs:
-            self.process_attribute(target, attr)
-
-            for choice in attr.choices:
-                self.process_attribute(target, choice)
-
     def process_attribute(self, target: Class, attr: Attr):
         if self.should_reset_required(attr):
             attr.restrictions.min_occurs = 0
@@ -95,89 +88,6 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
                     attr.fixed = False
                     return True
         return False
-
-    @classmethod
-    def is_valid_enum_type(cls, source: Class, attr: Attr) -> bool:
-        """
-        Convert string literal default values to enumeration members
-        placeholders and return result.
-
-        The placeholders will be converted to proper references from the
-        generator filters.
-
-        Placeholder examples: Single -> @enum@qname::member_name
-        Multiple -> @enum@qname::first_member@second_member
-        """
-        assert attr.default is not None
-
-        value_members = {x.default: x.name for x in source.attrs}
-        name = value_members.get(attr.default)
-        if name:
-            attr.default = f"@enum@{source.qname}::{name}"
-            return True
-
-        names = [
-            value_members[token]
-            for token in attr.default.split()
-            if token in value_members
-        ]
-        if names:
-            attr.default = f"@enum@{source.qname}::{'@'.join(names)}"
-            return True
-
-        return False
-
-    @classmethod
-    def is_valid_native_value(cls, target: Class, attr: Attr) -> bool:
-        """
-        Return whether the default value of the given attribute can be
-        converted successfully to and from xml.
-
-        The test process for enumerations and fixed value fields are
-        strict, meaning the textual representation also needs to match
-        the original.
-        """
-        assert attr.default is not None
-
-        types = converter.sort_types(attr.native_types)
-        if not types:
-            return False
-
-        if attr.restrictions.tokens:
-            tokens = attr.default.split()
-        else:
-            tokens = [attr.default]
-
-        if len(tokens) == 1 and attr.is_enumeration and attr.restrictions.tokens:
-            attr.restrictions.tokens = False
-
-        # Enumerations are also fixed!!!
-        strict = attr.fixed
-
-        return all(
-            converter.test(
-                token,
-                types,
-                strict=strict,
-                ns_map=target.ns_map,
-                format=attr.restrictions.format,
-            )
-            for token in tokens
-        )
-
-    @classmethod
-    def should_reset_required(cls, attr: Attr) -> bool:
-        """
-        Return whether the min occurrences for the attr needs to be reset.
-
-        @Todo figure out if wildcards are supposed to be optional!
-        """
-        return (
-            not attr.is_attribute
-            and attr.default is None
-            and object in attr.native_types
-            and not attr.is_list
-        )
 
     @classmethod
     def should_reset_default(cls, attr: Attr) -> bool:
