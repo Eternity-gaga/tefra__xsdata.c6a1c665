@@ -4,9 +4,10 @@ from pathlib import Path
 
 
 @functools.lru_cache(maxsize=50)
-def package_path(package: str) -> Path:
+def package_path(package: str) ->Path:
     """Join the current working path with the package name."""
-    return Path.cwd().joinpath(package.replace(".", "/")).parent
+    """TODO: Implement this function"""
+    return Path.cwd().joinpath(package)
 
 
 @functools.lru_cache(maxsize=50)
