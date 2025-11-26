@@ -79,12 +79,6 @@ def init_config(**kwargs: Any):
         logger.info("Initializing configuration file %s", kwargs["output"])
         config = GeneratorConfig.create()
 
-    if kwargs["print"]:
-        config.write(sys.stdout, config)
-    else:
-        with file_path.open("w") as fp:
-            config.write(fp, config)
-
     handler.emit_warnings()
 
 
