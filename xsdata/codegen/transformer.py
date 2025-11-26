@@ -96,114 +96,6 @@ class SchemaTransformer:
 
     __slots__ = ("print", "config", "classes", "processed", "preloaded")
 
-    def __init__(self, print: bool, config: GeneratorConfig):
-        self.print = print
-        self.config = config
-        self.classes: List[Class] = []
-        self.processed: List[str] = []
-        self.preloaded: Dict = {}
-
-    def process(self, uris: List[str], cache: bool = False):
-        cache_file = self.get_cache_file(uris) if cache else None
-        if cache_file and cache_file.exists():
-            logger.info(f"Loading from cache {cache_file}")
-
-            self.classes = pickle.loads(cache_file.read_bytes())
-        else:
-            self.process_sources(uris)
-
-        if cache_file and not cache_file.exists():
-            cache_file.write_bytes(pickle.dumps(self.classes))
-
-        self.process_classes()
-
-    def process_sources(self, uris: List[str]):
-        sources = defaultdict(list)
-        for uri in uris:
-            tp = self.classify_resource(uri)
-            sources[tp].append(uri)
-
-        self.process_definitions(sources[TYPE_DEFINITION])
-        self.process_schemas(sources[TYPE_SCHEMA])
-        self.process_dtds(sources[TYPE_DTD])
-        self.process_xml_documents(sources[TYPE_XML])
-        self.process_json_documents(sources[TYPE_JSON])
-
-    def process_definitions(self, uris: List[str]):
-        """Process a list of wsdl resources."""
-        definitions = None
-        for uri in uris:
-            services = self.parse_definitions(uri, namespace=None)
-            if definitions is None:
-                definitions = services
-            elif services:
-                definitions.merge(services)
-
-        if definitions is not None:
-            collections.apply(definitions.schemas, self.convert_schema)
-            self.convert_definitions(definitions)
-
-    def process_schemas(self, uris: List[str]):
-        """Process a list of xsd resources."""
-        for uri in uris:
-            self.process_schema(uri)
-
-    def process_dtds(self, uris: List[str]):
-        """Process a list of dtd resources."""
-        classes: List[Class] = []
-
-        for uri in uris:
-            input_stream = self.load_resource(uri)
-            if input_stream:
-                logger.info("Parsing dtd %s", uri)
-                dtd = DtdParser.parse(input_stream, location=uri)
-
-                classes.extend(DtdMapper.map(dtd))
-
-        self.classes.extend(classes)
-
-    def process_schema(self, uri: str, namespace: Optional[str] = None):
-        """Parse and convert schema to codegen models."""
-        schema = self.parse_schema(uri, namespace)
-        if schema:
-            self.convert_schema(schema)
-
-    def process_xml_documents(self, uris: List[str]):
-        """Process a list of xml resources."""
-        classes = []
-        parser = TreeParser()
-        location = os.path.dirname(uris[0]) if uris else ""
-        for uri in uris:
-            input_stream = self.load_resource(uri)
-            if input_stream:
-                logger.info("Parsing document %s", uri)
-                any_element: AnyElement = parser.from_bytes(input_stream)
-                classes.extend(ElementMapper.map(any_element, location))
-
-        self.classes.extend(ClassUtils.reduce_classes(classes))
-
-    def process_json_documents(self, uris: List[str]):
-        """Process a list of json resources."""
-        classes = []
-        name = self.config.output.package.split(".")[-1]
-        dirname = os.path.dirname(uris[0]) if uris else ""
-
-        for uri in uris:
-            input_stream = self.load_resource(uri)
-            if input_stream:
-                try:
-                    data = json.load(io.BytesIO(input_stream))
-                    logger.info("Parsing document %s", uri)
-                    if isinstance(data, dict):
-                        data = [data]
-
-                    for obj in data:
-                        classes.extend(DictMapper.map(obj, name, dirname))
-                except ValueError as exc:
-                    logger.warning("JSON load failed for file: %s", uri, exc_info=exc)
-
-        self.classes.extend(ClassUtils.reduce_classes(classes))
-
     def process_classes(self):
         """Process the generated classes and write or print the final
         output."""
@@ -227,18 +119,59 @@ class SchemaTransformer:
         else:
             raise CodeGenerationError("Nothing to generate.")
 
-    def convert_schema(self, schema: Schema):
-        """Convert a schema instance to codegen classes and process imports to
-        other schemas."""
-        for sub in schema.included():
-            if sub.location:
-                self.process_schema(sub.location, schema.target_namespace)
+    def process_json_documents(self, uris: List[str]):
+        """Process a list of json resources."""
+        classes = []
+        name = self.config.output.package.split(".")[-1]
+        dirname = os.path.dirname(uris[0]) if uris else ""
 
-        self.classes.extend(self.generate_classes(schema))
+        for uri in uris:
+            input_stream = self.load_resource(uri)
+            if input_stream:
+                try:
+                    data = json.load(io.BytesIO(input_stream))
+                    logger.info("Parsing document %s", uri)
+                    if isinstance(data, dict):
+                        data = [data]
 
-    def convert_definitions(self, definitions: Definitions):
-        """Convert a definitions instance to codegen classes."""
-        self.classes.extend(DefinitionsMapper.map(definitions))
+                    for obj in data:
+                        classes.extend(DictMapper.map(obj, name, dirname))
+                except ValueError as exc:
+                    logger.warning("JSON load failed for file: %s", uri, exc_info=exc)
+
+        self.classes.extend(ClassUtils.reduce_classes(classes))
+
+    def load_resource(self, uri: str) -> Optional[bytes]:
+        """Read and return the contents of the given uri."""
+        if uri not in self.processed:
+            try:
+                self.processed.append(uri)
+                return self.preloaded.pop(uri, None) or opener.open(uri).read()  # nosec
+            except OSError:
+                logger.warning("Resource not found %s", uri)
+        else:
+            logger.debug("Skipping already processed: %s", uri)
+
+        return None
+
+    def parse_schema(self, uri: str, namespace: Optional[str]) -> Optional[Schema]:
+        """Parse the given schema uri and return the schema tree object."""
+        input_stream = self.load_resource(uri)
+        if input_stream is None:
+            return None
+
+        logger.info("Parsing schema %s", uri)
+        parser = SchemaParser(target_namespace=namespace, location=uri)
+        return parser.from_bytes(input_stream, Schema)
+
+    def analyze_classes(self, classes: List[Class]) -> List[Class]:
+        """Analyzer the given class list and simplify attributes and
+        extensions."""
+
+        container = ClassContainer(config=self.config)
+        container.extend(classes)
+
+        return ClassAnalyzer.process(container)
 
     def generate_classes(self, schema: Schema) -> List[Class]:
         """Convert the given schema tree to a list of classes."""
@@ -251,16 +184,6 @@ class SchemaTransformer:
             logger.info("Builder: %d main and %d inner classes", class_num, inner_num)
 
         return classes
-
-    def parse_schema(self, uri: str, namespace: Optional[str]) -> Optional[Schema]:
-        """Parse the given schema uri and return the schema tree object."""
-        input_stream = self.load_resource(uri)
-        if input_stream is None:
-            return None
-
-        logger.info("Parsing schema %s", uri)
-        parser = SchemaParser(target_namespace=namespace, location=uri)
-        return parser.from_bytes(input_stream, Schema)
 
     def parse_definitions(
         self, uri: str, namespace: Optional[str]
@@ -289,18 +212,119 @@ class SchemaTransformer:
 
         return definitions
 
-    def load_resource(self, uri: str) -> Optional[bytes]:
-        """Read and return the contents of the given uri."""
-        if uri not in self.processed:
-            try:
-                self.processed.append(uri)
-                return self.preloaded.pop(uri, None) or opener.open(uri).read()  # nosec
-            except OSError:
-                logger.warning("Resource not found %s", uri)
-        else:
-            logger.debug("Skipping already processed: %s", uri)
+    def convert_schema(self, schema: Schema):
+        """Convert a schema instance to codegen classes and process imports to
+        other schemas."""
+        for sub in schema.included():
+            if sub.location:
+                self.process_schema(sub.location, schema.target_namespace)
 
-        return None
+        self.classes.extend(self.generate_classes(schema))
+
+    def process_schema(self, uri: str, namespace: Optional[str] = None):
+        """Parse and convert schema to codegen models."""
+        schema = self.parse_schema(uri, namespace)
+        if schema:
+            self.convert_schema(schema)
+
+    def process_dtds(self, uris: List[str]):
+        """Process a list of dtd resources."""
+        classes: List[Class] = []
+
+        for uri in uris:
+            input_stream = self.load_resource(uri)
+            if input_stream:
+                logger.info("Parsing dtd %s", uri)
+                dtd = DtdParser.parse(input_stream, location=uri)
+
+                classes.extend(DtdMapper.map(dtd))
+
+        self.classes.extend(classes)
+
+    def process_sources(self, uris: List[str]):
+        sources = defaultdict(list)
+        for uri in uris:
+            tp = self.classify_resource(uri)
+            sources[tp].append(uri)
+
+        self.process_definitions(sources[TYPE_DEFINITION])
+        self.process_schemas(sources[TYPE_SCHEMA])
+        self.process_dtds(sources[TYPE_DTD])
+        self.process_xml_documents(sources[TYPE_XML])
+        self.process_json_documents(sources[TYPE_JSON])
+
+    def __init__(self, print: bool, config: GeneratorConfig):
+        self.print = print
+        self.config = config
+        self.classes: List[Class] = []
+        self.processed: List[str] = []
+        self.preloaded: Dict = {}
+
+    def convert_definitions(self, definitions: Definitions):
+        """Convert a definitions instance to codegen classes."""
+        self.classes.extend(DefinitionsMapper.map(definitions))
+
+    def process(self, uris: List[str], cache: bool = False):
+        cache_file = self.get_cache_file(uris) if cache else None
+        if cache_file and cache_file.exists():
+            logger.info(f"Loading from cache {cache_file}")
+
+            self.classes = pickle.loads(cache_file.read_bytes())
+        else:
+            self.process_sources(uris)
+
+        if cache_file and not cache_file.exists():
+            cache_file.write_bytes(pickle.dumps(self.classes))
+
+        self.process_classes()
+
+    def process_schemas(self, uris: List[str]):
+        """Process a list of xsd resources."""
+        for uri in uris:
+            self.process_schema(uri)
+
+    def process_definitions(self, uris: List[str]):
+        """Process a list of wsdl resources."""
+        definitions = None
+        for uri in uris:
+            services = self.parse_definitions(uri, namespace=None)
+            if definitions is None:
+                definitions = services
+            elif services:
+                definitions.merge(services)
+
+        if definitions is not None:
+            collections.apply(definitions.schemas, self.convert_schema)
+            self.convert_definitions(definitions)
+
+    @classmethod
+    def get_cache_file(cls, uris: List[str]) -> Path:
+        key = hashlib.md5("".join(uris).encode()).hexdigest()
+        tempdir = tempfile.gettempdir()
+        return Path(tempdir).joinpath(f"{key}.cache")
+
+    def process_xml_documents(self, uris: List[str]):
+        """Process a list of xml resources."""
+        classes = []
+        parser = TreeParser()
+        location = os.path.dirname(uris[0]) if uris else ""
+        for uri in uris:
+            input_stream = self.load_resource(uri)
+            if input_stream:
+                logger.info("Parsing document %s", uri)
+                any_element: AnyElement = parser.from_bytes(input_stream)
+                classes.extend(ElementMapper.map(any_element, location))
+
+        self.classes.extend(ClassUtils.reduce_classes(classes))
+
+    def count_classes(self, classes: List[Class]) -> Tuple[int, int]:
+        """Return a tuple of counters for the main and inner classes."""
+        main = len(classes)
+        inner = 0
+        for cls in classes:
+            inner += sum(self.count_classes(cls.inner))
+
+        return main, inner
 
     def classify_resource(self, uri: str) -> int:
         """Detect the resource type by the uri extension or the file
@@ -321,27 +345,3 @@ class SchemaTransformer:
                     return supported_type.id
 
         return TYPE_UNKNOWN
-
-    def analyze_classes(self, classes: List[Class]) -> List[Class]:
-        """Analyzer the given class list and simplify attributes and
-        extensions."""
-
-        container = ClassContainer(config=self.config)
-        container.extend(classes)
-
-        return ClassAnalyzer.process(container)
-
-    def count_classes(self, classes: List[Class]) -> Tuple[int, int]:
-        """Return a tuple of counters for the main and inner classes."""
-        main = len(classes)
-        inner = 0
-        for cls in classes:
-            inner += sum(self.count_classes(cls.inner))
-
-        return main, inner
-
-    @classmethod
-    def get_cache_file(cls, uris: List[str]) -> Path:
-        key = hashlib.md5("".join(uris).encode()).hexdigest()
-        tempdir = tempfile.gettempdir()
-        return Path(tempdir).joinpath(f"{key}.cache")
