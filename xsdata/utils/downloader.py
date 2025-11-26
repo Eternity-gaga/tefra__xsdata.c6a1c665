@@ -88,18 +88,6 @@ class Downloader:
                     self.base_path = Path(common_path)
                     logger.info("Adjusting base path to %s", self.base_path)
 
-    def adjust_imports(self, path: Path, content: str) -> str:
-        """Try to adjust the import locations for external locations that are
-        not relative to the first requested uri."""
-        matches = re.findall(r"ocation=\"(.*)\"", content)
-        for match in matches:
-            if isinstance(self.downloaded.get(match), Path):
-                location = os.path.relpath(self.downloaded[match], path)
-                replace = str(location).replace("\\", "/")
-                content = content.replace(f'ocation="{match}"', f'ocation="{replace}"')
-
-        return content
-
     def write_file(self, uri: str, location: Optional[str], content: str):
         """
         Write the given uri and it's content according to the base path and if
