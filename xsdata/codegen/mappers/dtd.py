@@ -106,7 +106,6 @@ class DtdMapper:
     @classmethod
     def build_mixed_content(cls, target: Class, content: DtdContent):
         if content.left and content.left.type == DtdContentType.PCDATA:
-            target.mixed = True
             content.left = None
         elif content.right and content.right.type == DtdContentType.PCDATA:
             target.mixed = True
