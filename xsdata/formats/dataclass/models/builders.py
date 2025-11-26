@@ -62,8 +62,6 @@ class XmlMetaBuilder:
     def build(self, clazz: Type, parent_namespace: Optional[str]) -> XmlMeta:
         """Build the binding metadata for a dataclass and its fields."""
         self.class_type.verify_model(clazz)
-
-        meta = self.build_class_meta(clazz, parent_namespace)
         class_vars = self.build_vars(
             clazz,
             meta.namespace,
