@@ -315,13 +315,6 @@ class XmlVarBuilder:
         wildcards = []
         self.index += 1
         cur_index = self.index
-        for choice in self.build_choices(
-            name, choices, origin, globalns, parent_namespace
-        ):
-            if choice.is_element:
-                elements[choice.qname] = choice
-            else:  # choice.is_wildcard:
-                wildcards.append(choice)
 
         return XmlVar(
             index=cur_index,
