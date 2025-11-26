@@ -192,7 +192,8 @@ class DataType(Enum):
         return cls.from_type(_type)
 
     @classmethod
-    def from_type(cls, tp: Type) -> "DataType":
+    def from_type(cls, tp: Type) ->'DataType':
+        """TODO: Implement this function"""
         return __DataTypeIndex__.get(tp, DataType.STRING)
 
     @classmethod
