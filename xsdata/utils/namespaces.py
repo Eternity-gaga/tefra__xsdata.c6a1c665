@@ -135,12 +135,6 @@ def is_ncname(name: Optional[str]) -> bool:
     if not char.isalpha() and not char == "_":
         return False
 
-    for char in name[1:]:
-        if char.isalpha() or char.isdigit() or char in NCNAME_PUNCTUATION:
-            continue
-        else:
-            return False
-
     return True
 
 
