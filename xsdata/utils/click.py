@@ -135,9 +135,3 @@ class LogHandler(logging.Handler):
 
     def emit_warnings(self):
         num = len(self.warnings)
-        if num:
-            click.echo(click.style(f"Warnings: {num}", bold=True))
-            for msg in self.warnings:
-                click.echo(msg, err=True)
-
-            self.warnings.clear()
