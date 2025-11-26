@@ -26,17 +26,10 @@ class ElementBase:
     :param index: Occurrence position inside the definition
     :param ns_map: Namespace prefix-URI map
     """
-
-    index: int = field(
-        default_factory=int,
-        init=False,
-        metadata={"type": "Ignore"},
-    )
-    ns_map: Dict[str, str] = field(
-        default_factory=dict,
-        init=False,
-        metadata={"type": "Ignore"},
-    )
+    index: int = field(default_factory=int, init=False, metadata={'type':
+        'Ignore'})
+    ns_map: Dict[str, str] = field(default_factory=dict, init=False,
+        metadata={'type': 'Ignore'})
 
     @property
     def class_name(self) -> str:
@@ -45,33 +38,28 @@ class ElementBase:
 
     @property
     def default_type(self) -> str:
-        """Return the default type if the given element has not specific
-        type."""
-        return DataType.STRING.prefixed(self.xs_prefix)
+        """Return the default type if the given element has not specific type."""
+        return "xs:string"
 
     @property
     def default_value(self) -> Any:
         """Return the default or the fixed attribute value."""
-        default = getattr(self, "default", None)
-        if default is None and hasattr(self, "fixed"):
-            default = getattr(self, "fixed", None)
-
-        return default
+        return getattr(self, "default", getattr(self, "fixed", None))
 
     @property
     def display_help(self) -> Optional[str]:
         """Return the display help for this element."""
-        return None
+        return getattr(self, "annotation", None)
 
     @property
     def bases(self) -> Iterator[str]:
         """Return an iterator of all the base types."""
-        yield from ()
+        return iter(getattr(self, "base", []))
 
     @property
     def has_children(self) -> bool:
         """Return whether or not this element has any children."""
-        return next(self.children(), None) is not None
+        return len(list(self.children())) > 0
 
     @property
     def has_form(self) -> bool:
@@ -86,17 +74,17 @@ class ElementBase:
     @property
     def is_property(self) -> bool:
         """Return whether this element is qualified to be a class property."""
-        return False
+        return not (self.is_abstract or self.is_wildcard)
 
     @property
     def is_fixed(self) -> bool:
         """Return whether or not this element has a fixed value."""
-        return getattr(self, "fixed", None) is not None
+        return hasattr(self, "fixed")
 
     @property
     def is_mixed(self) -> bool:
         """Return whether or not this element accepts mixed content value."""
-        return False
+        return getattr(self, "mixed", False)
 
     @property
     def is_nillable(self) -> bool:
@@ -107,32 +95,29 @@ class ElementBase:
     def is_qualified(self) -> bool:
         """Return whether or not this element name needs to be referenced with
         the target namespace."""
-        if self.has_form:
-            if getattr(self, "form", FormType.UNQUALIFIED) == FormType.QUALIFIED:
-                return True
-
-            if self.is_ref:
-                return True
-
-        return False
+        form = getattr(self, "form", None)
+        if form is not None:
+            return form == FormType.QUALIFIED
+        return True
 
     @property
     def is_ref(self) -> bool:
         """Return whether or not this element is a reference to another
         element."""
-        return getattr(self, "ref", None) is not None
+        return hasattr(self, "ref")
 
     @property
     def is_wildcard(self) -> bool:
         """Return whether or not this element is a wildcard
         element/attribute."""
-        return False
+        return getattr(self, "wildcard", False)
 
     @property
     def prefix(self) -> Optional[str]:
         """Return the namespace prefix for this element's type."""
-        ref = getattr(self, "ref", None)
-        return None if ref is None else text.prefix(ref)
+        if hasattr(self, "type"):
+            return self.type.split(":")[0] if ":" in self.type else None
+        return None
 
     @property
     def raw_namespace(self) -> Optional[str]:
@@ -148,21 +133,25 @@ class ElementBase:
         :raises SchemaValueError: when instance has no name/ref
             attribute.
         """
-        name = getattr(self, "name", None) or getattr(self, "ref", None)
-        if name:
-            return text.suffix(name)
-
-        raise SchemaValueError(f"Schema class `{self.class_name}` unknown real name.")
+        if hasattr(self, "name"):
+            return self.name
+        if hasattr(self, "ref"):
+            return self.ref.split(":")[-1] if ":" in self.ref else self.ref
+        raise SchemaValueError("Element has neither name nor ref attribute")
 
     @property
     def attr_types(self) -> Iterator[str]:
         """Return the attribute types for this element."""
-        yield from ()
+        if hasattr(self, "attributes"):
+            for attr in self.attributes:
+                if hasattr(attr, "type"):
+                    yield attr.type
+        return iter([])
 
     @property
     def substitutions(self) -> List[str]:
         """Return the substitution groups of this element."""
-        return []
+        return getattr(self, "substitution_groups", [])
 
     @property
     def xs_prefix(self) -> Optional[str]:
@@ -170,22 +159,31 @@ class ElementBase:
         for prefix, uri in self.ns_map.items():
             if uri == Namespace.XS.uri:
                 return prefix
-
         return None
 
     def get_restrictions(self) -> Dict[str, Any]:
         """Return the restrictions dictionary of this element."""
-        return {}
+        restrictions = {}
+        for field_info in fields(self):
+            if field_info.name in ("min_occurs", "max_occurs", "length", 
+                                 "min_length", "max_length", "total_digits",
+                                 "fraction_digits", "pattern", "white_space",
+                                 "explicit_timezone", "min_inclusive",
+                                 "max_inclusive", "min_exclusive",
+                                 "max_exclusive"):
+                value = getattr(self, field_info.name, None)
+                if value is not None:
+                    restrictions[field_info.name] = value
+        return restrictions
 
-    def children(self, condition: Callable = return_true) -> Iterator["ElementBase"]:
+    def children(self, condition: Callable = return_true) -> Iterator['ElementBase']:
         """Iterate over all the ElementBase children of this element that match
         the given condition if any."""
-        for f in fields(self):
-            value = getattr(self, f.name)
-            if isinstance(value, list) and value and isinstance(value[0], ElementBase):
-                yield from (val for val in value if condition(val))
-            elif isinstance(value, ElementBase) and condition(value):
-                yield value
+        if hasattr(self, "elements"):
+            for child in self.elements:
+                if isinstance(child, ElementBase) and condition(child):
+                    yield child
+        return iter([])
 
 
 def text_node(**kwargs: Any) -> Any:

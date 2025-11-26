@@ -20,8 +20,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
     __slots__ = ()
 
     def process(self, target: Class):
-        if target.is_enumeration:
-            return
 
         groups = self.group_repeating_attrs(target)
         if groups:
@@ -87,15 +85,15 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
 
             pos = collections.find(attrs, attr)
             if pos == -1:
-                attr.restrictions.choice = (group * -1) - 1
-                attrs.append(attr)
-            else:
                 existing = attrs[pos]
                 assert existing.restrictions.min_occurs is not None
                 assert existing.restrictions.max_occurs is not None
 
                 existing.restrictions.min_occurs += attr.restrictions.min_occurs or 0
                 existing.restrictions.max_occurs += attr.restrictions.max_occurs or 0
+            else:
+                attr.restrictions.choice = (group * -1) - 1
+                attrs.append(attr)
 
         return attrs
 
