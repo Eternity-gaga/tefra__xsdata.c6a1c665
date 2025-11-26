@@ -456,9 +456,6 @@ class XmlTime(NamedTuple):
     def __lt__(self, other: Any) -> bool:
         return cmp(self, other, operator.lt)
 
-    def __le__(self, other: Any) -> bool:
-        return cmp(self, other, operator.le)
-
     def __gt__(self, other: Any) -> bool:
         return cmp(self, other, operator.gt)
 
