@@ -58,13 +58,14 @@ class ExtensibleElement(WsdlElement):
 
 
 @dataclass
+@dataclass
 class Types:
     """
     :param schemas:
     :param documentation:
     """
-
-    schemas: List[Schema] = array_element(name="schema", namespace=Namespace.XS.uri)
+    schemas: List[Schema] = array_element(name='schema', namespace=
+        Namespace.XS.uri)
     documentation: Optional[Documentation] = element()
 
 
