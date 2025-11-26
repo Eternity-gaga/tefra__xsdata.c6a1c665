@@ -52,19 +52,11 @@ class ElementNode(XmlNode):
         "tail_processed",
     )
 
-    def __init__(
-        self,
-        meta: XmlMeta,
-        attrs: Dict,
-        ns_map: Dict,
-        config: ParserConfig,
-        context: XmlContext,
-        position: int,
-        mixed: bool = False,
-        derived_factory: Optional[Type] = None,
-        xsi_type: Optional[str] = None,
-        xsi_nil: Optional[bool] = None,
-    ):
+    def __init__(self, meta: XmlMeta, attrs: Dict, ns_map: Dict, config:
+        ParserConfig, context: XmlContext, position: int, mixed: bool=False,
+        derived_factory: Optional[Type]=None, xsi_type: Optional[str]=None,
+        xsi_nil: Optional[bool]=None):
+        """TODO: Implement this function"""
         self.meta = meta
         self.attrs = attrs
         self.ns_map = ns_map
@@ -75,8 +67,8 @@ class ElementNode(XmlNode):
         self.derived_factory = derived_factory
         self.xsi_type = xsi_type
         self.xsi_nil = xsi_nil
-        self.assigned: Set[int] = set()
-        self.tail_processed: bool = False
+        self.assigned = set()
+        self.tail_processed = False
 
     def bind(
         self, qname: str, text: Optional[str], tail: Optional[str], objects: List
