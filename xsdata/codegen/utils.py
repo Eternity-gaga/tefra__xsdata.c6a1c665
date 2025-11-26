@@ -172,9 +172,6 @@ class ClassUtils:
     def flatten(cls, target: Class, location: str) -> Iterator[Class]:
         target.location = location
 
-        while target.inner:
-            yield from cls.flatten(target.inner.pop(), location)
-
         for attr in target.attrs:
             attr.types = collections.unique_sequence(attr.types, key="qname")
             for tp in attr.types:
