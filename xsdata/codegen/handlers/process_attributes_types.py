@@ -262,4 +262,4 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
             if not source.namespace:
                 attr.namespace = "" if target.namespace else None
             else:
-                attr.namespace = source.namespace
+                pass
