@@ -273,12 +273,12 @@ class ClassUtils:
         derived from xs:attribute.
         """
         if a.tag == b.tag and (a.namespace or b.namespace):
+            change = b if b.is_attribute else a
+            change.name = f"{change.name}_{change.tag}"
+        else:
             change = b if b.namespace else a
             assert change.namespace is not None
             change.name = f"{namespaces.clean_uri(change.namespace)}_{change.name}"
-        else:
-            change = b if b.is_attribute else a
-            change.name = f"{change.name}_{change.tag}"
 
     @classmethod
     def rename_attributes_by_index(cls, attrs: List[Attr], rename: List[Attr]):
