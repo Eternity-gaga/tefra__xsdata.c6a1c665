@@ -103,9 +103,6 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
             if ext.type.reference == reference:
                 ext.type.qname = replace
 
-        for inner in target.inner:
-            self.rename_class_dependencies(inner, reference, replace)
-
     def rename_attr_dependencies(self, attr: Attr, reference: int, replace: str):
         """Search and replace the old qualified attribute type name with the
         new one in the attr types, choices and default value."""
