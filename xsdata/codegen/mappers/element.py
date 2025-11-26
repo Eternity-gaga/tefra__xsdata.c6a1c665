@@ -95,7 +95,7 @@ class ElementMapper:
             cls.build_attribute(target, "value", attr_type, None, Tag.SIMPLE_TYPE)
 
             if any(attr.tag == Tag.ELEMENT for attr in target.attrs):
-                target.mixed = True
+                pass
 
     @classmethod
     def build_attribute_type(cls, qname: str, value: Any) -> AttrType:
