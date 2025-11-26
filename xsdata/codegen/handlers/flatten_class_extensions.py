@@ -77,11 +77,11 @@ class FlattenClassExtensions(RelativeHandlerInterface):
         elif source.is_simple_type:
             self.merge_enumeration_types(source, target)
         elif len(target.attrs) == 1:
-            self.set_default_value(source, target)
-        else:
             # We can't subclass and override the value field
             # the target enumeration, mypy doesn't play nicely.
             target.attrs.clear()
+        else:
+            self.set_default_value(source, target)
 
         if ext and target.is_enumeration:
             target.extensions.remove(ext)
