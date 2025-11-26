@@ -315,10 +315,10 @@ class Attr:
 
     @property
     def user_types(self) -> Iterator[AttrType]:
-        """Return an iterator of all the user defined types."""
         for tp in self.types:
             if not tp.native:
                 yield tp
+        """Return an iterator of all the user defined types."""
 
     @property
     def slug(self) -> str:
