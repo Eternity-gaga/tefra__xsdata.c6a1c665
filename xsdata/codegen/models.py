@@ -222,18 +222,75 @@ class Attr:
     help: Optional[str] = field(default=None, compare=False)
     restrictions: Restrictions = field(default_factory=Restrictions, compare=False)
 
-    def __post_init__(self):
-        self.local_name = self.name
+    @property
+    def is_any_type(self) -> bool:
+        return any(tp is object for tp in self.get_native_types())
 
     @property
-    def key(self) -> str:
-        return f"{self.tag}.{self.namespace}.{self.local_name}"
+    def is_nameless(self) -> bool:
+        """Return whether this attribute has a local name that will be used
+        during parsing/serialization."""
+        return self.tag not in (Tag.ATTRIBUTE, Tag.ELEMENT)
+
+    @property
+    def is_group(self) -> bool:
+        """Return whether this attribute is derived from an xs:group or
+        xs:attributeGroup."""
+        return self.tag in (Tag.ATTRIBUTE_GROUP, Tag.GROUP)
+
+    @property
+    def slug(self) -> str:
+        return text.alnum(self.name)
+
+    @property
+    def user_types(self) -> Iterator[AttrType]:
+        """Return an iterator of all the user defined types."""
+        for tp in self.types:
+            if not tp.native:
+                yield tp
+
+    @property
+    def is_factory(self) -> bool:
+        """Return whether this attribute is a list of items or a mapping."""
+        return self.is_list or self.is_dict or self.is_tokens
+
+    def clone(self) -> "Attr":
+        """Return a deep cloned instance."""
+        return replace(
+            self,
+            types=[x.clone() for x in self.types],
+            restrictions=self.restrictions.clone(),
+        )
+
+    def __post_init__(self):
+        self.local_name = self.name
 
     @property
     def is_attribute(self) -> bool:
         """Return whether this attribute is derived from an xs:attribute or
         xs:anyAttribute."""
         return self.tag in (Tag.ATTRIBUTE, Tag.ANY_ATTRIBUTE)
+
+    @property
+    def is_xsi_type(self) -> bool:
+        """Return whether this attribute qualified name is equal to
+        xsi:type."""
+        return self.namespace == Namespace.XSI.uri and self.name == "type"
+
+    @property
+    def is_nillable(self) -> bool:
+        return self.restrictions.nillable is True
+
+    @property
+    def xml_type(self) -> Optional[str]:
+        """Return the xml node type this attribute is mapped to."""
+        return xml_type_map.get(self.tag)
+
+    def get_native_types(self) -> Iterator[Type]:
+        for tp in self.types:
+            datatype = tp.datatype
+            if datatype:
+                yield datatype.type
 
     @property
     def is_enumeration(self) -> bool:
@@ -246,40 +303,23 @@ class Attr:
         return self.tag == Tag.ANY_ATTRIBUTE
 
     @property
-    def is_factory(self) -> bool:
-        """Return whether this attribute is a list of items or a mapping."""
-        return self.is_list or self.is_dict or self.is_tokens
-
-    @property
-    def is_group(self) -> bool:
-        """Return whether this attribute is derived from an xs:group or
-        xs:attributeGroup."""
-        return self.tag in (Tag.ATTRIBUTE_GROUP, Tag.GROUP)
-
-    @property
-    def is_list(self) -> bool:
-        """Return whether this attribute is a list of values."""
-        return self.restrictions.is_list
-
-    @property
-    def is_prohibited(self) -> bool:
-        """Return whether this attribute is prohibited."""
-        return self.restrictions.is_prohibited
-
-    @property
-    def is_nameless(self) -> bool:
-        """Return whether this attribute has a local name that will be used
-        during parsing/serialization."""
-        return self.tag not in (Tag.ATTRIBUTE, Tag.ELEMENT)
-
-    @property
-    def is_nillable(self) -> bool:
-        return self.restrictions.nillable is True
-
-    @property
     def is_optional(self) -> bool:
         """Return whether this attribute is not required."""
         return self.restrictions.is_optional
+
+    @property
+    def is_tokens(self) -> bool:
+        """Return whether this attribute is a list of values."""
+        return self.restrictions.tokens is True
+
+    @property
+    def key(self) -> str:
+        return f"{self.tag}.{self.namespace}.{self.local_name}"
+
+    @property
+    def native_types(self) -> List[Type]:
+        """Return a list of all builtin data types."""
+        return list(set(self.get_native_types()))
 
     @property
     def is_suffix(self) -> bool:
@@ -288,60 +328,20 @@ class Attr:
         return self.index == sys.maxsize
 
     @property
-    def is_xsi_type(self) -> bool:
-        """Return whether this attribute qualified name is equal to
-        xsi:type."""
-        return self.namespace == Namespace.XSI.uri and self.name == "type"
-
-    @property
-    def is_tokens(self) -> bool:
-        """Return whether this attribute is a list of values."""
-        return self.restrictions.tokens is True
-
-    @property
     def is_wildcard(self) -> bool:
         """Return whether this attribute is derived from xs:anyAttribute or
         xs:any."""
         return self.tag in (Tag.ANY_ATTRIBUTE, Tag.ANY)
 
     @property
-    def is_any_type(self) -> bool:
-        return any(tp is object for tp in self.get_native_types())
+    def is_prohibited(self) -> bool:
+        """Return whether this attribute is prohibited."""
+        return self.restrictions.is_prohibited
 
     @property
-    def native_types(self) -> List[Type]:
-        """Return a list of all builtin data types."""
-        return list(set(self.get_native_types()))
-
-    @property
-    def user_types(self) -> Iterator[AttrType]:
-        """Return an iterator of all the user defined types."""
-        for tp in self.types:
-            if not tp.native:
-                yield tp
-
-    @property
-    def slug(self) -> str:
-        return text.alnum(self.name)
-
-    @property
-    def xml_type(self) -> Optional[str]:
-        """Return the xml node type this attribute is mapped to."""
-        return xml_type_map.get(self.tag)
-
-    def clone(self) -> "Attr":
-        """Return a deep cloned instance."""
-        return replace(
-            self,
-            types=[x.clone() for x in self.types],
-            restrictions=self.restrictions.clone(),
-        )
-
-    def get_native_types(self) -> Iterator[Type]:
-        for tp in self.types:
-            datatype = tp.datatype
-            if datatype:
-                yield datatype.type
+    def is_list(self) -> bool:
+        """Return whether this attribute is a list of values."""
+        return self.restrictions.is_list
 
 
 @dataclass(unsafe_hash=True)
