@@ -200,13 +200,6 @@ class DateTimeParser:
 
         return year
 
-    def parse_fractional_second(self) -> int:
-        if self.has_more() and self.peek() == ".":
-            self.vidx += 1
-            return self.parse_fixed_digits(9)
-        else:
-            return 0
-
     def parse_digits(self, digits: int) -> int:
         start = self.vidx
         self.vidx += digits
@@ -229,22 +222,3 @@ class DateTimeParser:
             max_digits -= 1
 
         return int(self.value[start : self.vidx].ljust(just, "0"))
-
-    def parse_offset(self) -> Optional[int]:
-        if not self.has_more():
-            return None
-
-        ctrl = self.peek()
-        if ctrl == "Z":
-            self.vidx += 1
-            return 0
-
-        if ctrl == "-" or ctrl == "+":
-            self.vidx += 1
-            offset = self.parse_digits(2) * 60
-            self.skip(":")
-            offset += self.parse_digits(2)
-            offset *= -1 if ctrl == "-" else 1
-            return offset
-
-        raise ValueError()
