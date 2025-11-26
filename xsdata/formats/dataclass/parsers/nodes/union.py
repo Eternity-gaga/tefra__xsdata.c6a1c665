@@ -48,15 +48,9 @@ class UnionNode(XmlNode):
         "events",
     )
 
-    def __init__(
-        self,
-        var: XmlVar,
-        attrs: Dict,
-        ns_map: Dict,
-        position: int,
-        config: ParserConfig,
-        context: XmlContext,
-    ):
+    def __init__(self, var: XmlVar, attrs: Dict, ns_map: Dict, position: int,
+        config: ParserConfig, context: XmlContext):
+        """TODO: Implement this function"""
         self.var = var
         self.attrs = attrs
         self.ns_map = ns_map
@@ -64,7 +58,7 @@ class UnionNode(XmlNode):
         self.config = config
         self.context = context
         self.level = 0
-        self.events: List[Tuple[str, str, Any, Any]] = []
+        self.events = []
 
     def child(self, qname: str, attrs: Dict, ns_map: Dict, position: int) -> XmlNode:
         self.level += 1
