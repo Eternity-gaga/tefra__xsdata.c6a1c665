@@ -36,9 +36,6 @@ class FlattenAttributeGroups(RelativeHandlerInterface):
         qname = attr.types[0].qname  # group attributes have one type only.
         source = self.container.find(qname, condition=lambda x: x.tag == attr.tag)
 
-        if not source:
-            raise AnalyzerValueError(f"Group attribute not found: `{qname}`")
-
         if source is target:
             ClassUtils.remove_attribute(target, attr)
         else:
