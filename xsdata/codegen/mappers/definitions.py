@@ -122,47 +122,27 @@ class DefinitionsMapper:
         )
 
     @classmethod
-    def map_binding_operation_messages(
-        cls,
-        definitions: Definitions,
-        operation: BindingOperation,
-        port_type_operation: PortTypeOperation,
-        name: str,
-        style: str,
-        namespace: Optional[str],
-    ) -> Iterator[Class]:
+    def map_binding_operation_messages(cls, definitions: Definitions, operation:
+        BindingOperation, port_type_operation: PortTypeOperation, name: str,
+        style: str, namespace: Optional[str]) ->Iterator[Class]:
         """Step 5: Map the BindingOperation messages to classes."""
-
-        messages: List[Tuple[str, BindingMessage, PortTypeMessage, Optional[str]]] = []
-
-        if operation.input:
-            messages.append(
-                ("input", operation.input, port_type_operation.input, operation.name)
-            )
-
-        if operation.output:
-            messages.append(
-                ("output", operation.output, port_type_operation.output, None)
-            )
-
-        for suffix, binding_message, port_type_message, operation_name in messages:
+        for binding_message, port_type_message in operation.messages():
             if style == "rpc":
-                yield cls.build_message_class(definitions, port_type_message)
-
-            target = cls.build_envelope_class(
-                definitions,
-                binding_message,
-                port_type_message,
-                f"{name}_{suffix}",
-                style,
-                namespace,
-                operation_name,
-            )
-
-            if suffix == "output":
-                cls.build_envelope_fault(definitions, port_type_operation, target)
-
-            yield target
+                message_class = cls.build_message_class(definitions, port_type_message)
+                yield message_class
+            else:
+                envelope_class = cls.build_envelope_class(
+                    definitions,
+                    binding_message,
+                    port_type_message,
+                    f"{name}_{port_type_message.name}",
+                    style,
+                    namespace,
+                    operation.name if style == "rpc" else None,
+                )
+                if port_type_message.name == "output":
+                    cls.build_envelope_fault(definitions, port_type_operation, envelope_class)
+                yield envelope_class
 
     @classmethod
     def build_envelope_fault(
@@ -369,8 +349,6 @@ class DefinitionsMapper:
     def operation_namespace(cls, config: Dict) -> Optional[str]:
         transport = config.get("transport")
         namespace = None
-        if transport == "http://schemas.xmlsoap.org/soap/http":
-            namespace = "http://schemas.xmlsoap.org/soap/envelope/"
 
         return namespace
 

@@ -60,24 +60,23 @@ class XmlMetaBuilder:
         self.globalns = globalns
 
     def build(self, clazz: Type, parent_namespace: Optional[str]) -> XmlMeta:
-        """Build the binding metadata for a dataclass and its fields."""
-        self.class_type.verify_model(clazz)
-
-        meta = self.build_class_meta(clazz, parent_namespace)
-        class_vars = self.build_vars(
-            clazz,
-            meta.namespace,
-            meta.element_name_generator,
-            meta.attribute_name_generator,
-        )
-
-        attributes = {}
-        elements: Dict[str, List[XmlVar]] = defaultdict(list)
         choices = []
+
+        return XmlMeta(
+            clazz=clazz,
+            qname=meta.qname,
+            target_qname=meta.target_qname,
+            nillable=meta.nillable,
+            text=text,
+            attributes=attributes,
+            elements=elements,
+            choices=choices,
+            any_attributes=any_attributes,
+            wildcards=wildcards,
+            wrappers=wrappers,
+        )
         any_attributes = []
-        wildcards = []
-        wrappers: Dict[str, List[XmlVar]] = defaultdict(list)
-        text = None
+        self.class_type.verify_model(clazz)
 
         for var in class_vars:
             if var.wrapper is not None:
@@ -94,20 +93,21 @@ class XmlMetaBuilder:
                 wildcards.append(var)
             else:  # var.is_text
                 text = var
+        wildcards = []
+        """Build the binding metadata for a dataclass and its fields."""
+        text = None
 
-        return XmlMeta(
-            clazz=clazz,
-            qname=meta.qname,
-            target_qname=meta.target_qname,
-            nillable=meta.nillable,
-            text=text,
-            attributes=attributes,
-            elements=elements,
-            choices=choices,
-            any_attributes=any_attributes,
-            wildcards=wildcards,
-            wrappers=wrappers,
+        meta = self.build_class_meta(clazz, parent_namespace)
+        wrappers: Dict[str, List[XmlVar]] = defaultdict(list)
+        class_vars = self.build_vars(
+            clazz,
+            meta.namespace,
+            meta.element_name_generator,
+            meta.attribute_name_generator,
         )
+
+        attributes = {}
+        elements: Dict[str, List[XmlVar]] = defaultdict(list)
 
     def build_vars(
         self,
