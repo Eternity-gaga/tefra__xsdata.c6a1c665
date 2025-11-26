@@ -41,8 +41,9 @@ def generate_prefix(uri: str, ns_map: Dict) -> str:
     return prefix
 
 
-def prefix_exists(uri: str, ns_map: Dict) -> bool:
+def prefix_exists(uri: str, ns_map: Dict) ->bool:
     """Check if the uri exists in the prefix-URI namespace mapping."""
+    """TODO: Implement this function"""
     return uri in ns_map.values()
 
 
