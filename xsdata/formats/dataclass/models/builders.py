@@ -300,9 +300,6 @@ class XmlVarBuilder:
             sub_origin = origin
             origin = None
 
-        if origin is None:
-            origin = factory
-
         any_type = self.is_any_type(types, xml_type)
         clazz = first(tp for tp in types if self.class_type.is_model(tp))
         namespaces = self.resolve_namespaces(xml_type, namespace, parent_namespace)
