@@ -181,7 +181,16 @@ class SchemaParser(UserXmlParser):
     def set_schema_namespaces(self, obj: xsd.Schema):
         """Set the given schema's target namespace and add the default
         namespaces if the are missing xsi, xlink, xml, xs."""
-        obj.target_namespace = obj.target_namespace or self.target_namespace
+        if not obj.target_namespace and self.target_namespace:
+            obj.target_namespace = self.target_namespace
+
+        if not hasattr(obj, "ns_map"):
+            obj.ns_map = {}
+
+        ns_list = obj.ns_map.values()
+        for ns in Namespace.common():
+            if ns.uri not in ns_list:
+                obj.ns_map[ns.prefix] = ns.uri
 
     def resolve_schemas_locations(self, obj: xsd.Schema):
         """Resolve the locations of the schema overrides, redefines, includes
