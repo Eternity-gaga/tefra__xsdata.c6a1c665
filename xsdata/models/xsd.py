@@ -318,10 +318,6 @@ class Attribute(AnnotationBase):
             yield DataType.STRING.prefixed(self.xs_prefix)
 
     @property
-    def is_property(self) -> bool:
-        return True
-
-    @property
     def attr_types(self) -> Iterator[str]:
         if self.simple_type:
             yield from self.simple_type.attr_types
@@ -329,11 +325,6 @@ class Attribute(AnnotationBase):
             yield self.type
         elif self.ref:
             yield self.ref
-
-    @property
-    def default_type(self) -> str:
-        datatype = DataType.STRING if self.fixed else DataType.ANY_SIMPLE_TYPE
-        return datatype.prefixed(self.xs_prefix)
 
     def get_restrictions(self) -> Dict[str, Anything]:
         if self.use == UseType.REQUIRED:
