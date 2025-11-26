@@ -571,44 +571,36 @@ class Filters:
 
     def format_docstring(self, doc_string: str, level: int) -> str:
         """Format doc strings."""
-        sep_pos = doc_string.rfind('"""')
-        if sep_pos == -1:
+        if not doc_string:
             return ""
-
-        content = doc_string[:sep_pos]
-        params = doc_string[sep_pos + 3 :].strip()
-
-        if content.strip() == '"""' and not params:
-            return ""
-
-        content += ' """' if content.endswith('"') else '"""'
-
-        max_length = self.max_line_length - level * 4
-        configurator = configuration.Configurater(
-            [
-                "--wrap-summaries",
-                str(max_length - 3),
-                "--wrap-descriptions",
-                str(max_length - 7),
-                "--make-summary-multi-line",
-            ]
-        )
-        configurator.do_parse_arguments()
-        formatter = format.Formatter(
-            configurator.args,
-            sys.stderr,
-            sys.stdin,
-            sys.stdout,
-        )
-        content = formatter._do_format_code(content)
-
-        if params:
-            # Remove trailing triple quotes
-            content = content[:-3].strip()
-            new_lines = "\n" if content.endswith('"""') else "\n\n"
-            content += f'{new_lines}{params}\n"""'
-
-        return content
+    
+        # Clean the docstring first
+        cleaned = self.clean_docstring(doc_string)
+    
+        # Determine indentation
+        indent = " " * (level * 4)
+    
+        # Format based on docstring style
+        if self.docstring_style == DocstringStyle.ACCESSIBLE:
+            # Simple one-line docstring
+            lines = [cleaned]
+        else:
+            # Multi-line docstring with proper wrapping
+            lines = textwrap.wrap(
+                cleaned,
+                width=self.max_line_length - len(indent) - 3,  # Account for quotes
+                initial_indent=indent,
+                subsequent_indent=indent
+            )
+    
+        # Format with triple quotes and proper indentation
+        if len(lines) == 1:
+            return f'{indent}"""{lines[0]}"""'
+    
+        result = [f'{indent}"""']
+        result.extend(lines)
+        result.append(f'{indent}"""')
+        return "\n".join(result)
 
     def field_default_value(self, attr: Attr, ns_map: Optional[Dict] = None) -> Any:
         """Generate the field default value/factory for the given attribute."""
