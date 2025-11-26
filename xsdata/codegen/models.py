@@ -134,24 +134,6 @@ class Restrictions:
         elif self.min_occurs == self.max_occurs == 1 and not self.nillable:
             result["required"] = True
 
-        for key, value in asdict(self).items():
-            if value is None or key in (
-                "choice",
-                "group",
-                "min_occurs",
-                "max_occurs",
-                "path",
-            ):
-                continue
-
-            if key == "process_contents" and value != "skip":
-                continue
-
-            if key.endswith("clusive") and types:
-                value = converter.deserialize(value, sorted_types)
-
-            result[key] = value
-
         return result
 
     def clone(self) -> "Restrictions":
