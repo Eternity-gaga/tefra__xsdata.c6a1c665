@@ -85,7 +85,6 @@ class AbstractGenerator(abc.ABC):
         :param classes: a list of codegen class instances
         """
         modules = {}
-        packages = {}
         for obj in classes:
             if obj.package is None or obj.module is None:
                 raise CodeGenerationError(
