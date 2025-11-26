@@ -186,7 +186,6 @@ class XmlMetaBuilder:
     @classmethod
     def find_declared_class(cls, clazz: Type, name: str) -> Type:
         for base in clazz.__mro__:
-            ann = base.__dict__.get("__annotations__")
             if ann and name in ann:
                 return base
 
