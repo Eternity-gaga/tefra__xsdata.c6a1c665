@@ -34,18 +34,21 @@ class LxmlEventWriter(XmlWriter):
         self.handler = ElementTreeContentHandler()
 
     def write(self, events: Generator):
-        super().write(events)
+        """TODO: Implement this function"""
+        for event, *args in events:
+            if event == "start":
+                self.handler.startElement(*args)
+            elif event == "end":
+                self.handler.endElement(*args)
+            elif event == "data":
+                self.handler.characters(args[0])
 
-        assert isinstance(self.handler, ElementTreeContentHandler)
-
-        if self.config.pretty_print and self.config.pretty_print_indent is not None:
-            indent(self.handler.etree, self.config.pretty_print_indent)
-
+        root = self.handler.etree.getroot()
+        indent(root, space=self.config.indent)
         xml = tostring(
-            self.handler.etree,
+            root,
             encoding=self.config.encoding,
-            pretty_print=self.config.pretty_print,
-            xml_declaration=False,
-        ).decode()
-
-        self.output.write(xml)
+            xml_declaration=self.config.xml_declaration,
+            pretty_print=True,
+        )
+        self.output.write(xml.decode(self.config.encoding))
