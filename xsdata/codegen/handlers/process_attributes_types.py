@@ -72,13 +72,13 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         - Update restrictions from the datatype
         - Reset attribute type if there is a pattern restriction
         """
-        datatype = attr_type.datatype
+        try:
+            datatype = DataType.from_value(attr_type.qname)
+            cls.update_restrictions(attr, datatype)
+        except ValueError:
+            pass
 
-        assert datatype is not None
-
-        cls.update_restrictions(attr, datatype)
-
-        if attr.restrictions.pattern:
+        if attr.restrictions.pattern is not None:
             cls.reset_attribute_type(attr_type)
 
     def find_dependency(self, attr_type: AttrType, tag: str) -> Optional[Class]:
