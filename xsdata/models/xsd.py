@@ -669,7 +669,6 @@ class MaxInclusive(AnnotationBase):
 
     :param value: anySimpleType
     """
-
     value: str = attribute()
 
 
