@@ -359,8 +359,6 @@ class ElementNode(XmlNode):
             )
 
         xsi_type = ParserUtils.xsi_type(attrs, ns_map)
-        xsi_nil = ParserUtils.xsi_nil(attrs)
-        derived_factory = self.context.class_type.derived_element
 
         if var.clazz:
             return self.build_element_node(
