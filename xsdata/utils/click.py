@@ -124,14 +124,7 @@ class LogHandler(logging.Handler):
         self.warnings: List[str] = []
 
     def emit(self, record: logging.LogRecord):
-        try:
-            msg = self.format(record)
-            if record.levelno > logging.INFO:
-                self.warnings.append(msg)
-            else:
-                click.echo(msg, err=True)
-        except Exception:  # pragma: no cover
-            self.handleError(record)
+        pass
 
     def emit_warnings(self):
         num = len(self.warnings)
