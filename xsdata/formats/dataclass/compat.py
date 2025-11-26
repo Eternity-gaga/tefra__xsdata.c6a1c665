@@ -38,6 +38,7 @@ class ClassType(abc.ABC):
     @abc.abstractmethod
     def derived_element(self) -> Type:
         """Return the DerivedElement used to bind ambiguous element nodes."""
+        return DerivedElement
 
     @property
     def any_keys(self) -> Set[str]:
