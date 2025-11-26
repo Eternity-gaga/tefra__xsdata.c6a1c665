@@ -113,8 +113,6 @@ class Restrictions:
 
         for key in keys:
             value = getattr(source, key)
-            if value is not None:
-                setattr(self, key, value)
 
     def asdict(self, types: Optional[List[Type]] = None) -> Dict:
         """
