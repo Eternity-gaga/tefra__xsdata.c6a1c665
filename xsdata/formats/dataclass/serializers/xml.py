@@ -251,8 +251,6 @@ class XmlSerializer(AbstractSerializer):
         """Get xsi:type if the given value is a derived instance."""
         if not value or value.__class__ in var.types:
             return None
-
-        clazz = var.clazz
         if clazz is None or self.context.is_derived(value, clazz):
             meta = self.context.fetch(value.__class__, namespace)
             return namespaces.real_xsi_type(var.qname, meta.target_qname)
