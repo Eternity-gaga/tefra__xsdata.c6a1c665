@@ -163,7 +163,6 @@ class EventsHandler(XmlHandler):
         self.flush_next: Optional[str] = None
 
     def parse(self, source: List[Tuple]) -> Any:
-        """Forward the pre-recorded events to the main parser."""
         for event, *args in source:
             if event == EventType.START:
                 qname, attrs, ns_map = args
@@ -183,5 +182,6 @@ class EventsHandler(XmlHandler):
                 self.parser.register_namespace(prefix or None, uri)
             else:
                 raise XmlHandlerError(f"Unhandled event: `{event}`.")
+        """Forward the pre-recorded events to the main parser."""
 
         return self.objects[-1][1] if self.objects else None
