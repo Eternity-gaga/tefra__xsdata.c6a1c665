@@ -126,21 +126,3 @@ class DataclassGenerator(AbstractGenerator):
     def package_name(self, name: str) -> str:
         """Convert the given package name to safe snake case."""
         return self.filters.package_name(name)
-
-    @classmethod
-    def ensure_packages(cls, package: Path) -> Iterator[GeneratorResult]:
-        """Ensure all the __init__ files exists for the target package path,
-        otherwise yield the necessary filepath, name, source output that needs
-        to be crated."""
-        cwd = Path.cwd()
-        while cwd < package:
-            init = package.joinpath("__init__.py")
-            if not init.exists():
-                yield GeneratorResult(
-                    path=init, title="init", source="# nothing here\n"
-                )
-            package = package.parent
-
-    @classmethod
-    def init_filters(cls, config: GeneratorConfig) -> Filters:
-        return Filters(config)
