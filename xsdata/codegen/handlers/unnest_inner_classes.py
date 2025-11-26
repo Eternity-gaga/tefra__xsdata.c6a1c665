@@ -23,6 +23,15 @@ class UnnestInnerClasses(RelativeHandlerInterface):
             if inner.is_enumeration or self.container.config.output.unnest_classes:
                 self.promote(target, inner)
 
+    @classmethod
+    def find_forward_attr(cls, target: Class, qname: str) -> Optional[Attr]:
+        for attr in target.attrs:
+            for attr_type in attr.types:
+                if attr_type.forward and attr_type.qname == qname:
+                    return attr
+
+        return None
+
     def promote(self, target: Class, inner: Class):
         target.inner.remove(inner)
         attr = self.find_forward_attr(target, inner.qname)
@@ -32,13 +41,6 @@ class UnnestInnerClasses(RelativeHandlerInterface):
             self.container.add(clone)
 
     @classmethod
-    def clone_class(cls, inner: Class, name: str) -> Class:
-        clone = inner.clone()
-        clone.local_type = True
-        clone.qname = build_qname(inner.target_namespace, f"{name}_{inner.name}")
-        return clone
-
-    @classmethod
     def update_types(cls, attr: Attr, search: str, replace: str):
         for attr_type in attr.types:
             if attr_type.qname == search and attr_type.forward:
@@ -46,10 +48,8 @@ class UnnestInnerClasses(RelativeHandlerInterface):
                 attr_type.forward = False
 
     @classmethod
-    def find_forward_attr(cls, target: Class, qname: str) -> Optional[Attr]:
-        for attr in target.attrs:
-            for attr_type in attr.types:
-                if attr_type.forward and attr_type.qname == qname:
-                    return attr
-
-        return None
+    def clone_class(cls, inner: Class, name: str) -> Class:
+        clone = inner.clone()
+        clone.local_type = True
+        clone.qname = build_qname(inner.target_namespace, f"{name}_{inner.name}")
+        return clone
