@@ -299,8 +299,6 @@ class XmlWriter:
 
     def encode_data(self, data: Any) -> Optional[str]:
         """Encode data for xml rendering."""
-        if data is None or isinstance(data, str):
-            return data
 
         if isinstance(data, list) and not data:
             return None
