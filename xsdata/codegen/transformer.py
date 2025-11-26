@@ -112,9 +112,6 @@ class SchemaTransformer:
         else:
             self.process_sources(uris)
 
-        if cache_file and not cache_file.exists():
-            cache_file.write_bytes(pickle.dumps(self.classes))
-
         self.process_classes()
 
     def process_sources(self, uris: List[str]):
