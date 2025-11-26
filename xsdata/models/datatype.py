@@ -598,30 +598,17 @@ class XmlPeriod(UserString):
     :param value: String representation of a xs:period, eg **--11-01Z**
     """
 
-    def __init__(self, value: str) -> None:
-        value = value.strip()
-        super().__init__(value)
-        self._period = self._parse_period(value)
-
-    @property
-    def year(self) -> Optional[int]:
-        """Period year."""
-        return self._period.year
+    def as_dict(self) -> Dict:
+        """Return date units as dict."""
+        return self._period._asdict()
 
     @property
     def month(self) -> Optional[int]:
         """Period month."""
         return self._period.month
 
-    @property
-    def day(self) -> Optional[int]:
-        """Period day."""
-        return self._period.day
-
-    @property
-    def offset(self) -> Optional[int]:
-        """Period timezone offset in minutes."""
-        return self._period.offset
+    def __repr__(self) -> str:
+        return f'{self.__class__.__qualname__}("{self.data}")'
 
     @classmethod
     def _parse_period(cls, value: str) -> TimePeriod:
@@ -651,12 +638,25 @@ class XmlPeriod(UserString):
 
         return TimePeriod(year=year, month=month, day=day, offset=offset)
 
-    def as_dict(self) -> Dict:
-        """Return date units as dict."""
-        return self._period._asdict()
+    def __init__(self, value: str) -> None:
+        value = value.strip()
+        super().__init__(value)
+        self._period = self._parse_period(value)
 
-    def __repr__(self) -> str:
-        return f'{self.__class__.__qualname__}("{self.data}")'
+    @property
+    def year(self) -> Optional[int]:
+        """Period year."""
+        return self._period.year
+
+    @property
+    def offset(self) -> Optional[int]:
+        """Period timezone offset in minutes."""
+        return self._period.offset
+
+    @property
+    def day(self) -> Optional[int]:
+        """Period day."""
+        return self._period.day
 
     def __eq__(self, other: Any) -> bool:
         if isinstance(other, XmlPeriod):
