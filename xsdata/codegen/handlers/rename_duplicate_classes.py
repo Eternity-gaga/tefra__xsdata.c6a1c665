@@ -19,19 +19,6 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
 
     __slots__ = ()
 
-    def run(self):
-        """Search for conflicts either by qualified name or local name
-        depending on the configuration and start renaming classes and
-        dependencies."""
-
-        use_name = self.should_use_names()
-        getter = get_name if use_name else get_qname
-        groups = collections.group_by(self.container, lambda x: text.alnum(getter(x)))
-
-        for classes in groups.values():
-            if len(classes) > 1:
-                self.rename_classes(classes, use_name)
-
     def should_use_names(self) -> bool:
         """
         Determine if we should be using names or qualified names to detect
@@ -58,20 +45,6 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
         for target in sorted(classes, key=get_name):
             if not target.is_element or total_elements > 1:
                 self.rename_class(target, use_name)
-
-    def rename_class(self, target: Class, use_name: bool):
-        """Find the next available class identifier, save the original name in
-        the class metadata and update the class qualified name and all classes
-        that depend on the target class."""
-
-        qname = target.qname
-        namespace, name = namespaces.split_qname(target.qname)
-        target.qname = self.next_qname(namespace, name, use_name)
-        target.meta_name = name
-        self.container.reset(target, qname)
-
-        for item in self.container:
-            self.rename_class_dependencies(item, id(target), target.qname)
 
     def next_qname(self, namespace: str, name: str, use_name: bool) -> str:
         """Append the next available index number for the given namespace and
@@ -105,6 +78,33 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
 
         for inner in target.inner:
             self.rename_class_dependencies(inner, reference, replace)
+
+    def rename_class(self, target: Class, use_name: bool):
+        """Find the next available class identifier, save the original name in
+        the class metadata and update the class qualified name and all classes
+        that depend on the target class."""
+
+        qname = target.qname
+        namespace, name = namespaces.split_qname(target.qname)
+        target.qname = self.next_qname(namespace, name, use_name)
+        target.meta_name = name
+        self.container.reset(target, qname)
+
+        for item in self.container:
+            self.rename_class_dependencies(item, id(target), target.qname)
+
+    def run(self):
+        """Search for conflicts either by qualified name or local name
+        depending on the configuration and start renaming classes and
+        dependencies."""
+
+        use_name = self.should_use_names()
+        getter = get_name if use_name else get_qname
+        groups = collections.group_by(self.container, lambda x: text.alnum(getter(x)))
+
+        for classes in groups.values():
+            if len(classes) > 1:
+                self.rename_classes(classes, use_name)
 
     def rename_attr_dependencies(self, attr: Attr, reference: int, replace: str):
         """Search and replace the old qualified attribute type name with the
