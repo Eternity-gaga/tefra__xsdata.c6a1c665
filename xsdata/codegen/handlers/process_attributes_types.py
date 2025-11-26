@@ -16,7 +16,7 @@ from xsdata.models.enums import Tag
 from xsdata.utils import collections
 
 
-class ProcessAttributeTypes(RelativeHandlerInterface):
+class ProcessAttributeTypes():
     """Minimize class attributes complexity by filtering and flattening
     types."""
 
