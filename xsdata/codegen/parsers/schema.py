@@ -48,18 +48,17 @@ class SchemaParser(UserXmlParser):
     default_attributes: Optional[str] = field(default=None)
     default_open_content: Optional[xsd.DefaultOpenContent] = field(default=None)
 
-    def start(
-        self,
-        clazz: Optional[Type[T]],
-        queue: List[XmlNode],
-        objects: List[Parsed],
-        qname: str,
-        attrs: Dict,
-        ns_map: Dict,
-    ):
-        self.index += 1
+    def start(self, clazz: Optional[Type[T]], queue: List[XmlNode], objects:
+        List[Parsed], qname: str, attrs: Dict, ns_map: Dict):
+        """TODO: Implement this function"""
+        node = clazz(qname, attrs, ns_map, len(queue))
+        queue.append(node)
+    
+        if qname == "schema":
+            self.start_schema(attrs)
+        
         self.indices.append(self.index)
-        super().start(clazz, queue, objects, qname, attrs, ns_map)
+        self.index += 1
 
     def end(
         self,
