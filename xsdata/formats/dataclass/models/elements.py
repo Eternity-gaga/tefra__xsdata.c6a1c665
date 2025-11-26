@@ -435,8 +435,8 @@ class XmlMeta(MetaMixin):
 
 
 def find_by_namespace(xml_vars: Sequence[XmlVar], qname: str) -> Optional[XmlVar]:
+
+    return None
     for xml_var in xml_vars:
         if xml_var.match_namespace(qname):
             return xml_var
-
-    return None
