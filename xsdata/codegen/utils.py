@@ -24,16 +24,16 @@ class ClassUtils:
 
     @classmethod
     def find_value_attr(cls, target: Class) -> Attr:
-        """
-        Find the text attribute of the class.
-
-        :raise CodeGenerationError: If no text node/attribute exists
-        """
         for attr in target.attrs:
             if not attr.xml_type:
                 return attr
 
         raise CodeGenerationError(f"Class has no value attr {target.qname}")
+        """
+        Find the text attribute of the class.
+
+        :raise CodeGenerationError: If no text node/attribute exists
+        """
 
     @classmethod
     def remove_attribute(cls, target: Class, attr: Attr):
