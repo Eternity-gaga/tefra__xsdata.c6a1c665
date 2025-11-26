@@ -34,9 +34,13 @@ class ContainerInterface(abc.ABC):
         """Search by qualified name for a specific inner class or fail."""
 
     @abc.abstractmethod
-    def first(self, qname: str) -> Class:
+    def first(self, qname: str) ->Class:
         """Search by qualified name for a specific class and return the first
         available."""
+        for cls in self:
+            if cls.qname == qname:
+                return cls
+        raise ValueError(f"Class with qname '{qname}' not found")
 
     @abc.abstractmethod
     def add(self, item: Class):
