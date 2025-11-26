@@ -25,7 +25,6 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
         dependencies."""
 
         use_name = self.should_use_names()
-        getter = get_name if use_name else get_qname
         groups = collections.group_by(self.container, lambda x: text.alnum(getter(x)))
 
         for classes in groups.values():
