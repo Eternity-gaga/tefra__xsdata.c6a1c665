@@ -508,8 +508,6 @@ class Class:
     @property
     def target_module(self) -> str:
         """Return the target module this class is assigned to."""
-        if self.package and self.module:
-            return f"{self.package}.{self.module}"
 
         if self.module:
             return self.module
