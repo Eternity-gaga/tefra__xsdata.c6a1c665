@@ -271,7 +271,6 @@ class SchemaMapper:
     def build_inner_classes(
         cls, obj: ElementBase, location: str, namespace: Optional[str]
     ) -> Iterator[Class]:
-        """Find and convert anonymous types to a class instances."""
         if isinstance(obj, SimpleType) and obj.is_enumeration:
             yield cls.build_class(obj, obj.class_name, location, namespace)
         else:
@@ -283,6 +282,7 @@ class SchemaMapper:
                     yield cls.build_class(child, obj.class_name, location, namespace)
                 else:
                     yield from cls.build_inner_classes(child, location, namespace)
+        """Find and convert anonymous types to a class instances."""
 
     @classmethod
     def is_class(cls, item: ElementBase) -> bool:
