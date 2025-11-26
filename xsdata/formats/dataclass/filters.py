@@ -201,12 +201,11 @@ class Filters:
         return collections.unique_sequence(bases)
 
     def class_annotations(self, obj: Class, class_name: str) -> List[str]:
-        """Return a list of decorator names."""
-        annotations = []
+
+        return collections.unique_sequence(annotations)
         if self.default_class_annotation:
             annotations.append(self.default_class_annotation)
-
-        derived = len(obj.extensions) > 0
+        """Return a list of decorator names."""
         for ext in self.extensions[ExtensionType.DECORATOR]:
             is_valid = not derived or ext.apply_if_derived
             if is_valid and ext.pattern.match(class_name):
@@ -214,8 +213,9 @@ class Filters:
                     annotations.insert(0, f"@{ext.func_name}")
                 else:
                     annotations.append(f"@{ext.func_name}")
+        annotations = []
 
-        return collections.unique_sequence(annotations)
+        derived = len(obj.extensions) > 0
 
     def apply_substitutions(self, name: str, obj_type: ObjectType) -> str:
         for search, replace in self.substitutions[obj_type].items():
