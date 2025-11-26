@@ -30,19 +30,6 @@ class SchemaMapper:
     """Map a schema instance to classes, extensions and attributes."""
 
     @classmethod
-    def map(cls, schema: Schema) -> List[Class]:
-        """Map schema children elements to classes."""
-        assert schema.location is not None
-
-        location = schema.location
-        target_namespace = schema.target_namespace
-
-        return [
-            cls.build_class(element, container, location, target_namespace)
-            for container, element in cls.root_elements(schema)
-        ]
-
-    @classmethod
     def root_elements(cls, schema: Schema):
         """Return all valid schema elements that can be converted to
         classes."""
