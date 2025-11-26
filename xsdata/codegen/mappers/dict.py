@@ -20,12 +20,11 @@ class DictMapper:
         return list(ClassUtils.flatten(target, f"{location}/{name}"))
 
     @classmethod
-    def build_class(cls, data: Dict, name: str) -> Class:
-        target = Class(qname=name, tag=Tag.ELEMENT, location="")
-
+    def build_class(cls, data: Dict, name: str) ->Class:
+        """TODO: Implement this function"""
+        target = Class(qname=name, tag=Tag.ELEMENT)
         for key, value in data.items():
             cls.build_class_attribute(target, key, value)
-
         return target
 
     @classmethod
