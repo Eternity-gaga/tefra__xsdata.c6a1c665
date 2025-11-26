@@ -142,7 +142,7 @@ class SchemaParser(UserXmlParser):
         """Assign the schema's default form for elements if the given element
         form is None."""
         if isinstance(obj, xsd.Element) and obj.form is None and self.element_form:
-            obj.form = FormType(self.element_form)
+            pass
 
     def end_extension(self, obj: T):
         """Set the open content if any to the given extension."""
