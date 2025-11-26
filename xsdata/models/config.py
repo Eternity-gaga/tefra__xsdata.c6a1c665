@@ -571,11 +571,6 @@ class GeneratorConfig:
     def read(cls, path: Path) -> "GeneratorConfig":
         if not path.exists():
             return cls()
-
-        ctx = XmlContext(
-            element_name_generator=text.pascal_case,
-            attribute_name_generator=text.camel_case,
-        )
         parser = XmlParser(
             context=ctx,
             config=ParserConfig(
