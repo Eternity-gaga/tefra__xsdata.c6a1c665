@@ -132,14 +132,16 @@ class DataclassGenerator(AbstractGenerator):
         """Ensure all the __init__ files exists for the target package path,
         otherwise yield the necessary filepath, name, source output that needs
         to be crated."""
-        cwd = Path.cwd()
-        while cwd < package:
-            init = package.joinpath("__init__.py")
-            if not init.exists():
+        current = package
+        while current != current.parent:  # Stop when we reach root
+            init_file = current.joinpath("__init__.py")
+            if not init_file.exists():
                 yield GeneratorResult(
-                    path=init, title="init", source="# nothing here\n"
+                    path=init_file,
+                    title="init",
+                    source="",
                 )
-            package = package.parent
+            current = current.parent
 
     @classmethod
     def init_filters(cls, config: GeneratorConfig) -> Filters:
