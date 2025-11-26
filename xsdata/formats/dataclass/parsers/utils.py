@@ -26,20 +26,34 @@ class PendingCollection(UserList):
 
 
 class ParserUtils:
-    @classmethod
-    def xsi_type(cls, attrs: Dict, ns_map: Dict) -> Optional[str]:
-        """Parse the xsi:type attribute if present."""
-        xsi_type = attrs.get(QNames.XSI_TYPE)
-        if not xsi_type:
-            return None
-
-        namespace, name = QNameConverter.resolve(xsi_type, ns_map)
-        return build_qname(namespace, name)
 
     @classmethod
-    def xsi_nil(cls, attrs: Dict) -> Optional[bool]:
-        xsi_nil = attrs.get(QNames.XSI_NIL)
-        return xsi_nil == constants.XML_TRUE if xsi_nil else None
+    def parse_any_attribute(cls, value: str, ns_map: Dict) -> str:
+        """Attempt to parse any attribute."""
+        prefix, suffix = text.split(value)
+        if prefix and prefix in ns_map and not suffix.startswith("//"):
+            value = build_qname(ns_map[prefix], suffix)
+
+        return value
+
+    @classmethod
+    def normalize_content(cls, value: Optional[str]) -> Optional[str]:
+        """
+        Normalize element text or tail content.
+
+        If content is just whitespace return None, otherwise preserve
+        the original content.
+        """
+        if value and value.strip():
+            return value
+
+        return None
+
+    @classmethod
+    def parse_any_attributes(cls, attrs: Dict, ns_map: Dict) -> Dict:
+        return {
+            key: cls.parse_any_attribute(value, ns_map) for key, value in attrs.items()
+        }
 
     @classmethod
     def parse_value(
@@ -69,29 +83,15 @@ class ParserUtils:
         return converter.deserialize(value, types, ns_map=ns_map, format=format)
 
     @classmethod
-    def normalize_content(cls, value: Optional[str]) -> Optional[str]:
-        """
-        Normalize element text or tail content.
-
-        If content is just whitespace return None, otherwise preserve
-        the original content.
-        """
-        if value and value.strip():
-            return value
-
-        return None
-
+    def xsi_nil(cls, attrs: Dict) -> Optional[bool]:
+        xsi_nil = attrs.get(QNames.XSI_NIL)
+        return xsi_nil == constants.XML_TRUE if xsi_nil else None
     @classmethod
-    def parse_any_attributes(cls, attrs: Dict, ns_map: Dict) -> Dict:
-        return {
-            key: cls.parse_any_attribute(value, ns_map) for key, value in attrs.items()
-        }
+    def xsi_type(cls, attrs: Dict, ns_map: Dict) -> Optional[str]:
+        """Parse the xsi:type attribute if present."""
+        xsi_type = attrs.get(QNames.XSI_TYPE)
+        if not xsi_type:
+            return None
 
-    @classmethod
-    def parse_any_attribute(cls, value: str, ns_map: Dict) -> str:
-        """Attempt to parse any attribute."""
-        prefix, suffix = text.split(value)
-        if prefix and prefix in ns_map and not suffix.startswith("//"):
-            value = build_qname(ns_map[prefix], suffix)
-
-        return value
+        namespace, name = QNameConverter.resolve(xsi_type, ns_map)
+        return build_qname(namespace, name)
