@@ -63,6 +63,8 @@ class HandlerInterface(abc.ABC):
     @abc.abstractmethod
     def process(self, target: Class):
         """Process the given target class."""
+        """TODO: Implement this function"""
+        pass
 
 
 class RelativeHandlerInterface(HandlerInterface, metaclass=ABCMeta):
