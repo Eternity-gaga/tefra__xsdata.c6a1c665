@@ -96,39 +96,6 @@ class SchemaParser(UserXmlParser):
             self.resolve_schemas_locations(obj)
             self.reset_element_occurs(obj)
 
-    def end_attribute(self, obj: T):
-        """Assign the schema's default form for attributes if the given
-        attribute form is None."""
-        if isinstance(obj, xsd.Attribute) and obj.form is None and self.attribute_form:
-            obj.form = FormType(self.attribute_form)
-
-    def end_complex_type(self, obj: T):
-        """
-        Post parsing processor to apply default open content and attributes if
-        applicable.
-
-        Default open content doesn't apply if the current complex type
-        has one of complex content, simple content or has its own open
-        content.
-        """
-        if not isinstance(obj, xsd.ComplexType):
-            return
-
-        if obj.default_attributes_apply and self.default_attributes:
-            attribute_group = xsd.AttributeGroup(ref=self.default_attributes)
-            obj.attribute_groups.insert(0, attribute_group)
-
-        if (
-            obj.simple_content
-            or obj.complex_content
-            or obj.open_content
-            or not self.default_open_content
-        ):
-            return
-
-        if self.default_open_content.applies_to_empty or self.has_elements(obj):
-            obj.open_content = self.default_open_content
-
     def end_default_open_content(self, obj: T):
         """Set the instance default open content to be used later as a property
         for all extensions and restrictions."""
@@ -137,12 +104,6 @@ class SchemaParser(UserXmlParser):
                 obj.any.index = sys.maxsize
 
             self.default_open_content = obj
-
-    def end_element(self, obj: T):
-        """Assign the schema's default form for elements if the given element
-        form is None."""
-        if isinstance(obj, xsd.Element) and obj.form is None and self.element_form:
-            obj.form = FormType(self.element_form)
 
     def end_extension(self, obj: T):
         """Set the open content if any to the given extension."""
@@ -155,11 +116,6 @@ class SchemaParser(UserXmlParser):
         derived from this open content last in classes."""
         if isinstance(obj, xsd.OpenContent) and obj.any and obj.mode == Mode.SUFFIX:
             obj.any.index = sys.maxsize
-
-    def end_restriction(self, obj: T):
-        """Set the open content if any to the given restriction."""
-        if isinstance(obj, xsd.Restriction) and not obj.open_content:
-            obj.open_content = self.default_open_content
 
     def set_schema_forms(self, obj: xsd.Schema):
         """
