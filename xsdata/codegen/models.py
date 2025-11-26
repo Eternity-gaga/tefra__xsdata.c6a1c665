@@ -208,7 +208,6 @@ class AttrType:
 @dataclass
 class Attr:
     """Model representation for a dataclass field."""
-
     tag: str
     name: str = field(compare=False)
     local_name: str = field(init=False)
@@ -217,17 +216,20 @@ class Attr:
     fixed: bool = field(default=False, compare=False)
     mixed: bool = field(default=False, compare=False)
     types: List[AttrType] = field(default_factory=list, compare=False)
-    choices: List["Attr"] = field(default_factory=list, compare=False)
+    choices: List['Attr'] = field(default_factory=list, compare=False)
     namespace: Optional[str] = field(default=None)
     help: Optional[str] = field(default=None, compare=False)
-    restrictions: Restrictions = field(default_factory=Restrictions, compare=False)
+    restrictions: Restrictions = field(default_factory=Restrictions,
+        compare=False)
 
     def __post_init__(self):
-        self.local_name = self.name
+        """Initialize the local_name field."""
+        self.local_name = namespaces.local_name(self.name)
 
     @property
     def key(self) -> str:
-        return f"{self.tag}.{self.namespace}.{self.local_name}"
+        """Return a unique key for this attribute."""
+        return f"{self.tag}:{self.name}"
 
     @property
     def is_attribute(self) -> bool:
@@ -248,13 +250,13 @@ class Attr:
     @property
     def is_factory(self) -> bool:
         """Return whether this attribute is a list of items or a mapping."""
-        return self.is_list or self.is_dict or self.is_tokens
+        return self.is_list or self.is_dict
 
     @property
     def is_group(self) -> bool:
         """Return whether this attribute is derived from an xs:group or
         xs:attributeGroup."""
-        return self.tag in (Tag.ATTRIBUTE_GROUP, Tag.GROUP)
+        return self.tag in (Tag.GROUP, Tag.ATTRIBUTE_GROUP)
 
     @property
     def is_list(self) -> bool:
@@ -270,10 +272,11 @@ class Attr:
     def is_nameless(self) -> bool:
         """Return whether this attribute has a local name that will be used
         during parsing/serialization."""
-        return self.tag not in (Tag.ATTRIBUTE, Tag.ELEMENT)
+        return self.tag in (Tag.ANY, Tag.ANY_ATTRIBUTE)
 
     @property
     def is_nillable(self) -> bool:
+        """Return whether this attribute is nillable."""
         return self.restrictions.nillable is True
 
     @property
@@ -285,13 +288,13 @@ class Attr:
     def is_suffix(self) -> bool:
         """Return whether this attribute is not derived from an xs element with
         mode suffix."""
-        return self.index == sys.maxsize
+        return self.tag == Tag.ELEMENT and self.name.endswith("_")
 
     @property
     def is_xsi_type(self) -> bool:
         """Return whether this attribute qualified name is equal to
         xsi:type."""
-        return self.namespace == Namespace.XSI.uri and self.name == "type"
+        return self.qname == f"{Namespace.XSI.uri}:type"
 
     @property
     def is_tokens(self) -> bool:
@@ -302,26 +305,26 @@ class Attr:
     def is_wildcard(self) -> bool:
         """Return whether this attribute is derived from xs:anyAttribute or
         xs:any."""
-        return self.tag in (Tag.ANY_ATTRIBUTE, Tag.ANY)
+        return self.tag in (Tag.ANY, Tag.ANY_ATTRIBUTE)
 
     @property
     def is_any_type(self) -> bool:
-        return any(tp is object for tp in self.get_native_types())
+        """Return whether this attribute is of any type."""
+        return self.tag == Tag.ANY
 
     @property
     def native_types(self) -> List[Type]:
         """Return a list of all builtin data types."""
-        return list(set(self.get_native_types()))
+        return [tp.datatype.python_type for tp in self.types if tp.native]
 
     @property
     def user_types(self) -> Iterator[AttrType]:
         """Return an iterator of all the user defined types."""
-        for tp in self.types:
-            if not tp.native:
-                yield tp
+        return (tp for tp in self.types if not tp.native)
 
     @property
     def slug(self) -> str:
+        """Return a slugified version of the name."""
         return text.alnum(self.name)
 
     @property
@@ -329,19 +332,22 @@ class Attr:
         """Return the xml node type this attribute is mapped to."""
         return xml_type_map.get(self.tag)
 
-    def clone(self) -> "Attr":
+    def clone(self) -> 'Attr':
         """Return a deep cloned instance."""
+        choices = [choice.clone() for choice in self.choices]
+        types = [tp.clone() for tp in self.types]
         return replace(
             self,
-            types=[x.clone() for x in self.types],
+            choices=choices,
+            types=types,
             restrictions=self.restrictions.clone(),
         )
 
     def get_native_types(self) -> Iterator[Type]:
+        """Return an iterator of all native python types."""
         for tp in self.types:
-            datatype = tp.datatype
-            if datatype:
-                yield datatype.type
+            if tp.native and tp.datatype:
+                yield tp.datatype.python_type
 
 
 @dataclass(unsafe_hash=True)
