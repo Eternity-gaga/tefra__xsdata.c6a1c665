@@ -110,6 +110,50 @@ def validate_time(hour: int, minute: int, second: int, franctional_second: int):
 
 
 class DateTimeParser:
+
+    def has_more(self) -> bool:
+        return self.vidx < self.vlen
+
+    def parse_fractional_second(self) -> int:
+        if self.has_more() and self.peek() == ".":
+            self.vidx += 1
+            return self.parse_fixed_digits(9)
+        else:
+            return 0
+
+    def parse_minimum_digits(self, min_digits: int) -> int:
+        start = self.vidx
+        self.vidx += min_digits
+
+        while self.has_more() and self.peek().isdigit():
+            self.vidx += 1
+
+        return int(self.value[start : self.vidx])
+
+    def parse_offset(self) -> Optional[int]:
+        if not self.has_more():
+            return None
+
+        ctrl = self.peek()
+        if ctrl == "Z":
+            self.vidx += 1
+            return 0
+
+        if ctrl == "-" or ctrl == "+":
+            self.vidx += 1
+            offset = self.parse_digits(2) * 60
+            self.skip(":")
+            offset += self.parse_digits(2)
+            offset *= -1 if ctrl == "-" else 1
+            return offset
+
+        raise ValueError()
+
+    def skip(self, char: str):
+        if not self.has_more() or self.peek() != char:
+            raise ValueError()
+
+        self.vidx += 1
     def __init__(self, value: str, fmt: str):
         self.format = fmt
         self.value = value
@@ -117,6 +161,18 @@ class DateTimeParser:
         self.flen = len(fmt)
         self.vidx = 0
         self.fidx = 0
+
+    def parse_fixed_digits(self, max_digits: int) -> int:
+        start = self.vidx
+        just = max_digits
+        while max_digits and self.has_more() and self.peek().isdigit():
+            self.vidx += 1
+            max_digits -= 1
+
+        return int(self.value[start : self.vidx].ljust(just, "0"))
+
+    def peek(self) -> str:
+        return self.value[self.vidx]
 
     def parse(self):
         try:
@@ -136,23 +192,6 @@ class DateTimeParser:
             raise ValueError(
                 f"String '{self.value}' does not match format '{self.format}'"
             )
-
-    def next_format_char(self) -> str:
-        char = self.format[self.fidx]
-        self.fidx += 1
-        return char
-
-    def has_more(self) -> bool:
-        return self.vidx < self.vlen
-
-    def peek(self) -> str:
-        return self.value[self.vidx]
-
-    def skip(self, char: str):
-        if not self.has_more() or self.peek() != char:
-            raise ValueError()
-
-        self.vidx += 1
 
     def parse_var(self, var: str):
         if var == "d":
@@ -200,51 +239,12 @@ class DateTimeParser:
 
         return year
 
-    def parse_fractional_second(self) -> int:
-        if self.has_more() and self.peek() == ".":
-            self.vidx += 1
-            return self.parse_fixed_digits(9)
-        else:
-            return 0
-
     def parse_digits(self, digits: int) -> int:
         start = self.vidx
         self.vidx += digits
         return int(self.value[start : self.vidx])
 
-    def parse_minimum_digits(self, min_digits: int) -> int:
-        start = self.vidx
-        self.vidx += min_digits
-
-        while self.has_more() and self.peek().isdigit():
-            self.vidx += 1
-
-        return int(self.value[start : self.vidx])
-
-    def parse_fixed_digits(self, max_digits: int) -> int:
-        start = self.vidx
-        just = max_digits
-        while max_digits and self.has_more() and self.peek().isdigit():
-            self.vidx += 1
-            max_digits -= 1
-
-        return int(self.value[start : self.vidx].ljust(just, "0"))
-
-    def parse_offset(self) -> Optional[int]:
-        if not self.has_more():
-            return None
-
-        ctrl = self.peek()
-        if ctrl == "Z":
-            self.vidx += 1
-            return 0
-
-        if ctrl == "-" or ctrl == "+":
-            self.vidx += 1
-            offset = self.parse_digits(2) * 60
-            self.skip(":")
-            offset += self.parse_digits(2)
-            offset *= -1 if ctrl == "-" else 1
-            return offset
-
-        raise ValueError()
+    def next_format_char(self) -> str:
+        char = self.format[self.fidx]
+        self.fidx += 1
+        return char
