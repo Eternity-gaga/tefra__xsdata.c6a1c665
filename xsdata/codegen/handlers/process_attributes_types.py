@@ -111,8 +111,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
 
         Ignore inner circular references.
         """
-        if attr_type.circular:
-            return
 
         inner = self.container.find_inner(target, attr_type.qname)
         if inner.is_simple_type:
