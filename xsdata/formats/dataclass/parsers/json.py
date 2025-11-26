@@ -221,38 +221,25 @@ class JsonParser(AbstractParser):
         # Bind data to a user defined dataclass
         return self.bind_complex_type(meta, var, value)
 
-    def bind_text(self, meta: XmlMeta, var: XmlVar, value: Any) -> Any:
+    def bind_text(self, meta: XmlMeta, var: XmlVar, value: Any) ->Any:
         """Bind text/tokens value entrypoint."""
-        if var.is_elements:
-            # Compound field we need to match the value to one of the choice elements
-            check_subclass = self.context.class_type.is_model(value)
-            choice = var.find_value_choice(value, check_subclass)
-            if choice:
-                return self.bind_text(meta, choice, value)
+        if value is None:
+            return None
 
-            if value is None:
-                return value
+        if var.tokens:
+            if isinstance(value, str):
+                value = ParserUtils.split_value(value)
+            elif not isinstance(value, (list, tuple)):
+                value = [value]
 
-            raise ParserError(
-                f"Failed to bind '{value}' "
-                f"to {meta.clazz.__qualname__}.{var.name} field"
-            )
+            if var.converter:
+                return [var.converter.deserialize(val) for val in value]
+            return [converter.deserialize(val, var.types[0]) for val in value]
 
-        if var.any_type or var.is_wildcard:
-            # field can support any object return the value as it is
-            return value
+        if var.converter:
+            return var.converter.deserialize(value)
 
-        value = converter.serialize(value)
-
-        # Convert value according to the field types
-        return ParserUtils.parse_value(
-            value=value,
-            types=var.types,
-            default=var.default,
-            ns_map=EMPTY_MAP,
-            tokens_factory=var.tokens_factory,
-            format=var.format,
-        )
+        return converter.deserialize(value, var.types[0] if var.types else str)
 
     def bind_complex_type(self, meta: XmlMeta, var: XmlVar, data: Dict) -> Any:
         """Bind data to a user defined dataclass."""
