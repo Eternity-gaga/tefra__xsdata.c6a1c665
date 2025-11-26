@@ -71,20 +71,6 @@ class DependenciesResolver:
 
         collections.apply(target.inner, self.apply_aliases)
 
-    def resolve_imports(self):
-        """Walk the import qualified names, check for naming collisions and add
-        the necessary code generator import instance."""
-        self.imports = [
-            Import(qname=qname, source=self.find_package(qname))
-            for qname in self.import_classes()
-        ]
-        protected = {obj.slug for obj in self.class_map.values()}
-        self.resolve_conflicts(self.imports, protected)
-        self.set_aliases()
-
-    def set_aliases(self):
-        self.aliases = {imp.qname: imp.alias for imp in self.imports if imp.alias}
-
     @classmethod
     def resolve_conflicts(cls, imports: List[Import], protected: set):
         for slug, group in collections.group_by(imports, key=get_slug).items():
@@ -121,14 +107,3 @@ class DependenciesResolver:
     def create_class_list(classes: List[Class]) -> List[str]:
         """Use topology sort to return a flat list for all the dependencies."""
         return toposort_flatten({obj.qname: set(obj.dependencies()) for obj in classes})
-
-    @staticmethod
-    def create_class_map(classes: List[Class]) -> Dict[str, Class]:
-        """Index the list of classes by name."""
-        result: Dict[str, Class] = {}
-        for obj in classes:
-            if obj.qname in result:
-                raise ResolverValueError(f"Duplicate class: `{obj.name}`")
-            result[obj.qname] = obj
-
-        return result
