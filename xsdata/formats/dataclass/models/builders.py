@@ -144,45 +144,6 @@ class XmlMetaBuilder:
             if var is not None:
                 yield var
 
-    def build_class_meta(
-        self, clazz: Type, parent_namespace: Optional[str] = None
-    ) -> ClassMeta:
-        """
-        Fetch the class meta options and merge defaults.
-
-        Metaclass is not inheritable
-        """
-        meta = clazz.Meta if "Meta" in clazz.__dict__ else None
-        element_name_generator = getattr(
-            meta, "element_name_generator", self.element_name_generator
-        )
-        attribute_name_generator = getattr(
-            meta, "attribute_name_generator", self.attribute_name_generator
-        )
-        global_type = getattr(meta, "global_type", True)
-        local_name = getattr(meta, "name", None)
-        local_name = local_name or element_name_generator(clazz.__name__)
-        nillable = getattr(meta, "nillable", False)
-        namespace = getattr(meta, "namespace", parent_namespace)
-        qname = build_qname(namespace, local_name)
-
-        if self.is_inner_class(clazz) or not global_type:
-            target_qname = None
-        else:
-            module = sys.modules[clazz.__module__]
-            target_namespace = self.target_namespace(module, meta)
-            target_qname = build_qname(target_namespace, local_name)
-
-        return ClassMeta(
-            element_name_generator,
-            attribute_name_generator,
-            qname,
-            local_name,
-            nillable,
-            namespace,
-            target_qname,
-        )
-
     @classmethod
     def find_declared_class(cls, clazz: Type, name: str) -> Type:
         for base in clazz.__mro__:
@@ -196,19 +157,6 @@ class XmlMetaBuilder:
     def is_inner_class(cls, clazz: Type) -> bool:
         """Return whether the given type is nested inside another type."""
         return "." in clazz.__qualname__
-
-    @classmethod
-    def target_namespace(cls, module: Any, meta: Any) -> Optional[str]:
-        """The target namespace this class metadata was defined in."""
-        namespace = getattr(meta, "target_namespace", None)
-        if namespace is not None:
-            return namespace
-
-        namespace = getattr(module, "__NAMESPACE__", None)
-        if namespace is not None:
-            return namespace
-
-        return getattr(meta, "namespace", None)
 
     def default_xml_type(self, clazz: Type) -> str:
         """Return the default xml type for the fields of the given dataclass
