@@ -173,7 +173,6 @@ class DefinitionsMapper:
     ):
         """Build inner fault class with default fields."""
         ns_map: Dict = {}
-        body = next(inner for inner in target.inner if inner.name == "Body")
         fault_class = cls.build_inner_class(body, "Fault", target.namespace)
 
         detail_attrs: List[Attr] = []
@@ -183,7 +182,6 @@ class DefinitionsMapper:
 
         default_fields = ["faultcode", "faultstring", "faultactor"]
         if detail_attrs:
-            detail = cls.build_inner_class(fault_class, "detail", namespace="")
             detail.attrs.extend(detail_attrs)
         else:
             default_fields.append("detail")

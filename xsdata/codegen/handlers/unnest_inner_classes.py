@@ -11,18 +11,6 @@ class UnnestInnerClasses(RelativeHandlerInterface):
 
     __slots__ = ()
 
-    def process(self, target: Class):
-        """
-        Promote enumeration classes to root classes.
-
-        Candidates
-            - Enumerations
-            - All if config is enabled
-        """
-        for inner in list(target.inner):
-            if inner.is_enumeration or self.container.config.output.unnest_classes:
-                self.promote(target, inner)
-
     def promote(self, target: Class, inner: Class):
         target.inner.remove(inner)
         attr = self.find_forward_attr(target, inner.qname)
