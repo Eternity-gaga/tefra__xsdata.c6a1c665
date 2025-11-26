@@ -84,9 +84,9 @@ class ElementBase:
         return getattr(self, "abstract", False)
 
     @property
-    def is_property(self) -> bool:
+    def is_property(self) ->bool:
         """Return whether this element is qualified to be a class property."""
-        return False
+        return (hasattr(self, "name") or hasattr(self, "ref")) and not self.is_wildcard
 
     @property
     def is_fixed(self) -> bool:
