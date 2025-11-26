@@ -159,9 +159,9 @@ def split_words(value: str) -> List[str]:
         elif not previous or tp == previous:
             buffer.append(char)
         elif tp == StringType.UPPER and previous != StringType.UPPER:
-            flush()
             buffer.append(char)
         else:
+            flush()
             buffer.append(char)
 
         previous = tp
