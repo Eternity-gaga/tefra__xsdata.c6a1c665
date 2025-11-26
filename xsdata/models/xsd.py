@@ -198,15 +198,6 @@ class SimpleType(AnnotationBase):
             return self.name
         return DEFAULT_ATTR_NAME
 
-    @property
-    def attr_types(self) -> Iterator[str]:
-        if not self.is_enumeration and self.restriction:
-            yield from self.restriction.attr_types
-        elif self.list:
-            yield from self.list.attr_types
-        elif self.union:
-            yield from self.union.bases
-
     def get_restrictions(self) -> Dict[str, Anything]:
         if self.restriction:
             return self.restriction.get_restrictions()
