@@ -28,65 +28,71 @@ class CLI(SphinxDirective):
     required_arguments = 1
     optional_arguments = 0
     final_argument_whitespace = True
-    option_spec: OptionSpec = {
-        "force": directives.flag,
-        "language": directives.unchanged_required,
-        "lines": directives.unchanged_required,
-        "caption": directives.unchanged,
-        "class": directives.class_option,
-        "name": directives.unchanged,
-    }
+    option_spec: OptionSpec = {'force': directives.flag, 'language':
+        directives.unchanged_required, 'lines': directives.
+        unchanged_required, 'caption': directives.unchanged, 'class':
+        directives.class_option, 'name': directives.unchanged}
 
     def run(self) -> List[Node]:
-        document = self.state.document
-
+        """Process the CLI directive and return the nodes to add to the document."""
+        command = self.arguments[0]
         try:
-            location = self.state_machine.get_source_and_line(self.lineno)
             output = self.execute()
-            output = self.lines_filter(f"{self.arguments[0]}\n{output}", location)
+        except subprocess.CalledProcessError as exc:
+            logger.warning(__('Command %r failed: %s'), command, exc)
+            return []
 
-            literal: Element = nodes.literal_block(output, output)
-            literal["force"] = "force" in self.options
+        if 'lines' in self.options:
+            output = self.lines_filter(output)
 
-            self.set_source_info(literal)
-            self.add_name(literal)
+        literal = nodes.literal_block(output, output)
+        literal['language'] = self.options.get('language', 'none')
+        if 'class' in self.options:
+            literal['classes'].extend(self.options['class'])
 
-            literal["language"] = self.options.get("language", "text")
-            literal["classes"] += self.options.get("class", [])
-
-            caption = self.options.get("caption")
-            if caption:
-                literal = container_wrapper(self, literal, caption)
-
+        if 'caption' in self.options:
+            node = container_wrapper(self, literal, self.options['caption'])
+            node['classes'].extend(self.options.get('class', []))
+            return [node]
+        else:
             return [literal]
-        except Exception as exc:
-            return [document.reporter.warning(exc, line=self.lineno)]
 
     def execute(self) -> str:
-        args = shlex.split(self.arguments[0])
-        out, err = subprocess.Popen(
-            args,
-            shell=False,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-        ).communicate()
-        return out.decode()
+        """Execute the command and return its output."""
+        command = self.arguments[0]
+        if 'force' not in self.options and not self.config.cli_run_commands:
+            return f"Command: {command} (not executed)"
+
+        try:
+            args = shlex.split(command)
+            result = subprocess.run(
+                args,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                check=True
+            )
+            return result.stdout
+        except subprocess.CalledProcessError as exc:
+            logger.warning(__('Command %r failed: %s'), command, exc)
+            raise
+        except Exception as exc:
+            logger.warning(__('Error executing command %r: %s'), command, exc)
+            raise
 
     def lines_filter(self, text: str, location: Tuple[str, int] = None) -> str:
-        linespec = self.options.get("lines")
-        if linespec:
-            lines = text.splitlines(True)
-            linelist = parselinenos(linespec, len(lines))
-            if any(i >= len(lines) for i in linelist):
-                logger.warning(
-                    __("line number spec is out of range(1-%d): %r")
-                    % (len(lines), linespec),
-                    location=location,
-                )
+        """Filter the text to include only specified lines."""
+        lines = text.splitlines(True)
+        try:
+            linelist = parselinenos(self.options['lines'], len(lines))
+        except ValueError as err:
+            if location:
+                logger.warning('line number spec is invalid: %s', err, location=location)
+            else:
+                logger.warning('line number spec is invalid: %s', err)
+            return text
 
-            text = "".join(lines[n] for n in linelist if n < len(lines))
-
-        return text
+        return ''.join(lines[i] for i in linelist if i < len(lines))
 
 
 def setup(app: "Sphinx") -> Dict[str, Any]:
