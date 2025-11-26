@@ -129,20 +129,6 @@ class SchemaTransformer:
         self.process_xml_documents(sources[TYPE_XML])
         self.process_json_documents(sources[TYPE_JSON])
 
-    def process_definitions(self, uris: List[str]):
-        """Process a list of wsdl resources."""
-        definitions = None
-        for uri in uris:
-            services = self.parse_definitions(uri, namespace=None)
-            if definitions is None:
-                definitions = services
-            elif services:
-                definitions.merge(services)
-
-        if definitions is not None:
-            collections.apply(definitions.schemas, self.convert_schema)
-            self.convert_definitions(definitions)
-
     def process_schemas(self, uris: List[str]):
         """Process a list of xsd resources."""
         for uri in uris:
@@ -227,30 +213,9 @@ class SchemaTransformer:
         else:
             raise CodeGenerationError("Nothing to generate.")
 
-    def convert_schema(self, schema: Schema):
-        """Convert a schema instance to codegen classes and process imports to
-        other schemas."""
-        for sub in schema.included():
-            if sub.location:
-                self.process_schema(sub.location, schema.target_namespace)
-
-        self.classes.extend(self.generate_classes(schema))
-
     def convert_definitions(self, definitions: Definitions):
         """Convert a definitions instance to codegen classes."""
         self.classes.extend(DefinitionsMapper.map(definitions))
-
-    def generate_classes(self, schema: Schema) -> List[Class]:
-        """Convert the given schema tree to a list of classes."""
-        uri = schema.location
-        logger.info("Compiling schema %s", "..." if not uri else uri)
-        classes = SchemaMapper.map(schema)
-
-        class_num, inner_num = self.count_classes(classes)
-        if class_num > 0:
-            logger.info("Builder: %d main and %d inner classes", class_num, inner_num)
-
-        return classes
 
     def parse_schema(self, uri: str, namespace: Optional[str]) -> Optional[Schema]:
         """Parse the given schema uri and return the schema tree object."""
