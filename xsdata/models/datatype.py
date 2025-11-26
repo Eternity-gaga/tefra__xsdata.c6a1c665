@@ -658,11 +658,14 @@ class XmlPeriod(UserString):
     def __repr__(self) -> str:
         return f'{self.__class__.__qualname__}("{self.data}")'
 
-    def __eq__(self, other: Any) -> bool:
-        if isinstance(other, XmlPeriod):
-            return self._period == other._period
-
-        return NotImplemented
+    def __eq__(self, other: Any) ->bool:
+        """TODO: Implement this function"""
+        if not isinstance(other, XmlPeriod):
+            return NotImplemented
+        return (self.year == other.year and 
+                self.month == other.month and 
+                self.day == other.day and 
+                self.offset == other.offset)
 
 
 class XmlHexBinary(bytes):
