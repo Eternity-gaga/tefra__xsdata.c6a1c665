@@ -222,7 +222,6 @@ class ClassUtils:
         classes.sort(key=lambda x: len(x.attrs), reverse=True)
 
         for obj in classes:
-            i = 0
             obj_attrs = obj.attrs.copy()
 
             while obj_attrs:
@@ -234,8 +233,6 @@ class ClassUtils:
                     del obj_attrs[:i]
                     while insert:
                         attrs.insert(pos, insert.pop())
-
-                    i = 0
                 elif i == len(obj_attrs):
                     attrs.extend(obj_attrs)
                     obj_attrs.clear()
