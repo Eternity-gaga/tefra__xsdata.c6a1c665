@@ -116,6 +116,3 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
                 if isinstance(attr.default, str) and attr.default.startswith("@enum@"):
                     members = text.suffix(attr.default, "::")
                     attr.default = f"@enum@{replace}::{members}"
-
-        for choice in attr.choices:
-            self.rename_attr_dependencies(choice, reference, replace)
