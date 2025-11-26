@@ -223,7 +223,8 @@ class Attr:
     restrictions: Restrictions = field(default_factory=Restrictions, compare=False)
 
     def __post_init__(self):
-        self.local_name = self.name
+        """Initialize the local_name field by extracting the local part from name."""
+        self.local_name = namespaces.local_name(self.name)
 
     @property
     def key(self) -> str:
