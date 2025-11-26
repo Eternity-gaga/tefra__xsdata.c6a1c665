@@ -81,7 +81,6 @@ class DtdMapper:
             attr.default = default_value
         elif default_value is not None:
             attr.restrictions.min_occurs = 1
-            attr.default = default_value
         else:
             attr.restrictions.min_occurs = 0
 
