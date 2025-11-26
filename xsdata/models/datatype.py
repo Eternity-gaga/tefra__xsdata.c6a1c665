@@ -350,15 +350,41 @@ class XmlTime(NamedTuple):
     def microsecond(self) -> int:
         return self.fractional_second // 1000
 
-    @property
-    def duration(self) -> float:
-        return (
-            self.hour * DS_HOUR
-            + self.minute * DS_MINUTE
-            + self.second
-            + self.fractional_second * DS_FRACTIONAL_SECOND
-            + (self.offset or 0) * DS_OFFSET
+    def __ge__(self, other: Any) -> bool:
+        return cmp(self, other, operator.ge)
+
+    @classmethod
+    def utcnow(cls) -> "XmlTime":
+        """Initialize from datetime.datetime.utcnow()"""
+        return cls.from_time(datetime.datetime.utcnow().time())
+
+    def __eq__(self, other: Any) -> bool:
+        return cmp(self, other, operator.eq)
+
+    @classmethod
+    def from_time(cls, obj: datetime.time) -> "XmlTime":
+        """Initialize from :class:`datetime.time` instance."""
+        return cls(
+            obj.hour,
+            obj.minute,
+            obj.second,
+            obj.microsecond * 1000,
+            calculate_offset(obj),
         )
+
+    def __lt__(self, other: Any) -> bool:
+        return cmp(self, other, operator.lt)
+
+    def __le__(self, other: Any) -> bool:
+        return cmp(self, other, operator.le)
+
+    @classmethod
+    def now(cls, tz: Optional[datetime.timezone] = None) -> "XmlTime":
+        """Initialize from datetime.datetime.now()"""
+        return cls.from_time(datetime.datetime.now(tz=tz).time())
+
+    def __ne__(self, other: Any) -> bool:
+        return cmp(self, other, operator.ne)
 
     def replace(
         self,
@@ -384,36 +410,6 @@ class XmlTime(NamedTuple):
 
         return type(self)(hour, minute, second, fractional_second, offset)
 
-    @classmethod
-    def from_string(cls, string: str) -> "XmlTime":
-        """Initialize from string format ``%H:%M:%S%z``"""
-        hour, minute, second, fractional_second, offset = parse_date_args(
-            string, DateFormat.TIME
-        )
-        validate_time(hour, minute, second, fractional_second)
-        return cls(hour, minute, second, fractional_second, offset)
-
-    @classmethod
-    def from_time(cls, obj: datetime.time) -> "XmlTime":
-        """Initialize from :class:`datetime.time` instance."""
-        return cls(
-            obj.hour,
-            obj.minute,
-            obj.second,
-            obj.microsecond * 1000,
-            calculate_offset(obj),
-        )
-
-    @classmethod
-    def now(cls, tz: Optional[datetime.timezone] = None) -> "XmlTime":
-        """Initialize from datetime.datetime.now()"""
-        return cls.from_time(datetime.datetime.now(tz=tz).time())
-
-    @classmethod
-    def utcnow(cls) -> "XmlTime":
-        """Initialize from datetime.datetime.utcnow()"""
-        return cls.from_time(datetime.datetime.utcnow().time())
-
     def to_time(self) -> datetime.time:
         """Return a :class:`datetime.time` instance."""
         return datetime.time(
@@ -423,6 +419,35 @@ class XmlTime(NamedTuple):
             self.microsecond,
             tzinfo=calculate_timezone(self.offset),
         )
+
+    def __repr__(self) -> str:
+        args = list(self)
+        if args[-1] is None:
+            del args[-1]
+
+        return f"{self.__class__.__qualname__}({', '.join(map(str, args))})"
+
+    @property
+    def duration(self) -> float:
+        return (
+            self.hour * DS_HOUR
+            + self.minute * DS_MINUTE
+            + self.second
+            + self.fractional_second * DS_FRACTIONAL_SECOND
+            + (self.offset or 0) * DS_OFFSET
+        )
+
+    @classmethod
+    def from_string(cls, string: str) -> "XmlTime":
+        """Initialize from string format ``%H:%M:%S%z``"""
+        hour, minute, second, fractional_second, offset = parse_date_args(
+            string, DateFormat.TIME
+        )
+        validate_time(hour, minute, second, fractional_second)
+        return cls(hour, minute, second, fractional_second, offset)
+
+    def __gt__(self, other: Any) -> bool:
+        return cmp(self, other, operator.gt)
 
     def __str__(self) -> str:
         """
@@ -439,31 +464,6 @@ class XmlTime(NamedTuple):
             format_time(self.hour, self.minute, self.second, self.fractional_second),
             format_offset(self.offset),
         )
-
-    def __repr__(self) -> str:
-        args = list(self)
-        if args[-1] is None:
-            del args[-1]
-
-        return f"{self.__class__.__qualname__}({', '.join(map(str, args))})"
-
-    def __eq__(self, other: Any) -> bool:
-        return cmp(self, other, operator.eq)
-
-    def __ne__(self, other: Any) -> bool:
-        return cmp(self, other, operator.ne)
-
-    def __lt__(self, other: Any) -> bool:
-        return cmp(self, other, operator.lt)
-
-    def __le__(self, other: Any) -> bool:
-        return cmp(self, other, operator.le)
-
-    def __gt__(self, other: Any) -> bool:
-        return cmp(self, other, operator.gt)
-
-    def __ge__(self, other: Any) -> bool:
-        return cmp(self, other, operator.ge)
 
 
 DurationType = Union[XmlTime, XmlDateTime]
