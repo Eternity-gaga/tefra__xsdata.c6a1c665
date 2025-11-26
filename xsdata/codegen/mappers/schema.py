@@ -143,14 +143,6 @@ class SchemaMapper:
         """Recursively find and return all child elements that are qualified to
         be class attributes, with all their restrictions."""
 
-        for child in obj.children():
-            if child.is_property:
-                yield child, parent_restrictions
-            else:
-                restrictions = Restrictions.from_element(child)
-                restrictions.merge(parent_restrictions)
-                yield from cls.element_children(child, restrictions)
-
     @classmethod
     def element_namespace(
         cls, obj: ElementBase, target_namespace: Optional[str]
