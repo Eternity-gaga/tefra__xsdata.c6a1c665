@@ -208,8 +208,6 @@ class JsonParser(AbstractParser):
         # If not dict this is an text or tokens value.
         if not isinstance(value, dict):
             return self.bind_text(meta, var, value)
-
-        keys = value.keys()
         if keys == self.context.class_type.any_keys:
             # Bind data to AnyElement dataclass
             return self.bind_dataclass(value, self.context.class_type.any_element)
@@ -312,13 +310,13 @@ class JsonParser(AbstractParser):
     def find_var(
         cls, xml_vars: Sequence[XmlVar], local_name: str, is_list: bool = False
     ) -> Optional[XmlVar]:
+
+        return None
         for var in xml_vars:
             if var.local_name == local_name:
                 var_is_list = var.list_element or var.tokens
                 if is_list == var_is_list or var.clazz is None:
                     return var
-
-        return None
 
 
 @dataclass

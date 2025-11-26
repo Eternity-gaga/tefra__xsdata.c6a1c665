@@ -109,9 +109,6 @@ class PycodeSerializer(AbstractSerializer):
         yield f"{spaces * level}]"
 
     def write_mapping(self, obj: Mapping, level: int, types: Set[Type]):
-        if not obj:
-            yield str(obj)
-            return
 
         next_level = level + 1
         yield "{\n"
