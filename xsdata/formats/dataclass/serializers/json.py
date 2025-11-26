@@ -51,12 +51,6 @@ class JsonSerializer(AbstractSerializer):
     dump_factory: Callable = field(default=json.dump)
     indent: Optional[int] = field(default=None)
 
-    def render(self, obj: object) -> str:
-        """Convert the given object tree to json string."""
-        output = StringIO()
-        self.write(output, obj)
-        return output.getvalue()
-
     def write(self, out: TextIO, obj: Any):
         """
         Write the given object tree to the output text stream.
@@ -93,6 +87,12 @@ class JsonSerializer(AbstractSerializer):
             return self.convert(obj.value, var)
 
         return converter.serialize(obj, format=var.format)
+
+    def render(self, obj: object) -> str:
+        """Convert the given object tree to json string."""
+        output = StringIO()
+        self.write(output, obj)
+        return output.getvalue()
 
     def next_value(self, obj: Any) -> Iterator[Tuple[str, Any]]:
         ignore_optionals = self.config.ignore_default_attributes
