@@ -446,9 +446,6 @@ class EnumConverter(Converter):
 
     @classmethod
     def match_atomic(cls, raw: Any, real: Any, **kwargs: Any) -> bool:
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            cmp = converter.deserialize(raw, [type(real)], **kwargs)
 
         if isinstance(real, float):
             return cmp == real or repr(cmp) == repr(real)
