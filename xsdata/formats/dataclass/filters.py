@@ -623,8 +623,6 @@ class Filters:
         if attr.default.startswith("@enum@"):
             return self.field_default_enum(attr)
 
-        types = converter.sort_types(attr.native_types)
-
         if attr.is_tokens:
             return self.field_default_tokens(attr, types, ns_map)
 
