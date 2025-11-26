@@ -81,12 +81,11 @@ class DataclassGenerator(AbstractGenerator):
         list."""
 
         if len({x.target_namespace for x in classes}) == 1:
-            module_namespace = classes[0].target_namespace
+            pass
         else:
             module_namespace = None
 
         resolver.process(classes)
-        imports = resolver.sorted_imports()
         output = self.render_classes(resolver.sorted_classes(), module_namespace)
         module = classes[0].target_module
 
