@@ -624,32 +624,65 @@ class XmlPeriod(UserString):
         return self._period.offset
 
     @classmethod
-    def _parse_period(cls, value: str) -> TimePeriod:
-        year = month = day = offset = None
-        if value.startswith("---"):
-            day, offset = parse_date_args(value, DateFormat.G_DAY)
-        elif value.startswith("--"):
-            # Bogus format --MM--, --05---05:00
-            if value[4:6] == "--":
-                value = value[:4] + value[6:]
-
-            if len(value) in (4, 5, 10):  # fixed lengths with/out timezone
-                month, offset = parse_date_args(value, DateFormat.G_MONTH)
-            else:
-                month, day, offset = parse_date_args(value, DateFormat.G_MONTH_DAY)
-        else:
-            end = len(value)
-            if value.find(":") > -1:  # offset
-                end -= 6
-
-            if value[:end].rfind("-") > 3:  # Minimum position for month sep
-                year, month, offset = parse_date_args(value, DateFormat.G_YEAR_MONTH)
-            else:
-                year, offset = parse_date_args(value, DateFormat.G_YEAR)
-
-        validate_date(0, month or 1, day or 1)
-
-        return TimePeriod(year=year, month=month, day=day, offset=offset)
+    def _parse_period(cls, value: str) ->TimePeriod:
+        """Parse XML period string into TimePeriod components.
+    
+        Handles formats:
+        - gDay: ---%d%z
+        - gMonth: --%m%z 
+        - gYear: %Y%z
+        - gMonthDay: --%m-%d%z
+        - gYearMonth: %Y-%m%z
+    
+        Args:
+            value: The period string to parse
+        
+        Returns:
+            TimePeriod with extracted components
+        """
+        if not value:
+            raise ValueError("Empty period value")
+        
+        # Handle timezone offset
+        offset = None
+        if 'Z' in value:
+            offset = 0
+            value = value.replace('Z', '')
+        elif '+' in value or '-' in value:
+            # Find timezone offset (can be at end or after date components)
+            tz_parts = re.split(r'([+-])', value)
+            if len(tz_parts) > 1:
+                tz_sign = tz_parts[-2]
+                tz_value = tz_parts[-1]
+                value = ''.join(tz_parts[:-2])
+                if ':' in tz_value:
+                    hours, minutes = map(int, tz_value.split(':'))
+                    offset = hours * 60 + minutes
+                else:
+                    # Handle basic format (hhmm)
+                    if len(tz_value) >= 2:
+                        hours = int(tz_value[:2])
+                        minutes = int(tz_value[2:4]) if len(tz_value) > 2 else 0
+                        offset = hours * 60 + minutes
+                if tz_sign == '-':
+                    offset = -offset if offset else 0
+    
+        # Parse date components based on format
+        year = month = day = None
+    
+        if value.startswith('---'):  # gDay format
+            day = int(value[3:])
+        elif value.startswith('--'):  
+            if '-' in value[2:]:  # gMonthDay format
+                month, day = map(int, value[2:].split('-'))
+            else:  # gMonth format
+                month = int(value[2:])
+        elif '-' in value:  # gYearMonth format
+            year, month = map(int, value.split('-'))
+        else:  # gYear format
+            year = int(value)
+        
+        return TimePeriod(year, month, day, offset)
 
     def as_dict(self) -> Dict:
         """Return date units as dict."""
