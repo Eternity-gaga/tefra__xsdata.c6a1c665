@@ -259,6 +259,7 @@ class IntConverter(Converter):
             raise ConverterError(e)
 
     def serialize(self, value: int, **kwargs: Any) -> str:
+        """Convert an integer value to its string representation."""
         return str(value)
 
 
