@@ -242,9 +242,6 @@ class Filters:
             key = self.FACTORY_KEY if attr.is_factory else self.DEFAULT_KEY
             kwargs[key] = default_value
 
-        if metadata:
-            kwargs["metadata"] = metadata
-
         return f"field({self.format_arguments(kwargs, 4)})"
 
     def field_name(self, name: str, class_name: str) -> str:
