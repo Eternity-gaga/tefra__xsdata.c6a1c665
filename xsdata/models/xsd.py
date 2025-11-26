@@ -107,20 +107,22 @@ class AnnotationBase(ElementBase):
     :param annotations:
     :param any_attribute: any attributes with non-schema namespace
     """
-
     id: Optional[str] = attribute()
-    annotations: Array[Annotation] = array_element(name="annotation")
-    any_attribute: Optional["AnyAttribute"] = element(name="anyAttribute")
+    annotations: Array[Annotation] = array_element(name='annotation')
+    any_attribute: Optional['AnyAttribute'] = element(name='anyAttribute')
 
     @property
-    def display_help(self) -> Optional[str]:
-        help_str = "\n".join(
-            documentation.tostring() or ""
-            for annotation in self.annotations
-            for documentation in annotation.documentations
-        ).strip()
-
-        return help_str or None
+    def display_help(self) ->Optional[str]:
+        """Return the first documentation text found in annotations if available."""
+        if not self.annotations:
+            return None
+            
+        for annotation in self.annotations:
+            if annotation.documentations:
+                doc = annotation.documentations[0]
+                return doc.tostring()
+                
+        return None
 
 
 @dataclass
