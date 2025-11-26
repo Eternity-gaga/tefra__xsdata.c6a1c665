@@ -514,8 +514,6 @@ class Filters:
 
         value = text.escape_string(data)
         length = len(value) + start
-        if length < self.max_line_length or " " not in value:
-            return f'"{value}"'
 
         next_indent = indent + 4
         value = "\n".join(
