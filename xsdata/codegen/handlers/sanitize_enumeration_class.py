@@ -11,25 +11,6 @@ class SanitizeEnumerationClass(RelativeHandlerInterface):
 
     __slots__ = ()
 
-    def process(self, target: Class):
-        """
-        Process class receiver.
-
-        Steps:
-            1. Filter attrs not derived from xs:enumeration
-            2. Flatten attrs derived from xs:union of enumerations
-        """
-        self.filter(target)
-        self.flatten(target)
-
-    @classmethod
-    def filter(cls, target: Class):
-        """Filter attrs not derived from xs:enumeration if there are any
-        xs:enumeration attrs."""
-        enumerations = [attr for attr in target.attrs if attr.is_enumeration]
-        if enumerations:
-            target.attrs = enumerations
-
     def flatten(self, target: Class):
         """
         Flatten attrs derived from xs:union of enumeration classes.
@@ -55,3 +36,22 @@ class SanitizeEnumerationClass(RelativeHandlerInterface):
             target.inner.clear()
 
             target.attrs.extend(attr.clone() for enum in enums for attr in enum.attrs)
+
+    @classmethod
+    def filter(cls, target: Class):
+        """Filter attrs not derived from xs:enumeration if there are any
+        xs:enumeration attrs."""
+        enumerations = [attr for attr in target.attrs if attr.is_enumeration]
+        if enumerations:
+            target.attrs = enumerations
+
+    def process(self, target: Class):
+        """
+        Process class receiver.
+
+        Steps:
+            1. Filter attrs not derived from xs:enumeration
+            2. Flatten attrs derived from xs:union of enumerations
+        """
+        self.filter(target)
+        self.flatten(target)
