@@ -209,8 +209,6 @@ class XmlContext:
         return self.cache[clazz]
 
     def build_recursive(self, clazz: Type, parent_ns: Optional[str] = None):
-        """Build the binding metadata for the given class and all of its
-        dependencies."""
         if clazz not in self.cache:
             meta = self.build(clazz, parent_ns)
             for var in meta.get_all_vars():
@@ -218,6 +216,8 @@ class XmlContext:
                 for tp in types:
                     if self.class_type.is_model(tp):
                         self.build_recursive(tp, meta.namespace)
+        """Build the binding metadata for the given class and all of its
+        dependencies."""
 
     def local_names_match(self, names: Set[str], clazz: Type) -> bool:
         try:
