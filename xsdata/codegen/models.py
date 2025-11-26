@@ -447,12 +447,12 @@ class Class:
         return len(self.attrs) > 0 and all(attr.is_enumeration for attr in self.attrs)
 
     @property
-    def is_global_type(self) -> bool:
+    def is_global_type(self) ->bool:
         """Return whether this instance is a non-abstract element, wsdl binding
         class or a complex type without simple content."""
-        return (not self.abstract and self.tag in GLOBAL_TYPES) or (
-            self.tag == Tag.COMPLEX_TYPE and not self.is_simple_type
-        )
+        if self.tag in GLOBAL_TYPES and not self.abstract:
+            return True
+        return self.tag == Tag.COMPLEX_TYPE and not self.is_simple_type
 
     @property
     def is_group(self) -> bool:
