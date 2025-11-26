@@ -48,6 +48,56 @@ class SchemaParser(UserXmlParser):
     default_attributes: Optional[str] = field(default=None)
     default_open_content: Optional[xsd.DefaultOpenContent] = field(default=None)
 
+    def end_default_open_content(self, obj: T):
+        """Set the instance default open content to be used later as a property
+        for all extensions and restrictions."""
+        if isinstance(obj, xsd.DefaultOpenContent):
+            if obj.any and obj.mode == Mode.SUFFIX:
+                obj.any.index = sys.maxsize
+
+            self.default_open_content = obj
+
+    @classmethod
+    def add_default_imports(cls, obj: xsd.Schema):
+        """Add missing imports to the standard schemas if the namespace is
+        declared and."""
+        imp_namespaces = [imp.namespace for imp in obj.imports]
+        xsi_ns = Namespace.XSI.uri
+        if xsi_ns in obj.ns_map.values() and xsi_ns not in imp_namespaces:
+            obj.imports.insert(0, xsd.Import(namespace=xsi_ns))
+
+    def set_schema_namespaces(self, obj: xsd.Schema):
+        """Set the given schema's target namespace and add the default
+        namespaces if the are missing xsi, xlink, xml, xs."""
+        obj.target_namespace = obj.target_namespace or self.target_namespace
+
+    def end_extension(self, obj: T):
+        """Set the open content if any to the given extension."""
+        if isinstance(obj, xsd.Extension) and not obj.open_content:
+            obj.open_content = self.default_open_content
+
+    def resolve_local_path(
+        self, location: Optional[str], namespace: Optional[str]
+    ) -> Optional[str]:
+        """Resolve the given namespace to one of the local standard schemas or
+        fallback to the external file path."""
+
+        common_ns = Namespace.get_enum(namespace)
+        local_path = common_ns.location if common_ns else None
+
+        if local_path and (not location or location.find("w3.org/") > 0):
+            return local_path
+
+        return self.resolve_path(location)
+
+    @classmethod
+    def has_elements(cls, obj: ElementBase) -> bool:
+        accepted_types = (xsd.Element, xsd.Any, xsd.Group)
+        return any(
+            isinstance(child, accepted_types) or cls.has_elements(child)
+            for child in obj.children()
+        )
+
     def start(
         self,
         clazz: Optional[Type[T]],
@@ -61,46 +111,23 @@ class SchemaParser(UserXmlParser):
         self.indices.append(self.index)
         super().start(clazz, queue, objects, qname, attrs, ns_map)
 
-    def end(
-        self,
-        queue: List[XmlNode],
-        objects: List[Parsed],
-        qname: str,
-        text: Optional[str],
-        tail: Optional[str],
-    ) -> Any:
-        """Override parent method to set element index and namespaces map."""
-        item = queue[-1]
-        super().end(queue, objects, qname, text, tail)
+    @classmethod
+    def set_namespace_map(cls, obj: Any, ns_map: Optional[Dict]):
+        """Add common namespaces like xml, xsi, xlink if they are missing."""
+        if hasattr(obj, "ns_map"):
+            if ns_map:
+                obj.ns_map.update(
+                    {prefix: uri for prefix, uri in ns_map.items() if uri}
+                )
 
-        obj = objects[-1][1]
-        self.set_index(obj, self.indices.pop())
-        self.set_namespace_map(obj, getattr(item, "ns_map", None))
-
-        return obj
-
-    def start_schema(self, attrs: Dict):
-        """Collect the schema's default form for attributes and elements for
-        later usage."""
-
-        self.element_form = attrs.get("elementFormDefault", None)
-        self.attribute_form = attrs.get("attributeFormDefault", None)
-        self.default_attributes = attrs.get("defaultAttributes", None)
-
-    def end_schema(self, obj: T):
-        """Normalize various properties for the schema and it's children."""
-        if isinstance(obj, xsd.Schema):
-            self.set_schema_forms(obj)
-            self.set_schema_namespaces(obj)
-            self.add_default_imports(obj)
-            self.resolve_schemas_locations(obj)
-            self.reset_element_occurs(obj)
-
-    def end_attribute(self, obj: T):
-        """Assign the schema's default form for attributes if the given
-        attribute form is None."""
-        if isinstance(obj, xsd.Attribute) and obj.form is None and self.attribute_form:
-            obj.form = FormType(self.attribute_form)
+            ns_list = obj.ns_map.values()
+            obj.ns_map.update(
+                {
+                    ns.prefix: ns.uri
+                    for ns in Namespace.common()
+                    if ns.uri not in ns_list
+                }
+            )
 
     def end_complex_type(self, obj: T):
         """
@@ -129,59 +156,21 @@ class SchemaParser(UserXmlParser):
         if self.default_open_content.applies_to_empty or self.has_elements(obj):
             obj.open_content = self.default_open_content
 
-    def end_default_open_content(self, obj: T):
-        """Set the instance default open content to be used later as a property
-        for all extensions and restrictions."""
-        if isinstance(obj, xsd.DefaultOpenContent):
-            if obj.any and obj.mode == Mode.SUFFIX:
-                obj.any.index = sys.maxsize
-
-            self.default_open_content = obj
-
-    def end_element(self, obj: T):
-        """Assign the schema's default form for elements if the given element
-        form is None."""
-        if isinstance(obj, xsd.Element) and obj.form is None and self.element_form:
-            obj.form = FormType(self.element_form)
-
-    def end_extension(self, obj: T):
-        """Set the open content if any to the given extension."""
-        if isinstance(obj, xsd.Extension) and not obj.open_content:
-            obj.open_content = self.default_open_content
-
     @classmethod
-    def end_open_content(cls, obj: T):
-        """Adjust the index to trick later processors into putting attributes
-        derived from this open content last in classes."""
-        if isinstance(obj, xsd.OpenContent) and obj.any and obj.mode == Mode.SUFFIX:
-            obj.any.index = sys.maxsize
+    def set_index(cls, obj: Any, index: int):
+        if hasattr(obj, "index"):
+            obj.index = index
+
+    def resolve_path(self, location: Optional[str]) -> Optional[str]:
+        """Resolve the given location string relatively the schema location
+        path."""
+
+        return urljoin(self.location, location) if self.location and location else None
 
     def end_restriction(self, obj: T):
         """Set the open content if any to the given restriction."""
         if isinstance(obj, xsd.Restriction) and not obj.open_content:
             obj.open_content = self.default_open_content
-
-    def set_schema_forms(self, obj: xsd.Schema):
-        """
-        Set the default form type for elements and attributes.
-
-        Global elements and attributes are by default qualified.
-        """
-        if self.element_form:
-            obj.element_form_default = FormType(self.element_form)
-        if self.attribute_form:
-            obj.attribute_form_default = FormType(self.attribute_form)
-
-        for child_element in obj.elements:
-            child_element.form = FormType.QUALIFIED
-
-        for child_attribute in obj.attributes:
-            child_attribute.form = FormType.QUALIFIED
-
-    def set_schema_namespaces(self, obj: xsd.Schema):
-        """Set the given schema's target namespace and add the default
-        namespaces if the are missing xsi, xlink, xml, xs."""
-        obj.target_namespace = obj.target_namespace or self.target_namespace
 
     def resolve_schemas_locations(self, obj: xsd.Schema):
         """Resolve the locations of the schema overrides, redefines, includes
@@ -202,68 +191,79 @@ class SchemaParser(UserXmlParser):
         for imp in obj.imports:
             imp.location = self.resolve_local_path(imp.schema_location, imp.namespace)
 
-    def resolve_path(self, location: Optional[str]) -> Optional[str]:
-        """Resolve the given location string relatively the schema location
-        path."""
+    def end_element(self, obj: T):
+        """Assign the schema's default form for elements if the given element
+        form is None."""
+        if isinstance(obj, xsd.Element) and obj.form is None and self.element_form:
+            obj.form = FormType(self.element_form)
 
-        return urljoin(self.location, location) if self.location and location else None
+    def start_schema(self, attrs: Dict):
+        """Collect the schema's default form for attributes and elements for
+        later usage."""
 
-    def resolve_local_path(
-        self, location: Optional[str], namespace: Optional[str]
-    ) -> Optional[str]:
-        """Resolve the given namespace to one of the local standard schemas or
-        fallback to the external file path."""
-
-        common_ns = Namespace.get_enum(namespace)
-        local_path = common_ns.location if common_ns else None
-
-        if local_path and (not location or location.find("w3.org/") > 0):
-            return local_path
-
-        return self.resolve_path(location)
+        self.element_form = attrs.get("elementFormDefault", None)
+        self.attribute_form = attrs.get("attributeFormDefault", None)
+        self.default_attributes = attrs.get("defaultAttributes", None)
 
     @classmethod
-    def has_elements(cls, obj: ElementBase) -> bool:
-        accepted_types = (xsd.Element, xsd.Any, xsd.Group)
-        return any(
-            isinstance(child, accepted_types) or cls.has_elements(child)
-            for child in obj.children()
-        )
+    def end_open_content(cls, obj: T):
+        """Adjust the index to trick later processors into putting attributes
+        derived from this open content last in classes."""
+        if isinstance(obj, xsd.OpenContent) and obj.any and obj.mode == Mode.SUFFIX:
+            obj.any.index = sys.maxsize
 
-    @classmethod
-    def set_namespace_map(cls, obj: Any, ns_map: Optional[Dict]):
-        """Add common namespaces like xml, xsi, xlink if they are missing."""
-        if hasattr(obj, "ns_map"):
-            if ns_map:
-                obj.ns_map.update(
-                    {prefix: uri for prefix, uri in ns_map.items() if uri}
-                )
+    def set_schema_forms(self, obj: xsd.Schema):
+        """
+        Set the default form type for elements and attributes.
 
-            ns_list = obj.ns_map.values()
-            obj.ns_map.update(
-                {
-                    ns.prefix: ns.uri
-                    for ns in Namespace.common()
-                    if ns.uri not in ns_list
-                }
-            )
+        Global elements and attributes are by default qualified.
+        """
+        if self.element_form:
+            obj.element_form_default = FormType(self.element_form)
+        if self.attribute_form:
+            obj.attribute_form_default = FormType(self.attribute_form)
 
-    @classmethod
-    def set_index(cls, obj: Any, index: int):
-        if hasattr(obj, "index"):
-            obj.index = index
+        for child_element in obj.elements:
+            child_element.form = FormType.QUALIFIED
 
-    @classmethod
-    def add_default_imports(cls, obj: xsd.Schema):
-        """Add missing imports to the standard schemas if the namespace is
-        declared and."""
-        imp_namespaces = [imp.namespace for imp in obj.imports]
-        xsi_ns = Namespace.XSI.uri
-        if xsi_ns in obj.ns_map.values() and xsi_ns not in imp_namespaces:
-            obj.imports.insert(0, xsd.Import(namespace=xsi_ns))
+        for child_attribute in obj.attributes:
+            child_attribute.form = FormType.QUALIFIED
+
+    def end_attribute(self, obj: T):
+        """Assign the schema's default form for attributes if the given
+        attribute form is None."""
+        if isinstance(obj, xsd.Attribute) and obj.form is None and self.attribute_form:
+            obj.form = FormType(self.attribute_form)
+
+    def end(
+        self,
+        queue: List[XmlNode],
+        objects: List[Parsed],
+        qname: str,
+        text: Optional[str],
+        tail: Optional[str],
+    ) -> Any:
+        """Override parent method to set element index and namespaces map."""
+        item = queue[-1]
+        super().end(queue, objects, qname, text, tail)
+
+        obj = objects[-1][1]
+        self.set_index(obj, self.indices.pop())
+        self.set_namespace_map(obj, getattr(item, "ns_map", None))
+
+        return obj
 
     @classmethod
     def reset_element_occurs(cls, obj: xsd.Schema):
         for element in obj.elements:
             element.min_occurs = None
             element.max_occurs = None
+
+    def end_schema(self, obj: T):
+        """Normalize various properties for the schema and it's children."""
+        if isinstance(obj, xsd.Schema):
+            self.set_schema_forms(obj)
+            self.set_schema_namespaces(obj)
+            self.add_default_imports(obj)
+            self.resolve_schemas_locations(obj)
+            self.reset_element_occurs(obj)
