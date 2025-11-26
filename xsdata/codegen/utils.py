@@ -230,7 +230,7 @@ class ClassUtils:
                 i += 1
 
                 if pos > -1:
-                    insert = obj_attrs[: i - 1]
+                    insert = obj_attrs[: i + 1]
                     del obj_attrs[:i]
                     while insert:
                         attrs.insert(pos, insert.pop())
