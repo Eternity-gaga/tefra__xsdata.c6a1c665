@@ -42,18 +42,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
 
         attr.types = ClassUtils.filter_types(attr.types)
 
-    @classmethod
-    def cascade_properties(cls, target: Class, attr: Attr):
-        """Cascade target class default/fixed/nillable properties to the given
-        attr if it's a text node."""
-        if attr.xml_type is None:
-            if target.default is not None and attr.default is None:
-                attr.default = target.default
-                attr.fixed = target.fixed
-
-            if target.nillable:
-                attr.restrictions.nillable = True
-
     def process_type(self, target: Class, attr: Attr, attr_type: AttrType):
         """Process attribute type, split process for xml schema and user
         defined types."""
@@ -227,39 +215,8 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         return self.dependencies[cache_key]
 
     @classmethod
-    def reset_attribute_type(cls, attr_type: AttrType, use_str: bool = True):
-        """Reset the attribute type to string or any simple type."""
-        attr_type.qname = str(DataType.STRING if use_str else DataType.ANY_SIMPLE_TYPE)
-        attr_type.native = True
-        attr_type.circular = False
-        attr_type.forward = False
-
-    @classmethod
     def update_restrictions(cls, attr: Attr, datatype: DataType):
         attr.restrictions.format = datatype.format
 
         if datatype in (DataType.NMTOKENS, DataType.IDREFS):
             attr.restrictions.tokens = True
-
-    @classmethod
-    def detect_lazy_namespace(cls, source: Class, target: Class, attr: Attr):
-        """
-        Override attr namespace with the source namespace when during the
-        initial mapping the namespace detection wasn't possible.
-
-        Case 1: WSDL message part type can be an element, complex or
-        simple type, we can't do the detection during the initial
-        mapping to class objects.
-        """
-        if attr.namespace == "##lazy":
-            logger.warning(
-                "Overriding field type namespace %s:%s (%s)",
-                target.name,
-                attr.name,
-                source.namespace,
-            )
-
-            if not source.namespace:
-                attr.namespace = "" if target.namespace else None
-            else:
-                attr.namespace = source.namespace
