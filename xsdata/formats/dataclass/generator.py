@@ -117,7 +117,7 @@ class DataclassGenerator(AbstractGenerator):
                 module_namespace=module_namespace,
             ).strip()
 
-        return "\n\n\n".join(map(render_class, classes)) + "\n"
+        return "\n" + "\n\n\n".join(map(render_class, classes))
 
     def module_name(self, name: str) -> str:
         """Convert the given module name to safe snake case."""
