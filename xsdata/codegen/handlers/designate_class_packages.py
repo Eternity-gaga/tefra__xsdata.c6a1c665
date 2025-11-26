@@ -32,17 +32,18 @@ class DesignateClassPackages(ContainerHandlerInterface):
     __slots__ = ()
 
     def run(self):
-        structure_style = self.container.config.output.structure_style
-        if structure_style == StructureStyle.NAMESPACES:
-            self.group_by_namespace()
-        elif structure_style == StructureStyle.SINGLE_PACKAGE:
-            self.group_all_together()
-        elif structure_style == StructureStyle.CLUSTERS:
-            self.group_by_strong_components()
-        elif structure_style == StructureStyle.NAMESPACE_CLUSTERS:
-            self.group_by_namespace_clusters()
-        else:
+        """Designate classes to packages and modules based on the output structure style."""
+        style = self.container.config.output.structure_style
+        if style == StructureStyle.FILENAMES:
             self.group_by_filenames()
+        elif style == StructureStyle.NAMESPACES:
+            self.group_by_namespace()
+        elif style == StructureStyle.SINGLE_PACKAGE:
+            self.group_all_together()
+        elif style == StructureStyle.CLUSTERS:
+            self.group_by_strong_components()
+        elif style == StructureStyle.NAMESPACE_CLUSTERS:
+            self.group_by_namespace_clusters()
 
     def group_by_filenames(self):
         """Group uris by common path and auto assign package names to all
