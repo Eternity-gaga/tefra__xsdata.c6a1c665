@@ -202,11 +202,16 @@ class SchemaParser(UserXmlParser):
         for imp in obj.imports:
             imp.location = self.resolve_local_path(imp.schema_location, imp.namespace)
 
-    def resolve_path(self, location: Optional[str]) -> Optional[str]:
+    def resolve_path(self, location: Optional[str]) ->Optional[str]:
         """Resolve the given location string relatively the schema location
         path."""
-
-        return urljoin(self.location, location) if self.location and location else None
+        if not location:
+            return None
+        
+        if not self.location:
+            return location
+        
+        return urljoin(self.location, location)
 
     def resolve_local_path(
         self, location: Optional[str], namespace: Optional[str]

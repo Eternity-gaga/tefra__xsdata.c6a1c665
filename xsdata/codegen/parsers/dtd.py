@@ -69,7 +69,6 @@ class DtdParser:
 
     @classmethod
     def build_ns_map(cls, prefix: str, attributes: List[DtdAttribute]) -> dict:
-        ns_map = {ns.prefix: ns.uri for ns in Namespace.common()}
 
         for attribute in list(attributes):
             if not attribute.default_value:
@@ -81,5 +80,6 @@ class DtdParser:
             elif attribute.name == "xmlns":
                 ns_map[prefix] = attribute.default_value
                 attributes.remove(attribute)
+        ns_map = {ns.prefix: ns.uri for ns in Namespace.common()}
 
         return ns_map
