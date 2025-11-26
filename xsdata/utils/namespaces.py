@@ -159,24 +159,11 @@ def to_package_name(uri: Optional[str]) -> str:
     domain_sep = "."
     if uri.startswith("http://"):
         uri = uri[7:]
-    elif uri.startswith("urn:"):
-        uri = uri[4:]
-        domain_sep = "-"
-
-        if uri.startswith("xmlns:"):
-            uri = uri[6:]
-
-        uri = uri.replace(":", "/")
 
     # Remote target
     pos = uri.find("#")
-    if pos > 0:
-        uri = uri[:pos]
 
     tokens = [token for token in uri.split("/") if token.strip()]
-
-    if not tokens:
-        return ""
 
     # Remove extension
     if len(tokens) > 1:
