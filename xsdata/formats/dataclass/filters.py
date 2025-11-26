@@ -781,7 +781,7 @@ class Filters:
                 if any(search in output for search in searches)
             ]
 
-            if len(names) == 1 and names[0] == "__module__":
+            if names[0] == "__module__" and len(names) == 1:
                 module_imports.add(f"import {library}")
             elif names:
                 func_imports.add(f"from {library} import {', '.join(names)}")
