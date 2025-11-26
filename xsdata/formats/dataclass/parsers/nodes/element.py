@@ -156,8 +156,6 @@ class ElementNode(XmlNode):
             )
 
     def bind_any_attr(self, params: Dict, var: XmlVar, qname: str, value: Any):
-        if var.name not in params:
-            params[var.name] = {}
 
         params[var.name][qname] = ParserUtils.parse_any_attribute(value, self.ns_map)
 
