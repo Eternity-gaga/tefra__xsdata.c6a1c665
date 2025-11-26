@@ -44,10 +44,10 @@ class DtdContentType(enum.Enum):
 
 
 class DtdContentOccur(enum.Enum):
-    ONCE = "once"
-    OPT = "opt"
-    MULT = "mult"
-    PLUS = "plus"
+    ONCE = 'once'
+    OPT = 'opt'
+    MULT = 'mult'
+    PLUS = 'plus'
 
 
 @dataclass
