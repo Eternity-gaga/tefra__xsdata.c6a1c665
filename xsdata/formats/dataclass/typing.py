@@ -62,16 +62,6 @@ def _evaluate(tp: Any) -> Iterator[Type]:
     else:
         origin = get_origin(tp)
 
-    if origin:
-        try:
-            yield from __evaluations__[origin](tp)
-        except KeyError:
-            raise TypeError()
-    elif is_from_typing(tp):
-        raise TypeError()
-    else:
-        yield tp
-
 
 def _evaluate_type(tp: Any) -> Iterator[Type]:
     args = get_args(tp)
