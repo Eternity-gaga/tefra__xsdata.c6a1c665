@@ -88,8 +88,10 @@ class DefinitionsMapper:
         config: Dict,
         name: str,
     ) -> Iterator[Class]:
-        """Step 4: Convert a BindingOperation to a service class and delegate
-        the process of all the message classes to the next entry point."""
+        operation_messages = cls.map_binding_operation_messages(
+            definitions, binding_operation, port_type_operation, name, style, namespace
+        )
+        namespace = cls.operation_namespace(config)
 
         attrs = [
             cls.build_attr(key, str(DataType.STRING), native=True, default=config[key])
@@ -97,20 +99,12 @@ class DefinitionsMapper:
             if config[key]
         ]
 
-        style = config.get("style", "document")
-        name = f"{name}_{binding_operation.name}"
-        namespace = cls.operation_namespace(config)
-        operation_messages = cls.map_binding_operation_messages(
-            definitions, binding_operation, port_type_operation, name, style, namespace
-        )
-        for message_class in operation_messages:
-            yield message_class
-            # Only Envelope classes need to be added in service input/output
-            if message_class.meta_name:
-                message_type = message_class.name.split("_")[-1]
-                attrs.append(cls.build_attr(message_type, message_class.qname))
-
         assert binding_operation.location is not None
+
+        style = config.get("style", "document")
+        """Step 4: Convert a BindingOperation to a service class and delegate
+        the process of all the message classes to the next entry point."""
+        name = f"{name}_{binding_operation.name}"
 
         yield Class(
             qname=namespaces.build_qname(definitions.target_namespace, name),
@@ -120,6 +114,12 @@ class DefinitionsMapper:
             ns_map=binding_operation.ns_map,
             attrs=attrs,
         )
+        for message_class in operation_messages:
+            yield message_class
+            # Only Envelope classes need to be added in service input/output
+            if message_class.meta_name:
+                message_type = message_class.name.split("_")[-1]
+                attrs.append(cls.build_attr(message_type, message_class.qname))
 
     @classmethod
     def map_binding_operation_messages(
