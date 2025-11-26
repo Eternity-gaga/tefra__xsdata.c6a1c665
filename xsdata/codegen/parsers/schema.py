@@ -61,23 +61,20 @@ class SchemaParser(UserXmlParser):
         self.indices.append(self.index)
         super().start(clazz, queue, objects, qname, attrs, ns_map)
 
-    def end(
-        self,
-        queue: List[XmlNode],
-        objects: List[Parsed],
-        qname: str,
-        text: Optional[str],
-        tail: Optional[str],
-    ) -> Any:
+    def end(self, queue: List[XmlNode], objects: List[Parsed], qname: str, text:
+        Optional[str], tail: Optional[str]) ->Any:
         """Override parent method to set element index and namespaces map."""
-        item = queue[-1]
-        super().end(queue, objects, qname, text, tail)
-
-        obj = objects[-1][1]
-        self.set_index(obj, self.indices.pop())
-        self.set_namespace_map(obj, getattr(item, "ns_map", None))
-
-        return obj
+        if objects:
+            obj = objects[-1]
+            if self.indices:
+                index = self.indices.pop()
+                self.set_index(obj, index)
+        
+            if queue:
+                ns_map = queue[-1].ns_map
+                self.set_namespace_map(obj, ns_map)
+    
+        return super().end(queue, objects, qname, text, tail)
 
     def start_schema(self, attrs: Dict):
         """Collect the schema's default form for attributes and elements for
