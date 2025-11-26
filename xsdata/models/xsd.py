@@ -539,6 +539,12 @@ class Group(AnnotationBase):
     def attr_types(self) -> Iterator[str]:
         if self.ref:
             yield self.ref
+        if self.all:
+            yield from self.all.attr_types
+        if self.choice:
+            yield from self.choice.attr_types
+        if self.sequence:
+            yield from self.sequence.attr_types
 
     def get_restrictions(self) -> Dict[str, Anything]:
         max_occurs = sys.maxsize if self.max_occurs == "unbounded" else self.max_occurs
