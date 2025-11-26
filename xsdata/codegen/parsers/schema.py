@@ -233,20 +233,10 @@ class SchemaParser(UserXmlParser):
     @classmethod
     def set_namespace_map(cls, obj: Any, ns_map: Optional[Dict]):
         """Add common namespaces like xml, xsi, xlink if they are missing."""
-        if hasattr(obj, "ns_map"):
-            if ns_map:
-                obj.ns_map.update(
-                    {prefix: uri for prefix, uri in ns_map.items() if uri}
-                )
-
-            ns_list = obj.ns_map.values()
-            obj.ns_map.update(
-                {
-                    ns.prefix: ns.uri
-                    for ns in Namespace.common()
-                    if ns.uri not in ns_list
-                }
-            )
+        if ns_map is not None:
+            for ns in [Namespace.XML, Namespace.XSI, Namespace.XLINK]:
+                if ns.uri not in ns_map.values():
+                    ns_map[ns.prefix] = ns.uri
 
     @classmethod
     def set_index(cls, obj: Any, index: int):
