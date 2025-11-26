@@ -190,13 +190,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
             - Unordered sequences
             - MRO Violation A(B), C(B) and extensions includes A, B, C
         """
-        # Circular or Forward reference
-        if (
-            source is target
-            or target in source.inner
-            or cls.have_unordered_sequences(source, target, ext)
-        ):
-            return True
 
         # MRO Violation
         collision = {ext.type.qname for ext in target.extensions}
