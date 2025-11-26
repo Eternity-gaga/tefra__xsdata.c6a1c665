@@ -556,8 +556,6 @@ class XmlDuration(UserString):
         match = xml_duration_re.match(value)
         if not match:
             raise ValueError(f"Invalid format '{value}'")
-
-        sign, years, months, days, hours, minutes, seconds, _ = match.groups()
         return TimeInterval(
             negative=sign == "-",
             years=int(years) if years else None,
