@@ -25,7 +25,6 @@ class Config(NamedTuple):
     :param input: input object type
     :param output: output object type
     """
-
     style: str
     location: str
     transport: str
@@ -35,14 +34,17 @@ class Config(NamedTuple):
     encoding: Optional[str] = None
 
     @classmethod
-    def from_service(cls, obj: Any, **kwargs: Any) -> "Config":
+    def from_service(cls, obj: Any, **kwargs: Any) -> 'Config':
         """Instantiate from a generated service class."""
-        params = {
-            key: kwargs[key] if key in kwargs else getattr(obj, key, None)
-            for key in cls._fields
-        }
-
-        return cls(**params)
+        return cls(
+            style=kwargs.get('style', getattr(obj, 'binding_style', 'document')),
+            location=kwargs.get('location', getattr(obj, 'location', '')),
+            transport=kwargs.get('transport', getattr(obj, 'transport', TransportTypes.SOAP)),
+            soap_action=kwargs.get('soap_action', getattr(obj, 'soap_action', '')),
+            input=kwargs.get('input', getattr(obj, 'Input', None)),
+            output=kwargs.get('output', getattr(obj, 'Output', None)),
+            encoding=kwargs.get('encoding', None)
+        )
 
 
 class TransportTypes:
