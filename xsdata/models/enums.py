@@ -178,8 +178,11 @@ class DataType(Enum):
     def __str__(self) -> str:
         return f"{{{Namespace.XS.uri}}}{self.code}"
 
-    def prefixed(self, prefix: Optional[str] = Namespace.XS.prefix) -> str:
-        return f"{prefix}:{self.code}" if prefix else self.code
+    def prefixed(self, prefix: Optional[str]=Namespace.XS.prefix) ->str:
+        """TODO: Implement this function"""
+        if prefix:
+            return f"{prefix}:{self.code}"
+        return self.code
 
     @classmethod
     def from_value(cls, value: Any) -> "DataType":
