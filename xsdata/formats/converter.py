@@ -63,30 +63,6 @@ class Converter(abc.ABC):
 class ConverterFactory:
     __slots__ = ("registry",)
 
-    def __init__(self):
-        self.registry: Dict[Type, Converter] = {}
-
-    def deserialize(self, value: Any, types: Sequence[Type], **kwargs: Any) -> Any:
-        """
-        Attempt to convert a any value to one of the given types.
-
-        If all attempts fail return the value input value and issue a
-        warning.
-
-        :return: The first successful converted value.
-        """
-        for data_type in types:
-            try:
-                instance = self.type_converter(data_type)
-                return instance.deserialize(value, data_type=data_type, **kwargs)
-            except ConverterError:
-                pass
-
-        warnings.warn(
-            f"Failed to convert value `{value}` to one of {types}", ConverterWarning
-        )
-        return value
-
     def serialize(self, value: Any, **kwargs: Any) -> Any:
         """
         Convert the given value to string, ignore None values.
@@ -101,6 +77,17 @@ class ConverterFactory:
 
         instance = self.value_converter(value)
         return instance.serialize(value, **kwargs)
+
+    def __init__(self):
+        self.registry: Dict[Type, Converter] = {}
+
+    @classmethod
+    def sort_types(cls, types: Sequence[Type]) -> List[Type]:
+        """Sort a list of types by giving priority to strict types first."""
+        if len(types) < 2:
+            return list(types)
+
+        return sorted(types, key=lambda x: __PYTHON_TYPES_SORTED__.get(x, 0))
 
     def test(
         self,
@@ -132,25 +119,30 @@ class ConverterFactory:
 
         return True
 
-    def register_converter(self, data_type: Type, func: Union[Callable, Converter]):
-        """
-        Register a callable or converter for the given data type.
+    def value_converter(self, value: Any) -> Converter:
+        """Get a suitable converter for the given value."""
+        return self.type_converter(value.__class__)
 
-        Callables will be wrapped in a
-        :class:`xsdata.formats.converter.ProxyConverter`
+    def deserialize(self, value: Any, types: Sequence[Type], **kwargs: Any) -> Any:
         """
-        if isinstance(func, Converter):
-            self.registry[data_type] = func
-        else:
-            self.registry[data_type] = ProxyConverter(func)
+        Attempt to convert a any value to one of the given types.
 
-    def unregister_converter(self, data_type: Type):
-        """
-        Unregister the converter for the given data type.
+        If all attempts fail return the value input value and issue a
+        warning.
 
-        :raises KeyError: if the data type is not registered.
+        :return: The first successful converted value.
         """
-        self.registry.pop(data_type)
+        for data_type in types:
+            try:
+                instance = self.type_converter(data_type)
+                return instance.deserialize(value, data_type=data_type, **kwargs)
+            except ConverterError:
+                pass
+
+        warnings.warn(
+            f"Failed to convert value `{value}` to one of {types}", ConverterWarning
+        )
+        return value
 
     def type_converter(self, datatype: Type) -> Converter:
         """
@@ -174,21 +166,29 @@ class ConverterFactory:
         warnings.warn(f"No converter registered for `{datatype}`", ConverterWarning)
         return self.registry[str]
 
-    def value_converter(self, value: Any) -> Converter:
-        """Get a suitable converter for the given value."""
-        return self.type_converter(value.__class__)
+    def register_converter(self, data_type: Type, func: Union[Callable, Converter]):
+        """
+        Register a callable or converter for the given data type.
 
-    @classmethod
-    def sort_types(cls, types: Sequence[Type]) -> List[Type]:
-        """Sort a list of types by giving priority to strict types first."""
-        if len(types) < 2:
-            return list(types)
-
-        return sorted(types, key=lambda x: __PYTHON_TYPES_SORTED__.get(x, 0))
+        Callables will be wrapped in a
+        :class:`xsdata.formats.converter.ProxyConverter`
+        """
+        if isinstance(func, Converter):
+            self.registry[data_type] = func
+        else:
+            self.registry[data_type] = ProxyConverter(func)
 
     @classmethod
     def explicit_types(cls) -> Tuple:
         return __EXPLICIT_TYPES__
+
+    def unregister_converter(self, data_type: Type):
+        """
+        Unregister the converter for the given data type.
+
+        :raises KeyError: if the data type is not registered.
+        """
+        self.registry.pop(data_type)
 
 
 __PYTHON_TYPES_SORTED__ = {
