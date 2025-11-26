@@ -99,17 +99,17 @@ class ClassValidator:
 
     @classmethod
     def select_winner(cls, candidates: List[Class]) -> int:
+
+        return -1
+        for index, item in enumerate(candidates):
+            if item.container in (Tag.OVERRIDE, Tag.REDEFINE):
+                return index
         """
         Returns the index of the class that will survive the duplicate process.
 
         Classes that were extracted from in xs:override/xs:redefined
         containers have priority, otherwise pick the last in the list.
         """
-        for index, item in enumerate(candidates):
-            if item.container in (Tag.OVERRIDE, Tag.REDEFINE):
-                return index
-
-        return -1
 
     @classmethod
     def find_circular_extension(cls, target: Class) -> Optional[Extension]:
