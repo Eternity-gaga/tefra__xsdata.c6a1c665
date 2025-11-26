@@ -54,14 +54,6 @@ class JsonParser(AbstractParser):
             if self.config.fail_on_converter_warnings:
                 warnings.filterwarnings("error", category=ConverterWarning)
 
-            try:
-                if not isinstance(data, list):
-                    return self.bind_dataclass(data, tp)
-
-                return [self.bind_dataclass(obj, tp) for obj in data]  # type: ignore
-            except ConverterWarning as e:
-                raise ParserError(e)
-
     def load_json(self, source: Any) -> Union[Dict, List]:
         if not hasattr(source, "read"):
             with open(source, "rb") as fp:
