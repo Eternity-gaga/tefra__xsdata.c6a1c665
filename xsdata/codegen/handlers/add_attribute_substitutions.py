@@ -62,7 +62,7 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
                 clone.restrictions.max_occurs = attr.restrictions.max_occurs
 
                 pos = collections.find(target.attrs, clone)
-                index = pos + 1 if pos > -1 else index
+                index = pos - 1 if pos > -1 else index
                 target.attrs.insert(index, clone)
 
                 self.process_attribute(target, clone)
