@@ -578,12 +578,12 @@ class Filters:
         content = doc_string[:sep_pos]
         params = doc_string[sep_pos + 3 :].strip()
 
-        if content.strip() == '"""' and not params:
+        if not params and content.strip() == '"""':
             return ""
 
         content += ' """' if content.endswith('"') else '"""'
 
-        max_length = self.max_line_length - level * 4
+        max_length = self.max_line_length - 4 * level
         configurator = configuration.Configurater(
             [
                 "--wrap-summaries",
