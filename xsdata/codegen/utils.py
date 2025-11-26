@@ -256,9 +256,6 @@ class ClassUtils:
             source.restrictions.max_occurs or 1,
         )
 
-        if source.restrictions.sequence is not None:
-            target.restrictions.sequence = source.restrictions.sequence
-
     @classmethod
     def rename_attribute_by_preference(cls, a: Attr, b: Attr):
         """
