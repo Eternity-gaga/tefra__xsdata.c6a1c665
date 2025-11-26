@@ -297,12 +297,6 @@ class GeneratorOutput:
         self.validate()
 
     def validate(self):
-        if self.subscriptable_types and sys.version_info < (3, 9):
-            self.subscriptable_types = False
-            warnings.warn(
-                "Generics PEP 585 requires python >= 3.9, reverting...",
-                CodeGenerationWarning,
-            )
 
         if self.union_type and sys.version_info < (3, 10):
             self.union_type = False
