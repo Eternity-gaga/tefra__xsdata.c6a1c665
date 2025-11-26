@@ -88,11 +88,18 @@ class FlattenClassExtensions(RelativeHandlerInterface):
 
     @classmethod
     def merge_enumerations(cls, source: Class, target: Class):
-        source_attrs = {attr.name: attr for attr in source.attrs}
-        target.attrs = [
-            source_attrs[attr.name].clone() if attr.name in source_attrs else attr
-            for attr in target.attrs
-        ]
+        """Merge two enumeration classes by copying all attributes from source to target."""
+        for source_attr in source.attrs:
+            # Check if attribute already exists in target
+            existing_attr = ClassUtils.find_attr(target, source_attr.name)
+            if existing_attr is None:
+                # If not exists, add cloned attribute
+                target.attrs.append(source_attr.clone())
+            else:
+                # If exists, merge types and restrictions
+                for tp in source_attr.types:
+                    existing_attr.types.append(tp.clone())
+                existing_attr.restrictions.merge(source_attr.restrictions)
 
     def merge_enumeration_types(self, source: Class, target: Class):
         source_attr = source.attrs[0]
