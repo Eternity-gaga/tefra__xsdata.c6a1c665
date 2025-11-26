@@ -47,6 +47,16 @@ class XmlSerializer(AbstractSerializer):
     context: XmlContext = field(default_factory=XmlContext)
     writer: Type[XmlWriter] = field(default=default_writer())
 
+    def write_tokens(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
+        """Produce an events stream for the given tokens list or list of tokens
+        lists."""
+        if value is not None or var.nillable:
+            if value and collections.is_array(value[0]):
+                for val in value:
+                    yield from self.write_element(val, var, namespace)
+            else:
+                yield from self.write_element(value, var, namespace)
+
     def render(self, obj: Any, ns_map: Optional[Dict] = None) -> str:
         """
         Convert and return the given object tree as xml string.
@@ -58,139 +68,24 @@ class XmlSerializer(AbstractSerializer):
         self.write(output, obj, ns_map)
         return output.getvalue()
 
-    def write(self, out: TextIO, obj: Any, ns_map: Optional[Dict] = None):
-        """
-        Write the given object tree to the output text stream.
+    @classmethod
+    def write_data(cls, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
+        """Produce a data event for the given value."""
+        yield XmlWriterEvent.DATA, cls.encode(value, var)
 
-        :param out: The output stream
-        :param obj: The input dataclass instance
-        :param ns_map: User defined namespace prefix-URI map
-        """
-        events = self.write_object(obj)
-        handler = self.writer(
-            config=self.config,
-            output=out,
-            ns_map=namespaces.clean_prefixes(ns_map) if ns_map else {},
-        )
-        handler.write(events)
+    def xsi_type(self, var: XmlVar, value: Any, namespace: NoneStr) -> Optional[str]:
+        """Get xsi:type if the given value is a derived instance."""
+        if not value or value.__class__ in var.types:
+            return None
 
-    def write_object(self, obj: Any):
-        """Produce an events stream from a dataclass or a derived element."""
-        qname = xsi_type = None
-        if isinstance(obj, self.context.class_type.derived_element):
-            meta = self.context.build(
-                obj.value.__class__, globalns=self.config.globalns
-            )
-            qname = obj.qname
-            obj = obj.value
-            xsi_type = namespaces.real_xsi_type(qname, meta.target_qname)
-
-        yield from self.write_dataclass(obj, qname=qname, xsi_type=xsi_type)
-
-    def write_dataclass(
-        self,
-        obj: Any,
-        namespace: NoneStr = None,
-        qname: NoneStr = None,
-        nillable: bool = False,
-        xsi_type: Optional[str] = None,
-    ) -> Generator:
-        """
-        Produce an events stream from a dataclass.
-
-        Optionally override the qualified name and the xsi properties
-        type and nil.
-        """
-        meta = self.context.build(
-            obj.__class__, namespace, globalns=self.config.globalns
-        )
-        qname = qname or meta.qname
-        nillable = nillable or meta.nillable
-        namespace, tag = namespaces.split_qname(qname)
-
-        yield XmlWriterEvent.START, qname
-
-        for key, value in self.next_attribute(
-            obj, meta, nillable, xsi_type, self.config.ignore_default_attributes
-        ):
-            yield XmlWriterEvent.ATTR, key, value
-
-        for var, value in self.next_value(obj, meta):
-            yield from self.write_value(value, var, namespace)
-
-        yield XmlWriterEvent.END, qname
-
-    def write_xsi_type(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
-        """Produce an events stream from a dataclass for the given var with xsi
-        abstract type check for non wildcards."""
-
-        if var.is_wildcard:
-            choice = var.find_value_choice(value, True)
-            if choice:
-                yield from self.write_value(value, choice, namespace)
-            else:
-                yield from self.write_dataclass(value, namespace)
-        elif var.is_element:
-            xsi_type = self.xsi_type(var, value, namespace)
-            yield from self.write_dataclass(
-                value, namespace, var.qname, var.nillable, xsi_type
-            )
-        else:
-            # var elements
+        clazz = var.clazz
+        if clazz is None or self.context.is_derived(value, clazz):
             meta = self.context.fetch(value.__class__, namespace)
-            yield from self.write_dataclass(value, qname=meta.target_qname)
+            return namespaces.real_xsi_type(var.qname, meta.target_qname)
 
-    def write_value(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
-        """
-        Delegates the given value to the correct writer according to the
-        variable metadata.
-
-        The order of the checks is important as more than one condition
-        can be true.
-        """
-        if var.mixed:
-            yield from self.write_mixed_content(value, var, namespace)
-        elif var.is_text:
-            yield from self.write_data(value, var, namespace)
-        elif var.tokens:
-            yield from self.write_tokens(value, var, namespace)
-        elif var.is_elements:
-            yield from self.write_elements(value, var, namespace)
-        elif var.list_element and collections.is_array(value):
-            yield from self.write_list(value, var, namespace)
-        else:
-            yield from self.write_any_type(value, var, namespace)
-
-    def write_list(
-        self, values: Iterable, var: XmlVar, namespace: NoneStr
-    ) -> Generator:
-        """Produce an events stream for the given list of values."""
-        if var.wrapper is not None:
-            yield XmlWriterEvent.START, var.wrapper
-            for value in values:
-                yield from self.write_value(value, var, namespace)
-            yield XmlWriterEvent.END, var.wrapper
-        else:
-            for value in values:
-                yield from self.write_value(value, var, namespace)
-
-    def write_tokens(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
-        """Produce an events stream for the given tokens list or list of tokens
-        lists."""
-        if value is not None or var.nillable:
-            if value and collections.is_array(value[0]):
-                for val in value:
-                    yield from self.write_element(val, var, namespace)
-            else:
-                yield from self.write_element(value, var, namespace)
-
-    def write_mixed_content(
-        self, values: List, var: XmlVar, namespace: NoneStr
-    ) -> Generator:
-        """Produce an events stream for the given list of mixed type
-        objects."""
-        for value in values:
-            yield from self.write_any_type(value, var, namespace)
+        raise SerializerError(
+            f"{value.__class__.__name__} is not derived from {clazz.__name__}"
+        )
 
     def write_any_type(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
         """
@@ -209,65 +104,6 @@ class XmlSerializer(AbstractSerializer):
             yield from self.write_element(value, var, namespace)
         else:
             yield from self.write_data(value, var, namespace)
-
-    def write_derived_element(self, value: Any, namespace: NoneStr) -> Generator:
-        if self.context.class_type.is_model(value.value):
-            meta = self.context.fetch(value.value.__class__)
-            qname = value.qname
-            xsi_type = namespaces.real_xsi_type(qname, meta.target_qname)
-
-            yield from self.write_dataclass(
-                value.value, namespace, qname=qname, xsi_type=xsi_type
-            )
-        else:
-            datatype = DataType.from_value(value.value)
-
-            yield XmlWriterEvent.START, value.qname
-            yield XmlWriterEvent.ATTR, QNames.XSI_TYPE, QName(str(datatype))
-            yield XmlWriterEvent.DATA, value.value
-            yield XmlWriterEvent.END, value.qname
-
-    def write_wildcard(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
-        """Produce an element events stream for the given generic object."""
-        if value.qname:
-            namespace, tag = namespaces.split_qname(value.qname)
-            yield XmlWriterEvent.START, value.qname
-
-        for key, val in value.attributes.items():
-            yield XmlWriterEvent.ATTR, key, val
-
-        yield XmlWriterEvent.DATA, value.text
-
-        for child in value.children:
-            yield from self.write_any_type(child, var, namespace)
-
-        if value.qname:
-            yield XmlWriterEvent.END, value.qname
-
-        if value.tail:
-            yield XmlWriterEvent.DATA, value.tail
-
-    def xsi_type(self, var: XmlVar, value: Any, namespace: NoneStr) -> Optional[str]:
-        """Get xsi:type if the given value is a derived instance."""
-        if not value or value.__class__ in var.types:
-            return None
-
-        clazz = var.clazz
-        if clazz is None or self.context.is_derived(value, clazz):
-            meta = self.context.fetch(value.__class__, namespace)
-            return namespaces.real_xsi_type(var.qname, meta.target_qname)
-
-        raise SerializerError(
-            f"{value.__class__.__name__} is not derived from {clazz.__name__}"
-        )
-
-    def write_elements(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
-        """Produce an events stream from compound elements field."""
-        if collections.is_array(value):
-            for choice in value:
-                yield from self.write_choice(choice, var, namespace)
-        else:
-            yield from self.write_choice(value, var, namespace)
 
     def write_choice(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
         """
@@ -305,6 +141,55 @@ class XmlSerializer(AbstractSerializer):
 
         yield from func(value, choice, namespace)
 
+    def write_elements(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
+        """Produce an events stream from compound elements field."""
+        if collections.is_array(value):
+            for choice in value:
+                yield from self.write_choice(choice, var, namespace)
+        else:
+            yield from self.write_choice(value, var, namespace)
+
+    def write_value(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
+        """
+        Delegates the given value to the correct writer according to the
+        variable metadata.
+
+        The order of the checks is important as more than one condition
+        can be true.
+        """
+        if var.mixed:
+            yield from self.write_mixed_content(value, var, namespace)
+        elif var.is_text:
+            yield from self.write_data(value, var, namespace)
+        elif var.tokens:
+            yield from self.write_tokens(value, var, namespace)
+        elif var.is_elements:
+            yield from self.write_elements(value, var, namespace)
+        elif var.list_element and collections.is_array(value):
+            yield from self.write_list(value, var, namespace)
+        else:
+            yield from self.write_any_type(value, var, namespace)
+
+    def write_xsi_type(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
+        """Produce an events stream from a dataclass for the given var with xsi
+        abstract type check for non wildcards."""
+
+        if var.is_wildcard:
+            choice = var.find_value_choice(value, True)
+            if choice:
+                yield from self.write_value(value, choice, namespace)
+            else:
+                yield from self.write_dataclass(value, namespace)
+        elif var.is_element:
+            xsi_type = self.xsi_type(var, value, namespace)
+            yield from self.write_dataclass(
+                value, namespace, var.qname, var.nillable, xsi_type
+            )
+        else:
+            # var elements
+            meta = self.context.fetch(value.__class__, namespace)
+            yield from self.write_dataclass(value, qname=meta.target_qname)
+
     def write_element(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
         """Produce an element events stream for the given simple type value."""
         yield XmlWriterEvent.START, var.qname
@@ -320,10 +205,118 @@ class XmlSerializer(AbstractSerializer):
         yield XmlWriterEvent.DATA, self.encode(value, var)
         yield XmlWriterEvent.END, var.qname
 
+    def write_dataclass(
+        self,
+        obj: Any,
+        namespace: NoneStr = None,
+        qname: NoneStr = None,
+        nillable: bool = False,
+        xsi_type: Optional[str] = None,
+    ) -> Generator:
+        """
+        Produce an events stream from a dataclass.
+
+        Optionally override the qualified name and the xsi properties
+        type and nil.
+        """
+        meta = self.context.build(
+            obj.__class__, namespace, globalns=self.config.globalns
+        )
+        qname = qname or meta.qname
+        nillable = nillable or meta.nillable
+        namespace, tag = namespaces.split_qname(qname)
+
+        yield XmlWriterEvent.START, qname
+
+        for key, value in self.next_attribute(
+            obj, meta, nillable, xsi_type, self.config.ignore_default_attributes
+        ):
+            yield XmlWriterEvent.ATTR, key, value
+
+        for var, value in self.next_value(obj, meta):
+            yield from self.write_value(value, var, namespace)
+
+        yield XmlWriterEvent.END, qname
+
+    def write_mixed_content(
+        self, values: List, var: XmlVar, namespace: NoneStr
+    ) -> Generator:
+        """Produce an events stream for the given list of mixed type
+        objects."""
+        for value in values:
+            yield from self.write_any_type(value, var, namespace)
+
+    def write_derived_element(self, value: Any, namespace: NoneStr) -> Generator:
+        if self.context.class_type.is_model(value.value):
+            meta = self.context.fetch(value.value.__class__)
+            qname = value.qname
+            xsi_type = namespaces.real_xsi_type(qname, meta.target_qname)
+
+            yield from self.write_dataclass(
+                value.value, namespace, qname=qname, xsi_type=xsi_type
+            )
+        else:
+            datatype = DataType.from_value(value.value)
+
+            yield XmlWriterEvent.START, value.qname
+            yield XmlWriterEvent.ATTR, QNames.XSI_TYPE, QName(str(datatype))
+            yield XmlWriterEvent.DATA, value.value
+            yield XmlWriterEvent.END, value.qname
+
+    def write(self, out: TextIO, obj: Any, ns_map: Optional[Dict] = None):
+        """
+        Write the given object tree to the output text stream.
+
+        :param out: The output stream
+        :param obj: The input dataclass instance
+        :param ns_map: User defined namespace prefix-URI map
+        """
+        events = self.write_object(obj)
+        handler = self.writer(
+            config=self.config,
+            output=out,
+            ns_map=namespaces.clean_prefixes(ns_map) if ns_map else {},
+        )
+        handler.write(events)
+
+    def write_object(self, obj: Any):
+        """Produce an events stream from a dataclass or a derived element."""
+        qname = xsi_type = None
+        if isinstance(obj, self.context.class_type.derived_element):
+            meta = self.context.build(
+                obj.value.__class__, globalns=self.config.globalns
+            )
+            qname = obj.qname
+            obj = obj.value
+            xsi_type = namespaces.real_xsi_type(qname, meta.target_qname)
+
+        yield from self.write_dataclass(obj, qname=qname, xsi_type=xsi_type)
+
     @classmethod
-    def write_data(cls, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
-        """Produce a data event for the given value."""
-        yield XmlWriterEvent.DATA, cls.encode(value, var)
+    def encode(cls, value: Any, var: XmlVar) -> Any:
+        """
+        Encode values for xml serialization.
+
+        Converts values to strings. QName instances is an exception,
+        those values need to wait until the XmlWriter assigns prefixes
+        to namespaces per element node. Enums and Tokens may contain
+        QName(s) so they also get a special treatment.
+
+        We can't do all the conversions in the writer because we would
+        need to carry the xml vars inside the writer. Instead of that we
+        do the easy encoding here and leave the qualified names for
+        later.
+        """
+        if isinstance(value, (str, QName)) or var is None:
+            return value
+
+        if collections.is_array(value):
+            return [cls.encode(v, var) for v in value]
+
+        if isinstance(value, Enum):
+            return cls.encode(value.value, var)
+
+        return converter.serialize(value, format=var.format)
 
     @classmethod
     def next_value(cls, obj: Any, meta: XmlMeta) -> Iterator[Tuple[XmlVar, Any]]:
@@ -372,6 +365,39 @@ class XmlSerializer(AbstractSerializer):
 
                 j += 1
 
+    def write_list(
+        self, values: Iterable, var: XmlVar, namespace: NoneStr
+    ) -> Generator:
+        """Produce an events stream for the given list of values."""
+        if var.wrapper is not None:
+            yield XmlWriterEvent.START, var.wrapper
+            for value in values:
+                yield from self.write_value(value, var, namespace)
+            yield XmlWriterEvent.END, var.wrapper
+        else:
+            for value in values:
+                yield from self.write_value(value, var, namespace)
+
+    def write_wildcard(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
+        """Produce an element events stream for the given generic object."""
+        if value.qname:
+            namespace, tag = namespaces.split_qname(value.qname)
+            yield XmlWriterEvent.START, value.qname
+
+        for key, val in value.attributes.items():
+            yield XmlWriterEvent.ATTR, key, val
+
+        yield XmlWriterEvent.DATA, value.text
+
+        for child in value.children:
+            yield from self.write_any_type(child, var, namespace)
+
+        if value.qname:
+            yield XmlWriterEvent.END, value.qname
+
+        if value.tail:
+            yield XmlWriterEvent.DATA, value.tail
+
     @classmethod
     def next_attribute(
         cls,
@@ -412,29 +438,3 @@ class XmlSerializer(AbstractSerializer):
 
         if nillable:
             yield QNames.XSI_NIL, "true"
-
-    @classmethod
-    def encode(cls, value: Any, var: XmlVar) -> Any:
-        """
-        Encode values for xml serialization.
-
-        Converts values to strings. QName instances is an exception,
-        those values need to wait until the XmlWriter assigns prefixes
-        to namespaces per element node. Enums and Tokens may contain
-        QName(s) so they also get a special treatment.
-
-        We can't do all the conversions in the writer because we would
-        need to carry the xml vars inside the writer. Instead of that we
-        do the easy encoding here and leave the qualified names for
-        later.
-        """
-        if isinstance(value, (str, QName)) or var is None:
-            return value
-
-        if collections.is_array(value):
-            return [cls.encode(v, var) for v in value]
-
-        if isinstance(value, Enum):
-            return cls.encode(value.value, var)
-
-        return converter.serialize(value, format=var.format)
