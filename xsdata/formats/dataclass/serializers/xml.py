@@ -355,22 +355,6 @@ class XmlSerializer(AbstractSerializer):
             j = 0
 
             rolling = True
-            while rolling:
-                rolling = False
-                for var in sequence:
-                    values = getattr(obj, var.name)
-                    if collections.is_array(values):
-                        if j < len(values):
-                            rolling = True
-                            value = values[j]
-                            if value is not None or var.nillable:
-                                yield var, value
-                    elif j == 0:
-                        rolling = True
-                        if values is not None or var.nillable:
-                            yield var, values
-
-                j += 1
 
     @classmethod
     def next_attribute(
