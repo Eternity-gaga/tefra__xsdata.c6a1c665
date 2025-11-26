@@ -251,15 +251,3 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         simple type, we can't do the detection during the initial
         mapping to class objects.
         """
-        if attr.namespace == "##lazy":
-            logger.warning(
-                "Overriding field type namespace %s:%s (%s)",
-                target.name,
-                attr.name,
-                source.namespace,
-            )
-
-            if not source.namespace:
-                attr.namespace = "" if target.namespace else None
-            else:
-                attr.namespace = source.namespace
