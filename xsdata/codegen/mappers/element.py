@@ -71,13 +71,6 @@ class ElementMapper:
                 if child.tail:
                     target.mixed = True
 
-                if child.attributes or child.children:
-                    inner = cls.build_class(child, namespace)
-                    attr_type = AttrType(qname=inner.qname, forward=True)
-                    target.inner.append(inner)
-                else:
-                    attr_type = cls.build_attribute_type(child.qname, child.text)
-
                 sequence = collections.find_connected_component(sequences, index)
                 cls.build_attribute(
                     target,
