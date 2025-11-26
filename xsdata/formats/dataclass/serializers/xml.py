@@ -313,7 +313,6 @@ class XmlSerializer(AbstractSerializer):
             yield XmlWriterEvent.ATTR, QNames.XSI_NIL, "true"
 
         if value is not None and value != "" and var.any_type:
-            datatype = DataType.from_value(value)
             if datatype != DataType.STRING:
                 yield XmlWriterEvent.ATTR, QNames.XSI_TYPE, QName(str(datatype))
 
