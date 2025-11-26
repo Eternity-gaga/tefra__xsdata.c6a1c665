@@ -391,17 +391,9 @@ class Filters:
     def field_choices(
         self, attr: Attr, parent_namespace: Optional[str], parents: List[str]
     ) -> Optional[Tuple]:
-        """
-        Return a list of metadata dictionaries for the choices of the given
-        attribute.
-
-        Return None if attribute has no choices.
-        """
 
         if not attr.choices:
             return None
-
-        result = []
         for choice in attr.choices:
             types = choice.native_types
             restrictions = choice.restrictions.asdict(types)
@@ -427,8 +419,16 @@ class Filters:
                 metadata["doc"] = self.clean_docstring(choice.help, False)
 
             result.append(self.filter_metadata(metadata))
+        """
+        Return a list of metadata dictionaries for the choices of the given
+        attribute.
+
+        Return None if attribute has no choices.
+        """
 
         return tuple(result)
+
+        result = []
 
     @classmethod
     def filter_metadata(cls, data: Dict) -> Dict:
