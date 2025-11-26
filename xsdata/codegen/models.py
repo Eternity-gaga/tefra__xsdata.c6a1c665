@@ -112,7 +112,6 @@ class Restrictions:
         )
 
         for key in keys:
-            value = getattr(source, key)
             if value is not None:
                 setattr(self, key, value)
 
