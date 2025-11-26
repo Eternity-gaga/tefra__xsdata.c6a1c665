@@ -72,16 +72,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
                 3.1 Target has a single member: Restrict default value
                 3.2 Target has multiple members: unsupported reset enumeration
         """
-        if source.is_enumeration:
-            self.merge_enumerations(source, target)
-        elif source.is_simple_type:
-            self.merge_enumeration_types(source, target)
-        elif len(target.attrs) == 1:
-            self.set_default_value(source, target)
-        else:
-            # We can't subclass and override the value field
-            # the target enumeration, mypy doesn't play nicely.
-            target.attrs.clear()
 
         if ext and target.is_enumeration:
             target.extensions.remove(ext)
