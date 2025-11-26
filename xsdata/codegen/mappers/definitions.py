@@ -278,12 +278,6 @@ class DefinitionsMapper:
         """
         inner = collections.first(inner for inner in target.inner if inner.name == name)
         if not inner:
-            inner = Class(
-                qname=namespaces.build_qname(target.target_namespace, name),
-                tag=Tag.BINDING_MESSAGE,
-                location=target.location,
-                ns_map=target.ns_map.copy(),
-            )
             attr = cls.build_attr(name, inner.qname, forward=True, namespace=namespace)
 
             target.inner.append(inner)

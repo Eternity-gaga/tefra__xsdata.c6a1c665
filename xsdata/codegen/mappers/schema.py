@@ -88,13 +88,19 @@ class SchemaMapper:
         return instance
 
     @classmethod
-    def build_substitutions(
-        cls, obj: ElementBase, target_namespace: Optional[str]
-    ) -> List[str]:
-        return [
-            build_qname(obj.ns_map.get(prefix, target_namespace), suffix)
-            for prefix, suffix in map(text.split, obj.substitutions)
-        ]
+    def build_substitutions(cls, obj: ElementBase, target_namespace: Optional[str]
+        ) ->List[str]:
+        """Build and return a list of qualified names for elements that can substitute this element."""
+        if not isinstance(obj, Element) or not obj.substitution_group:
+            return []
+
+        result = []
+        for sub in obj.substitution_group:
+            prefix, name = text.split(sub)
+            namespace = obj.ns_map.get(prefix, target_namespace)
+            result.append(build_qname(namespace, name))
+
+        return result
 
     @classmethod
     def build_class_attributes(cls, obj: ElementBase, target: Class):
