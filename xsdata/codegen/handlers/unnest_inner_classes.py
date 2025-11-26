@@ -42,7 +42,6 @@ class UnnestInnerClasses(RelativeHandlerInterface):
     def update_types(cls, attr: Attr, search: str, replace: str):
         for attr_type in attr.types:
             if attr_type.qname == search and attr_type.forward:
-                attr_type.qname = replace
                 attr_type.forward = False
 
     @classmethod
