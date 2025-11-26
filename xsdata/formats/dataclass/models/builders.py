@@ -238,6 +238,60 @@ class XmlVarBuilder:
         "attribute_name_generator",
     )
 
+    @classmethod
+    def resolve_namespaces(
+        cls,
+        xml_type: Optional[str],
+        namespace: Optional[str],
+        parent_namespace: Optional[str],
+    ) -> Tuple[str, ...]:
+        """
+        Resolve the namespace(s) for the given xml type and the parent
+        namespace.
+
+        Only elements and wildcards are allowed to inherit the parent
+        namespace if the given namespace is empty.
+
+        In case of wildcard try to decode the ##any, ##other, ##local,
+        ##target.
+
+        :param xml_type: The xml type
+            (Text|Element(s)|Attribute(s)|Wildcard)
+        :param namespace: The field namespace
+        :param parent_namespace: The parent namespace
+        """
+        if xml_type in (XmlType.ELEMENT, XmlType.WILDCARD) and namespace is None:
+            namespace = parent_namespace
+
+        if not namespace:
+            return ()
+
+        result = set()
+        for ns in namespace.split():
+            if ns == NamespaceType.TARGET_NS:
+                result.add(parent_namespace or NamespaceType.ANY_NS)
+            elif ns == NamespaceType.LOCAL_NS:
+                result.add("")
+            elif ns == NamespaceType.OTHER_NS:
+                result.add(f"!{parent_namespace or ''}")
+            else:
+                result.add(ns)
+
+        return tuple(result)
+
+    def build_local_name(
+        self, xml_type: str, local_name: Optional[str], name: str
+    ) -> str:
+        """Build a local name based on the field name and xml type if it's not
+        set."""
+        if not local_name:
+            if xml_type == XmlType.ATTRIBUTE:
+                return self.attribute_name_generator(name)
+
+            return self.element_name_generator(name)
+
+        return local_name
+
     def __init__(
         self,
         class_type: ClassType,
@@ -250,6 +304,50 @@ class XmlVarBuilder:
         self.default_xml_type = default_xml_type
         self.element_name_generator = element_name_generator
         self.attribute_name_generator = attribute_name_generator
+
+    def build_choices(
+        self,
+        name: str,
+        choices: List[Dict],
+        factory: Callable,
+        globalns: Any,
+        parent_namespace: Optional[str],
+    ) -> Iterator[XmlVar]:
+        """Build the binding metadata for a compound dataclass field."""
+        existing_types: Set[type] = set()
+
+        for choice in choices:
+            default_value = self.class_type.default_choice_value(choice)
+
+            metadata = choice.copy()
+            metadata["name"] = choice.get("name", "any")
+            type_hint = metadata["type"]
+
+            if choice.get("wildcard"):
+                metadata["type"] = XmlType.WILDCARD
+            else:
+                metadata["type"] = XmlType.ELEMENT
+
+            var = self.build(
+                name,
+                type_hint,
+                metadata,
+                True,
+                parent_namespace,
+                default_value,
+                globalns,
+                factory,
+            )
+
+            # It's impossible for choice elements to be ignorable, read above!
+            assert var is not None
+
+            if var.any_type or any(True for tp in var.types if tp in existing_types):
+                var.derived = True
+
+            existing_types.update(var.types)
+
+            yield var
 
     def build(
         self,
@@ -348,103 +446,17 @@ class XmlVarBuilder:
             wrapper=wrapper,
         )
 
-    def build_choices(
-        self,
-        name: str,
-        choices: List[Dict],
-        factory: Callable,
-        globalns: Any,
-        parent_namespace: Optional[str],
-    ) -> Iterator[XmlVar]:
-        """Build the binding metadata for a compound dataclass field."""
-        existing_types: Set[type] = set()
+    def is_typing_supported(self, types: Sequence[Type]) -> bool:
+        # Validate all types are registered in the converter.
+        for tp in types:
+            if (
+                not self.class_type.is_model(tp)
+                and tp not in converter.registry
+                and not issubclass(tp, Enum)
+            ):
+                return False
 
-        for choice in choices:
-            default_value = self.class_type.default_choice_value(choice)
-
-            metadata = choice.copy()
-            metadata["name"] = choice.get("name", "any")
-            type_hint = metadata["type"]
-
-            if choice.get("wildcard"):
-                metadata["type"] = XmlType.WILDCARD
-            else:
-                metadata["type"] = XmlType.ELEMENT
-
-            var = self.build(
-                name,
-                type_hint,
-                metadata,
-                True,
-                parent_namespace,
-                default_value,
-                globalns,
-                factory,
-            )
-
-            # It's impossible for choice elements to be ignorable, read above!
-            assert var is not None
-
-            if var.any_type or any(True for tp in var.types if tp in existing_types):
-                var.derived = True
-
-            existing_types.update(var.types)
-
-            yield var
-
-    def build_local_name(
-        self, xml_type: str, local_name: Optional[str], name: str
-    ) -> str:
-        """Build a local name based on the field name and xml type if it's not
-        set."""
-        if not local_name:
-            if xml_type == XmlType.ATTRIBUTE:
-                return self.attribute_name_generator(name)
-
-            return self.element_name_generator(name)
-
-        return local_name
-
-    @classmethod
-    def resolve_namespaces(
-        cls,
-        xml_type: Optional[str],
-        namespace: Optional[str],
-        parent_namespace: Optional[str],
-    ) -> Tuple[str, ...]:
-        """
-        Resolve the namespace(s) for the given xml type and the parent
-        namespace.
-
-        Only elements and wildcards are allowed to inherit the parent
-        namespace if the given namespace is empty.
-
-        In case of wildcard try to decode the ##any, ##other, ##local,
-        ##target.
-
-        :param xml_type: The xml type
-            (Text|Element(s)|Attribute(s)|Wildcard)
-        :param namespace: The field namespace
-        :param parent_namespace: The parent namespace
-        """
-        if xml_type in (XmlType.ELEMENT, XmlType.WILDCARD) and namespace is None:
-            namespace = parent_namespace
-
-        if not namespace:
-            return ()
-
-        result = set()
-        for ns in namespace.split():
-            if ns == NamespaceType.TARGET_NS:
-                result.add(parent_namespace or NamespaceType.ANY_NS)
-            elif ns == NamespaceType.LOCAL_NS:
-                result.add("")
-            elif ns == NamespaceType.OTHER_NS:
-                result.add(f"!{parent_namespace or ''}")
-            else:
-                result.add(ns)
-
-        return tuple(result)
+        return True
 
     @classmethod
     def default_namespace(cls, namespaces: Sequence[str]) -> Optional[str]:
@@ -460,6 +472,36 @@ class XmlVarBuilder:
                 return namespace
 
         return None
+
+    def is_valid(
+        self,
+        xml_type: str,
+        origin: Any,
+        sub_origin: Any,
+        types: Sequence[Type],
+        tokens: bool,
+        init: bool,
+    ) -> bool:
+        """Validate the given xml type against common unsupported cases."""
+
+        if not init:
+            # Ignore init==false vars
+            return True
+
+        if xml_type == XmlType.ATTRIBUTES:
+            # Attributes need origin dict, no sub origin and tokens
+            if origin is not dict or sub_origin or tokens:
+                return False
+        elif origin is dict or tokens and origin not in (list, tuple):
+            # Origin dict is only supported by Attributes
+            # xs:NMTOKENS need origin list
+            return False
+
+        if object in types and xml_type != XmlType.ELEMENTS:
+            # Any type, secondary types are not allowed except for 'Elements' XML type
+            return len(types) == 1
+
+        return self.is_typing_supported(types)
 
     @classmethod
     def is_any_type(cls, types: Sequence[Type], xml_type: str) -> bool:
@@ -501,45 +543,3 @@ class XmlVarBuilder:
             return origin, sub_origin, tuple(converter.sort_types(types))
         except Exception:
             raise XmlContextError(f"Unsupported typing: {type_hint}")
-
-    def is_valid(
-        self,
-        xml_type: str,
-        origin: Any,
-        sub_origin: Any,
-        types: Sequence[Type],
-        tokens: bool,
-        init: bool,
-    ) -> bool:
-        """Validate the given xml type against common unsupported cases."""
-
-        if not init:
-            # Ignore init==false vars
-            return True
-
-        if xml_type == XmlType.ATTRIBUTES:
-            # Attributes need origin dict, no sub origin and tokens
-            if origin is not dict or sub_origin or tokens:
-                return False
-        elif origin is dict or tokens and origin not in (list, tuple):
-            # Origin dict is only supported by Attributes
-            # xs:NMTOKENS need origin list
-            return False
-
-        if object in types and xml_type != XmlType.ELEMENTS:
-            # Any type, secondary types are not allowed except for 'Elements' XML type
-            return len(types) == 1
-
-        return self.is_typing_supported(types)
-
-    def is_typing_supported(self, types: Sequence[Type]) -> bool:
-        # Validate all types are registered in the converter.
-        for tp in types:
-            if (
-                not self.class_type.is_model(tp)
-                and tp not in converter.registry
-                and not issubclass(tp, Enum)
-            ):
-                return False
-
-        return True
