@@ -44,7 +44,6 @@ class FilterClasses(ContainerHandlerInterface):
         occurs = set()
         for obj in self.container:
             if obj.is_global_type:
-                references = list(obj.references)
                 occurs.update(references)
                 if references:
                     occurs.add(obj.ref)
