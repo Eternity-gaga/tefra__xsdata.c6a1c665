@@ -154,9 +154,8 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
             self.detect_lazy_namespace(source, target, attr)
 
     @classmethod
-    def copy_attribute_properties(
-        cls, source: Class, target: Class, attr: Attr, attr_type: AttrType
-    ):
+    def copy_attribute_properties(cls, source: Class, target: Class, attr: Attr,
+        attr_type: AttrType):
         """
         Replace the given attribute type with the types of the single field
         source class.
@@ -167,31 +166,21 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         :raises: AnalyzerValueError if the source class has more than
             one attributes
         """
+        if source.is_enumeration or not source.attrs:
+            return
+
+        if len(source.attrs) > 1:
+            from xsdata.exceptions import AnalyzerValueError
+            raise AnalyzerValueError(
+                f"Source class {source.name} has more than one attribute"
+            )
+
         source_attr = source.attrs[0]
-        index = attr.types.index(attr_type)
-        attr.types.pop(index)
-
-        for source_attr_type in source_attr.types:
-            clone_type = source_attr_type.clone()
-            attr.types.insert(index, clone_type)
-            index += 1
-
-            ClassUtils.copy_inner_class(source, target, attr, clone_type)
-
-        restrictions = source_attr.restrictions.clone()
-        restrictions.merge(attr.restrictions)
-
-        # Maintain occurrences no matter what!
-        restrictions.min_occurs = attr.restrictions.min_occurs
-        restrictions.max_occurs = attr.restrictions.max_occurs
-
-        if source.nillable:
-            restrictions.nillable = True
-
-        attr.restrictions = restrictions
-        attr.help = attr.help or source_attr.help
-        attr.fixed = attr.fixed or source_attr.fixed
-        attr.default = attr.default or source_attr.default
+        attr.restrictions = source_attr.restrictions.clone()
+        attr.default = source_attr.default
+        attr.fixed = source_attr.fixed
+        attr.types = [type.clone() for type in source_attr.types]
+        attr_type.native = all(t.native for t in attr.types)
 
     def set_circular_flag(self, source: Class, target: Class, attr_type: AttrType):
         """Update circular reference flag."""
