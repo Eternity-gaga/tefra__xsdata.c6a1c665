@@ -110,13 +110,6 @@ class JsonParser(AbstractParser):
 
     def bind_dataclass(self, data: Dict, clazz: Type[T]) -> T:
         """Recursively build the given model from the input dict data."""
-        if set(data.keys()) == self.context.class_type.derived_keys:
-            return self.bind_derived_dataclass(data, clazz)
-
-        meta = self.context.build(clazz)
-        xml_vars = meta.get_all_vars()
-
-        params = {}
         for key, value in data.items():
             is_array = collections.is_array(value)
             var = self.find_var(xml_vars, key, is_array)
@@ -126,11 +119,18 @@ class JsonParser(AbstractParser):
 
             if var and var.init:
                 params[var.name] = self.bind_value(meta, var, value)
+        xml_vars = meta.get_all_vars()
+        if set(data.keys()) == self.context.class_type.derived_keys:
+            return self.bind_derived_dataclass(data, clazz)
 
         try:
             return self.config.class_factory(clazz, params)
         except TypeError as e:
             raise ParserError(e)
+
+        params = {}
+
+        meta = self.context.build(clazz)
 
     def bind_derived_dataclass(self, data: Dict, clazz: Type[T]) -> Any:
         qname = data["qname"]
