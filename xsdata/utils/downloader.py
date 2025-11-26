@@ -54,13 +54,9 @@ class Downloader:
     def parse_definitions(self, uri: str, content: bytes):
         """Convert content to a definitions instance and process all sub
         imports."""
-
         parser = DefinitionsParser(location=uri)
         definitions = parser.from_bytes(content, Definitions)
         self.wget_included(definitions)
-
-        for schema in definitions.schemas:
-            self.wget_included(schema)
 
     def wget_included(self, definition: Union[Schema, Definitions]):
         for included in definition.included():
