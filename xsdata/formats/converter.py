@@ -222,11 +222,16 @@ __EXPLICIT_TYPES__ = (
 
 
 class StringConverter(Converter):
+
     def deserialize(self, value: Any, **kwargs: Any) -> Any:
-        return value if isinstance(value, str) else str(value)
+        """Convert any value to string."""
+        if isinstance(value, str):
+            return value
+        return str(value)
 
     def serialize(self, value: Any, **kwargs: Any) -> str:
-        return value if isinstance(value, str) else str(value)
+        """Convert value to string."""
+        return str(value)
 
 
 class BoolConverter(Converter):
