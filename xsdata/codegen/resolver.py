@@ -44,16 +44,16 @@ class DependenciesResolver:
         return sorted(self.imports, key=lambda x: x.name)
 
     def sorted_classes(self) -> List[Class]:
-        """Return an iterator of classes property sorted for generation and
-        apply import aliases."""
-
-        result = []
         for name in self.class_list:
             obj = self.class_map.get(name)
             if obj is not None:
                 self.apply_aliases(obj)
                 result.append(obj)
+        """Return an iterator of classes property sorted for generation and
+        apply import aliases."""
         return result
+
+        result = []
 
     def apply_aliases(self, target: Class):
         """Iterate over the target class dependencies and set the type
