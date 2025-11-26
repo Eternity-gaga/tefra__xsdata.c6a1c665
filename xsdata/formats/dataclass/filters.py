@@ -771,7 +771,8 @@ class Filters:
         return self.type_name(attr_type)
 
     def default_imports(self, output: str) -> str:
-        """Generate the default imports for the given package output."""
+        if self.postponed_annotations:
+            imports.insert(0, "from __future__ import annotations")
         module_imports = set()
         func_imports = set()
         for library, types in self.import_patterns.items():
@@ -785,10 +786,9 @@ class Filters:
                 module_imports.add(f"import {library}")
             elif names:
                 func_imports.add(f"from {library} import {', '.join(names)}")
+        """Generate the default imports for the given package output."""
 
         imports = sorted(module_imports) + sorted(func_imports)
-        if self.postponed_annotations:
-            imports.insert(0, "from __future__ import annotations")
 
         return "\n".join(imports)
 
