@@ -25,10 +25,112 @@ from xsdata.utils.constants import DEFAULT_ATTR_NAME
 
 
 class DtdMapper:
+
+    @classmethod
+    def build_element(cls, target: Class, name: str, restrictions: Restrictions):
+        types = AttrType(qname=name, native=False)
+        attr = Attr(
+            name=name, tag=Tag.ELEMENT, types=[types], restrictions=restrictions.clone()
+        )
+        attr.index = len(target.attrs)
+        target.attrs.append(attr)
+
+    @classmethod
+    def build_enumeration(cls, target: Class, name: str, values: List[str]):
+        inner = Class(qname=name, tag=Tag.SIMPLE_TYPE, location=target.location)
+        attr_type = AttrType(qname=str(DataType.STRING), native=True)
+
+        for value in values:
+            inner.attrs.append(
+                Attr(
+                    fixed=True,
+                    default=value,
+                    name=value,
+                    tag=Tag.ENUMERATION,
+                    types=[attr_type.clone()],
+                )
+            )
+
+        target.inner.append(inner)
+
+    @classmethod
+    def build_content_tree(cls, target: Class, content: DtdContent, **kwargs: Any):
+        if content.left:
+            cls.build_content(target, content.left, **kwargs)
+
+        if content.right:
+            cls.build_content(target, content.right, **kwargs)
+
+    @classmethod
+    def build_extension(cls, target: Class, data_type: DataType):
+        ext_type = AttrType(qname=str(data_type), native=True)
+        extension = Extension(
+            tag=Tag.EXTENSION, type=ext_type, restrictions=Restrictions()
+        )
+        target.extensions.append(extension)
+
+    @classmethod
+    def build_restrictions(cls, occur: DtdContentOccur, **kwargs: Any) -> Restrictions:
+        params = cls.build_occurs(occur)
+        params.update(kwargs)
+
+        return Restrictions(**params)
+
+    @classmethod
+    def build_elements(cls, target: Class, element: DtdElement):
+        # "undefined", "empty", "any", "mixed", or "element";
+        if element.type == DtdElementType.ELEMENT and element.content:
+            cls.build_content(target, element.content)
+        elif element.type == DtdElementType.MIXED and element.content:
+            cls.build_mixed_content(target, element.content)
+        elif element.type == DtdElementType.ANY:
+            cls.build_extension(target, DataType.ANY_TYPE)
+
+    @classmethod
+    def build_attribute(cls, target: Class, attribute: DtdAttribute):
+        attr_type = cls.build_attribute_type(target, attribute)
+        attr = Attr(
+            name=attribute.name,
+            namespace=target.ns_map.get(attribute.prefix),
+            tag=Tag.ATTRIBUTE,
+            types=[attr_type],
+        )
+
+        cls.build_attribute_restrictions(
+            attr, attribute.default, attribute.default_value
+        )
+
+        attr.index = len(target.attrs)
+        target.attrs.append(attr)
     @classmethod
     def map(cls, dtd: Dtd) -> Iterator[Class]:
         for element in dtd.elements:
             yield cls.build_class(element, dtd.location)
+
+    @classmethod
+    def build_occurs(cls, occur: DtdContentOccur) -> Dict:
+        if occur == DtdContentOccur.ONCE:
+            min_occurs = 1
+            max_occurs = 1
+        elif occur == DtdContentOccur.OPT:
+            min_occurs = 0
+            max_occurs = 1
+        elif occur == DtdContentOccur.MULT:
+            min_occurs = 0
+            max_occurs = sys.maxsize
+        else:  # occur == DtdContentOccur.PLUS:
+            min_occurs = 1
+            max_occurs = sys.maxsize
+
+        return {
+            "min_occurs": min_occurs,
+            "max_occurs": max_occurs,
+        }
+
+    @classmethod
+    def build_attributes(cls, target: Class, element: DtdElement):
+        for attribute in element.attributes:
+            cls.build_attribute(target, attribute)
 
     @classmethod
     def build_class(cls, element: DtdElement, location: str) -> Class:
@@ -45,24 +147,14 @@ class DtdMapper:
         return target
 
     @classmethod
-    def build_attributes(cls, target: Class, element: DtdElement):
-        for attribute in element.attributes:
-            cls.build_attribute(target, attribute)
-
-    @classmethod
-    def build_attribute(cls, target: Class, attribute: DtdAttribute):
-        attr_type = cls.build_attribute_type(target, attribute)
+    def build_value(cls, target: Class, restrictions: Restrictions):
+        types = AttrType(qname=str(DataType.STRING), native=True)
         attr = Attr(
-            name=attribute.name,
-            namespace=target.ns_map.get(attribute.prefix),
-            tag=Tag.ATTRIBUTE,
-            types=[attr_type],
+            name=DEFAULT_ATTR_NAME,
+            tag=Tag.EXTENSION,
+            types=[types],
+            restrictions=restrictions.clone(),
         )
-
-        cls.build_attribute_restrictions(
-            attr, attribute.default, attribute.default_value
-        )
-
         attr.index = len(target.attrs)
         target.attrs.append(attr)
 
@@ -86,24 +178,6 @@ class DtdMapper:
             attr.restrictions.min_occurs = 0
 
     @classmethod
-    def build_attribute_type(cls, target: Class, attribute: DtdAttribute) -> AttrType:
-        if attribute.type == DtdAttributeType.ENUMERATION:
-            cls.build_enumeration(target, attribute.name, attribute.values)
-            return AttrType(qname=attribute.name, forward=True)
-
-        return AttrType(qname=str(attribute.data_type), native=True)
-
-    @classmethod
-    def build_elements(cls, target: Class, element: DtdElement):
-        # "undefined", "empty", "any", "mixed", or "element";
-        if element.type == DtdElementType.ELEMENT and element.content:
-            cls.build_content(target, element.content)
-        elif element.type == DtdElementType.MIXED and element.content:
-            cls.build_mixed_content(target, element.content)
-        elif element.type == DtdElementType.ANY:
-            cls.build_extension(target, DataType.ANY_TYPE)
-
-    @classmethod
     def build_mixed_content(cls, target: Class, content: DtdContent):
         if content.left and content.left.type == DtdContentType.PCDATA:
             target.mixed = True
@@ -116,12 +190,12 @@ class DtdMapper:
         cls.build_content(target, content)
 
     @classmethod
-    def build_extension(cls, target: Class, data_type: DataType):
-        ext_type = AttrType(qname=str(data_type), native=True)
-        extension = Extension(
-            tag=Tag.EXTENSION, type=ext_type, restrictions=Restrictions()
-        )
-        target.extensions.append(extension)
+    def build_attribute_type(cls, target: Class, attribute: DtdAttribute) -> AttrType:
+        if attribute.type == DtdAttributeType.ENUMERATION:
+            cls.build_enumeration(target, attribute.name, attribute.values)
+            return AttrType(qname=attribute.name, forward=True)
+
+        return AttrType(qname=str(attribute.data_type), native=True)
 
     @classmethod
     def build_content(cls, target: Class, content: DtdContent, **kwargs: Any):
@@ -144,77 +218,3 @@ class DtdMapper:
         else:  # content_type == DtdContentType.PCDATA:
             restrictions = cls.build_restrictions(content.occur, **kwargs)
             cls.build_value(target, restrictions)
-
-    @classmethod
-    def build_content_tree(cls, target: Class, content: DtdContent, **kwargs: Any):
-        if content.left:
-            cls.build_content(target, content.left, **kwargs)
-
-        if content.right:
-            cls.build_content(target, content.right, **kwargs)
-
-    @classmethod
-    def build_occurs(cls, occur: DtdContentOccur) -> Dict:
-        if occur == DtdContentOccur.ONCE:
-            min_occurs = 1
-            max_occurs = 1
-        elif occur == DtdContentOccur.OPT:
-            min_occurs = 0
-            max_occurs = 1
-        elif occur == DtdContentOccur.MULT:
-            min_occurs = 0
-            max_occurs = sys.maxsize
-        else:  # occur == DtdContentOccur.PLUS:
-            min_occurs = 1
-            max_occurs = sys.maxsize
-
-        return {
-            "min_occurs": min_occurs,
-            "max_occurs": max_occurs,
-        }
-
-    @classmethod
-    def build_restrictions(cls, occur: DtdContentOccur, **kwargs: Any) -> Restrictions:
-        params = cls.build_occurs(occur)
-        params.update(kwargs)
-
-        return Restrictions(**params)
-
-    @classmethod
-    def build_element(cls, target: Class, name: str, restrictions: Restrictions):
-        types = AttrType(qname=name, native=False)
-        attr = Attr(
-            name=name, tag=Tag.ELEMENT, types=[types], restrictions=restrictions.clone()
-        )
-        attr.index = len(target.attrs)
-        target.attrs.append(attr)
-
-    @classmethod
-    def build_value(cls, target: Class, restrictions: Restrictions):
-        types = AttrType(qname=str(DataType.STRING), native=True)
-        attr = Attr(
-            name=DEFAULT_ATTR_NAME,
-            tag=Tag.EXTENSION,
-            types=[types],
-            restrictions=restrictions.clone(),
-        )
-        attr.index = len(target.attrs)
-        target.attrs.append(attr)
-
-    @classmethod
-    def build_enumeration(cls, target: Class, name: str, values: List[str]):
-        inner = Class(qname=name, tag=Tag.SIMPLE_TYPE, location=target.location)
-        attr_type = AttrType(qname=str(DataType.STRING), native=True)
-
-        for value in values:
-            inner.attrs.append(
-                Attr(
-                    fixed=True,
-                    default=value,
-                    name=value,
-                    tag=Tag.ENUMERATION,
-                    types=[attr_type.clone()],
-                )
-            )
-
-        target.inner.append(inner)
