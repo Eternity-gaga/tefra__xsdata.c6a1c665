@@ -17,12 +17,18 @@ from xsdata.utils.namespaces import build_qname
 
 
 class PendingCollection(UserList):
-    def __init__(self, initlist: Optional[Iterable], factory: Optional[Callable]):
-        super().__init__(initlist)
-        self.factory = factory or list
+
+    def __init__(self, initlist: Optional[Iterable], factory: Optional[
+        Callable]):
+        """Initialize with an optional iterable and factory function."""
+        super().__init__(initlist if initlist is not None else [])
+        self.factory = factory
 
     def evaluate(self) -> Iterable:
-        return self.factory(self.data)
+        """Process the collection using the factory function if available."""
+        if self.factory is not None:
+            return self.factory(self.data)
+        return self.data
 
 
 class ParserUtils:
