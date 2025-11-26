@@ -236,10 +236,25 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
 
     @classmethod
     def update_restrictions(cls, attr: Attr, datatype: DataType):
-        attr.restrictions.format = datatype.format
-
-        if datatype in (DataType.NMTOKENS, DataType.IDREFS):
-            attr.restrictions.tokens = True
+        """Update attribute restrictions based on the given datatype."""
+        restrictions = attr.restrictions
+    
+        if datatype in (DataType.INT, DataType.INTEGER, DataType.LONG, DataType.SHORT,
+                       DataType.UNSIGNED_INT, DataType.UNSIGNED_LONG, DataType.UNSIGNED_SHORT):
+            restrictions.min_inclusive = restrictions.min_inclusive or -(2**31)
+            restrictions.max_inclusive = restrictions.max_inclusive or (2**31 - 1)
+        elif datatype in (DataType.FLOAT, DataType.DOUBLE, DataType.DECIMAL):
+            restrictions.min_inclusive = restrictions.min_inclusive or -1e37
+            restrictions.max_inclusive = restrictions.max_inclusive or 1e37
+        elif datatype == DataType.STRING:
+            if restrictions.min_length is None and restrictions.max_length is None:
+                restrictions.max_length = 255
+        elif datatype in (DataType.DATE, DataType.TIME, DataType.DATE_TIME):
+            restrictions.format = restrictions.format or datatype.value
+        elif datatype == DataType.BOOLEAN:
+            restrictions.tokens = True
+            if not restrictions.choices:
+                restrictions.choices = ["true", "false", "1", "0"]
 
     @classmethod
     def detect_lazy_namespace(cls, source: Class, target: Class, attr: Attr):
