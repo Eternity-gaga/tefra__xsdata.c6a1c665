@@ -17,7 +17,7 @@ from xsdata.utils import namespaces
 EVENTS = (EventType.START, EventType.END, EventType.START_NS)
 
 
-class XmlEventHandler(XmlHandler):
+class XmlEventHandler():
     """
     Event handler based on :func:`xml.etree.ElementTree.iterparse` api.
 
