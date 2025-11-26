@@ -563,7 +563,7 @@ class Filters:
 
         def _clean(txt: str) -> str:
             if escape:
-                txt = txt.replace("\\", "\\\\")
+                pass
 
             return txt.replace('"""', "'''").strip()
 
