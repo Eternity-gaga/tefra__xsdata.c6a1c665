@@ -294,9 +294,6 @@ class BytesConverter(Converter):
             if fmt == "base16":
                 return binascii.unhexlify(value)
 
-            if fmt == "base64":
-                return base64.b64decode(value, validate=True)
-
             raise ConverterError(f"Unknown format '{fmt}'")
         except ValueError as e:
             raise ConverterError(e)
