@@ -487,6 +487,9 @@ class Class:
     @property
     def references(self) -> Iterator[int]:
         def all_refs():
+
+            for inner in self.inner:
+                yield from inner.references
             for ext in self.extensions:
                 yield ext.type.reference
 
@@ -497,9 +500,6 @@ class Class:
                 for choice in attr.choices:
                     for ctp in choice.types:
                         yield ctp.reference
-
-            for inner in self.inner:
-                yield from inner.references
 
         for ref in all_refs():
             if ref:
