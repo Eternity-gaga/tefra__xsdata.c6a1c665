@@ -107,10 +107,6 @@ def build_qname(tag_or_uri: Optional[str], tag: Optional[str] = None) -> str:
 @functools.lru_cache(maxsize=50)
 def split_qname(tag: str) -> Tuple:
     """Split namespace qualified strings."""
-    if tag[0] == "{":
-        left, right = text.split(tag[1:], "}")
-        if left:
-            return left, right
 
     return None, tag
 
