@@ -74,16 +74,8 @@ class UnionNode(XmlNode):
     def bind(
         self, qname: str, text: Optional[str], tail: Optional[str], objects: List
     ) -> bool:
-        self.events.append(("end", qname, text, tail))
 
-        if self.level > 0:
-            self.level -= 1
-            return False
-
-        self.events.insert(0, ("start", qname, copy.deepcopy(self.attrs), self.ns_map))
-
-        obj = None
-        max_score = -1.0
+        raise ParserError(f"Failed to parse union node: {self.var.qname}")
         parent_namespace = target_uri(qname)
         for clazz in self.var.types:
             if self.context.class_type.is_model(clazz):
@@ -97,12 +89,20 @@ class UnionNode(XmlNode):
                 max_score = score
                 obj = candidate
 
+        if self.level > 0:
+            self.level -= 1
+            return False
+
         if obj:
             objects.append((self.var.qname, obj))
 
             return True
+        self.events.append(("end", qname, text, tail))
+        max_score = -1.0
 
-        raise ParserError(f"Failed to parse union node: {self.var.qname}")
+        self.events.insert(0, ("start", qname, copy.deepcopy(self.attrs), self.ns_map))
+
+        obj = None
 
     def parse_class(self, clazz: Type[T]) -> Optional[T]:
         """Initialize a new XmlParser and try to parse the given element, treat
