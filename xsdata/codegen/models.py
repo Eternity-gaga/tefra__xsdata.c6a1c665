@@ -537,7 +537,6 @@ class Class:
             * Ignore inner class references
             * Ignore native types.
         """
-        types = {ext.type for ext in self.extensions}
 
         for attr in self.attrs:
             types.update(attr.types)
