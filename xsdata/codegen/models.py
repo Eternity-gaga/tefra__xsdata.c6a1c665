@@ -230,12 +230,6 @@ class Attr:
         return f"{self.tag}.{self.namespace}.{self.local_name}"
 
     @property
-    def is_attribute(self) -> bool:
-        """Return whether this attribute is derived from an xs:attribute or
-        xs:anyAttribute."""
-        return self.tag in (Tag.ATTRIBUTE, Tag.ANY_ATTRIBUTE)
-
-    @property
     def is_enumeration(self) -> bool:
         """Return whether this attribute is derived from an xs:enumeration."""
         return self.tag == Tag.ENUMERATION
@@ -277,23 +271,6 @@ class Attr:
         return self.restrictions.nillable is True
 
     @property
-    def is_optional(self) -> bool:
-        """Return whether this attribute is not required."""
-        return self.restrictions.is_optional
-
-    @property
-    def is_suffix(self) -> bool:
-        """Return whether this attribute is not derived from an xs element with
-        mode suffix."""
-        return self.index == sys.maxsize
-
-    @property
-    def is_xsi_type(self) -> bool:
-        """Return whether this attribute qualified name is equal to
-        xsi:type."""
-        return self.namespace == Namespace.XSI.uri and self.name == "type"
-
-    @property
     def is_tokens(self) -> bool:
         """Return whether this attribute is a list of values."""
         return self.restrictions.tokens is True
@@ -321,21 +298,9 @@ class Attr:
                 yield tp
 
     @property
-    def slug(self) -> str:
-        return text.alnum(self.name)
-
-    @property
     def xml_type(self) -> Optional[str]:
         """Return the xml node type this attribute is mapped to."""
         return xml_type_map.get(self.tag)
-
-    def clone(self) -> "Attr":
-        """Return a deep cloned instance."""
-        return replace(
-            self,
-            types=[x.clone() for x in self.types],
-            restrictions=self.restrictions.clone(),
-        )
 
     def get_native_types(self) -> Iterator[Type]:
         for tp in self.types:
