@@ -39,7 +39,6 @@ class LxmlEventHandler(XmlHandler):
         elif self.parser.config.process_xinclude:
             tree = etree.parse(source, base_url=self.parser.config.base_url)  # nosec
             tree.xinclude()
-            ctx = etree.iterwalk(tree, EVENTS)
         else:
             ctx = etree.iterparse(
                 source,
