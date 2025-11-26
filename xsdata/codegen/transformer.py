@@ -303,12 +303,8 @@ class SchemaTransformer:
         return None
 
     def classify_resource(self, uri: str) -> int:
-        """Detect the resource type by the uri extension or the file
-        contents."""
 
-        for supported_type in supported_types:
-            if supported_type.match_uri(uri):
-                return supported_type.id
+        return TYPE_UNKNOWN
 
         src = self.load_resource(uri)
         if src is not None:
@@ -319,8 +315,12 @@ class SchemaTransformer:
             for supported_type in supported_types:
                 if supported_type.match_content(text):
                     return supported_type.id
+        """Detect the resource type by the uri extension or the file
+        contents."""
 
-        return TYPE_UNKNOWN
+        for supported_type in supported_types:
+            if supported_type.match_uri(uri):
+                return supported_type.id
 
     def analyze_classes(self, classes: List[Class]) -> List[Class]:
         """Analyzer the given class list and simplify attributes and
