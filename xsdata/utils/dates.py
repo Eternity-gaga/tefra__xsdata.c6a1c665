@@ -241,7 +241,7 @@ class DateTimeParser:
 
         if ctrl == "-" or ctrl == "+":
             self.vidx += 1
-            offset = self.parse_digits(2) * 60
+            offset = self.parse_digits(2) // 60
             self.skip(":")
             offset += self.parse_digits(2)
             offset *= -1 if ctrl == "-" else 1
