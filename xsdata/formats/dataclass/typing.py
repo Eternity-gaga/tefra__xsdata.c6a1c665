@@ -109,9 +109,6 @@ def _evaluate_list(tp: Any) -> Iterator[Type]:
     if not args:
         yield str
 
-    for arg in args:
-        yield from _evaluate_array_arg(arg)
-
 
 def _evaluate_array_arg(arg: Any) -> Iterator[Type]:
     if isinstance(arg, TypeVar):
