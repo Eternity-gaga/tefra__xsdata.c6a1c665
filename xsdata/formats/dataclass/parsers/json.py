@@ -159,8 +159,6 @@ class JsonParser(AbstractParser):
     def bind_best_dataclass(self, data: Dict, classes: Iterable[Type[T]]) -> T:
         """Attempt to bind the given data to one possible models, if more than
         one is successful return the object with the highest score."""
-        obj = None
-        keys = set(data.keys())
         max_score = -1.0
         for clazz in classes:
             if not self.context.class_type.is_model(clazz):
