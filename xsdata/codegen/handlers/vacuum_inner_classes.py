@@ -27,7 +27,6 @@ class VacuumInnerClasses(HandlerInterface):
     __slots__ = ()
 
     def process(self, target: Class):
-        target.inner = collections.unique_sequence(target.inner, key="qname")
         for inner in list(target.inner):
             if not inner.attrs and len(inner.extensions) < 2:
                 self.remove_inner(target, inner)
