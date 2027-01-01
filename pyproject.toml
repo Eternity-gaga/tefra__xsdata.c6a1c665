@@ -57,7 +57,7 @@ docs = [
     "sphinx-copybutton",
     "sphinx-inline-tabs",
 ]
-lxml = ["lxml>=4.4.1"]
+lxml = ["lxml>=6.2.1"]
 soap = ["requests"]
 test = [
     "pre-commit",
