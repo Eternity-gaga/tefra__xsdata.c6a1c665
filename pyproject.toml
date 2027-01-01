@@ -47,7 +47,7 @@ cli = [
     "click-default-group>=1.2",
     "docformatter>=1.7.2",
     "jinja2>=2.10",
-    "toposort>=1.5",
+    "toposort>=1.10",
 ]
 docs = [
     "furo",
